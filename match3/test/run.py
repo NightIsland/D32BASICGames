@@ -3,7 +3,7 @@
 
     python3 match3/test/run.py [--speed] [FIRST LAST]
 
-autoplay.txt is typed over the game. It makes sensible moves, tries a level again
+autoplay.txt is typed over the game. It plays like the made-up player in levels.py, tries a level again
 if it runs out of them, and asks for a hint now and then. Every fourth move it
 compares the picture, the tiles and the map, which must agree, and at the end of a
 level it prints how many differences there were and the frames each step of a

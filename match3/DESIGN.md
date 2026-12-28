@@ -113,7 +113,9 @@ measured in jnext:
 
 Sprites are quick for a few, but they are 16 by 16. A trinket is 32 by 32, so a full board
 would need 224 sprites, and there are 128. Copying blocks is as quick and has no limit.
-@STEP@
+
+In play, with everything else it does, each step of a fall takes 1.1 to 1.2 frames on core
+3.03, so about 43 pictures a second, and 1.2 to 1.6 on an older one.
 
 # How it works
 
