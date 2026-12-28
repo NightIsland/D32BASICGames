@@ -54,7 +54,6 @@ checked so far, but for two within one of it (18 for the 32x32 see-through copy,
 | PCOPY PMODE 6 | 1 | 2 |
 | ZXPALETTE | 32 | 40 |
 | GOSUB AND RETURN | 500 | 1000 |
-| ZXTILE 8 LETTERS | 25 | |
 
 What that means:
 
@@ -66,7 +65,7 @@ What that means:
 * `ZXHIT` is dear, but one costs less than comparing a sprite with ten others. Ask it
   once, and compare positions only when it finds something.
 * For words and scores that change during play, make tiles of the letters and
-  use `ZXTILE (x,y),a$`. Talking Android Attack's listing shows how.
+  use `ZXTILE (x,y),a$`: 25 words of 8 letters a frame, against 3. Talking Android Attack's listing shows how.
 * Software sprites (`ZXCOPY`) work: about 10 small ones in two frames on an older
   core besides the rest of the game, and 20 or more on 3.03. Size matters
   little there. Copying the whole background back with `PCOPY` takes a frame,

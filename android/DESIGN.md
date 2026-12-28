@@ -197,7 +197,7 @@ able to hurt you. A loop is late when it takes longer than its two frames.
 | 4 | 7 | 3% | under 1% |
 | 10 | 11 | 9% | 3% |
 
-A late loop takes three frames, so that is 24 to 25 loops a second. It has not been
+A late loop takes three frames, so that is 24 to 25 loops a second. The game has not been
 measured on a real Next yet.
 
 ## Things to change
