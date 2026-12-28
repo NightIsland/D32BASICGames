@@ -72,7 +72,8 @@ beside you.
 | 5000 to 5540 | a new game, the start of a stage |
 | 6000 to 6250 | a crash, the end of the heart |
 | 7000 to 7200 | title and instructions |
-| 8000 to 8900 | loading, and the best score |
+| 8000 to 8900 | loading, with the title on show meanwhile, and the best score |
+| 8950 | the message for a D32BASIC without `ZXPLAY`, which line 8005 looks for |
 | 9000 to 9150 | sounds, tunes and the other `DATA` |
 | 9900 to 9920 | the busiest variables |
 
