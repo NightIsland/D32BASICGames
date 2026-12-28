@@ -6,47 +6,39 @@ say what, which game, and what you did instead.
 
 ## Sound
 
-The games need sound that goes on while the program runs.
+The games asked for sound that goes on while the program runs. The D32BASIC after 2.0 has it,
+and Talking Android Attack was the first to use it.
 
 | Need | For | Now |
 |---|---|---|
-| Start an effect and carry on at once | every game | `PLAY` and `SOUND` wait until the sound ends. Quiver plays one shortest note each time round its loop, so a second sound cuts off the first, there is one voice, and no music. Trinket does the same while trinkets fall |
-| Music that repeats by itself, with effects over it | maze game, shooter, runner | none |
-| Samples, for speech over the effects | Talking Android Attack | none |
-| Stop one sound, or all | losing a life, leaving a room | none |
-| Ask if a sound is still playing | not cutting off speech | none |
-| Let an important sound replace a lesser one | explosions over footsteps | none |
-| Samples and tunes loaded from the SD card | all | none |
+| Start an effect and carry on at once | every game | `ZXPLAY`. On 2.0, Quiver plays one shortest note each time round its loop, and Trinket does while trinkets fall, so a second sound cuts off the first |
+| Music that repeats by itself, with effects over it | maze game, shooter, runner | `ZXPLAY` with `R`, and a voice left over |
+| Noise, for shots and blasts | every game | `S` in a `ZXPLAY` string |
+| Samples, for speech over the effects | Talking Android Attack | `ZXSAMPLE` |
+| Stop one sound, or all | losing a life, leaving a room | `ZXPLAY ,""` with an empty string for the voice, `ZXSAMPLE OFF` |
+| Ask if a sound is still playing | not cutting off speech | `ZXBUSY` |
+| Let an important sound replace a lesser one | explosions over footsteps | two lines of BASIC, see [making games](making-games.md#sound) |
+| Tunes loaded from the SD card | all | strings in the program only |
 
-Talking Android Attack's phrases are one to two seconds each. At 8,000 bytes a
-second, eight of them take about 100K, so samples need to be in the Next's
-extra memory, not in the program's.
+Still missing, most useful first:
 
-What Talking Android Attack does instead: each effect is a string of the shortest
-notes, and the main loop plays one a loop in place of its wait, if there is time left.
-It works, but
-
-* every effect is a warble at 25 notes a second, with no noise for shots and
-  blasts, though the AY chip has it. `PLAY` has no way to ask for noise.
-* only one sound can go on at a time, so a shot cuts off what an android is saying.
-* a note takes a whole frame, half the time the loop has. Eleven androids already
-  need the other half. (Measured since: it ends with the frame, so it only takes what is left of one.)
-
-### What Cinder, the maze chase, found
-
-It has a title tune in three voices, a chase tune and a pepper tune in two, and eight effects on the third, all
-with `ZXPLAY`. It drops fewer pictures than the version for 2.0 without music did. What it had to work round, or leave out:
-
-* **Changing the tempo of a tune that is playing.** The chase should get quicker as the coins run out. Cinder's tune is
-  four strings, and the program starts each when it is due, with the lengths of the notes in a variable. That works well,
-  but the program has to count frames, and the change waits up to four seconds for the end of a phrase.
-* **Stopping a tune and going on from the same place,** for the pepper's tune, and for pause. The same four strings help:
-  the chase goes on with the next phrase, not the same note.
-* **Only some tempos keep two voices together.** A note lasts a whole number of frames, rounded up, so eighths and quarters can drift
-  apart: at `T5` two eighths are 14 frames and a quarter is 13. Cinder uses lengths where the sums come out: 12, 10 and 8 frames.
-  Carrying the part of a frame over to the next note would let any tempo work.
-* **One voice for effects.** Coins come up to nine times a second, so while you eat, a running suit isn't heard, and
-  a coin after a pepper's sound waits for it. The third AY chip would give effects three voices of their own.
+* **A volume for `ZXSAMPLE`.** The balance between speech and effects can only be set by
+  making the files again.
+* **Two samples at once.** Speech and a recorded explosion can't overlap, so Android Attack's
+  blasts are made with `ZXPLAY`.
+* **Notes that fade or slide.** A falling shot is a row of short notes, and a dying blast a row of
+  volumes. An envelope in the string would make them shorter, smoother and quicker to start.
+* **More voices for effects.** Music on two voices leaves one. In Cinder coins come up to nine
+  times a second, so while you eat, an empty suit running isn't heard. The third AY chip is free.
+* **Changing the tempo of a tune that is playing.** Cinder's chase gets quicker as the coins run
+  out. Its tune is four strings, and the program starts each when it is due, with the lengths of the notes
+  in a variable. That works well, but the program has to count frames, and the change waits up to four
+  seconds for the end of a phrase.
+* **Stopping a tune and going on from the same place,** for Cinder's pepper tune and for pause. The
+  same four strings help: the chase goes on with the next phrase, not the same note.
+* **Any tempo with two voices.** A note lasts a whole number of frames, rounded up, so eighths and quarters
+  can drift apart. Carrying the part of a frame over to the next note would stop that. Cinder keeps
+  to lengths where the sums come out.
 
 ## Speed
 
