@@ -83,18 +83,37 @@ def things(rnd, f, ground, every, air, times, first=16):
     return t
 
 
+def more(seed, f, t, ground, room, air, times):
+    """More danger for a stage that is made: things in the gaps, at least room columns from
+    their neighbours, and more through the air."""
+    rnd = random.Random(seed)
+    for k, i in enumerate(times):
+        while t[i] != '.' or t[i - 1] != '.':
+            i += 1
+        t[i] = air[k % len(air)]
+    k = 0
+    for i in range(34, N - 6):              # a quiet start, for a ship that begins here
+        if f[i - 1] == f[i] == f[i + 1] == f[i + 2] and set(t[i - room:i + room + 1]) <= set('.SsMm') \
+                and set(t[i - 1:i + 2]) == {'.'} and rnd.random() < .8:
+            t[i] = ground[k % len(ground)]
+            k += 1
+
+
 def stages():
     rnd = random.Random(1982)
     out = []
-    # 1 The ridge: hills under the stars. Rockets to begin with, saucers later
+    # 1 The ridge: hills under the stars. Rockets to begin with, saucers before long
     f, c = rolling(rnd, (3, 13), (0, 0), 14, .3, (4, 0))
-    out.append((f, c, things(rnd, f, 'FrFRFDFRF', (4, 7), 'Ss', range(120, 230, 18))))
+    out.append((f, c, things(rnd, f, 'FrFRFDFRF' + 'FRFRFDFRF' * 4, (4, 7), 'Ss', range(120, 230, 18))))
+    more(1, f, out[-1][2], 'R', 2, 'S', range(44, 120, 15))
     # 2 The caverns: a roof as well, and saucers all the way
     f, c = rolling(rnd, (3, 11), (2, 9), 12, .35, (4, 2))
     out.append((f, c, things(rnd, f, 'FRFrFDFRF', (4, 8), 'SsS', range(24, 230, 15))))
-    # 3 The works: towers, with guns on them
+    more(2, f, out[-1][2], 'R', 2, 'sS', range(62, 230, 30))
+    # 3 The works: towers, with guns on them, and the first two meteors
     f, c = blocks(rnd, (3, 17), (1, 3), 10, (5, 9), (4, 1))
     out.append((f, c, things(rnd, f, 'FGFRFDFG', (6, 9), 'S', range(70, 230, 34))))
+    more(3, f, out[-1][2], 'GR', 3, 'sSsmSsm', (24, 50, 92, 128, 154, 180, 206))
     # 4 The vault: a winding way, and meteors along it
     f, c = rolling(rnd, (4, 14), (4, 14), 10, .3, (6, 4))
     out.append((f, c, things(rnd, f, 'FFDFrFR', (6, 10), 'MmmM', range(26, 230, 17))))

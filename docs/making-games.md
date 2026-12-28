@@ -95,6 +95,8 @@ What that means:
 * **Scrolling:** a tile map as wide as the screen, `ZXSCROLL (X,0),1`, and black sprites at the sides over the column being
   drawn. Hollow Moon's [how-it-works page](../shooter/DESIGN.md#land-without-end) has it all. While the Copper runs, each `ZXSCROLL`
   costs about .05 of a frame, and a little more for each change in the Copper's list.
+* Shade a picture that scrolls in whole rows, not in a chequered pattern. A pattern of single points looks the same moved
+  one point left as one right, and seems to run backwards. Hollow Moon's did, on a KS3.
 * A frame that took too long should wait for the start of the next one before it scrolls, or the picture breaks in two.
 
 ## Testing

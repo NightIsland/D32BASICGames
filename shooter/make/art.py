@@ -75,10 +75,17 @@ def reduce(pictures, first, count):
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .47
 
 
-def dither(rgb, first, count, strength=.8):
+# For pictures that scroll. A pattern of single points looks the same one point to the left as one
+# to the right, so when it moves a point at a time the eye can see it go backwards. These are whole
+# rows, which look the same however far they have moved
+STRIPES = np.array([[0], [2], [1], [3]]) / 4 - .375
+
+
+def dither(rgb, first, count, strength=.8, pattern=BAYER):
     """The same for a whole picture, mixing two colours in a pattern for those between."""
     h, w = rgb.shape[:2]
-    want = np.clip(rgb / 255 * 7 + np.tile(BAYER, (h // 4, w // 4))[..., None] * strength, 0, 7)
+    ph, pw = pattern.shape
+    want = np.clip(rgb / 255 * 7 + np.tile(pattern, (h // ph, w // pw))[..., None] * strength, 0, 7)
     colours = choose(want, count)
     palette[first:first + len(colours)] = colours
     return nearest(want, colours) + first
@@ -580,15 +587,15 @@ def title():
     font = ImageFont.truetype(FONT, 37)
     mask = Image.new('L', (w, h))
     m = ImageDraw.Draw(mask)
-    for text, x, y in (('HOLLOW', 10, 2), ('MOON', 10, 132)):
+    for text, x, y in (('HOLLOW', 10, 2), ('MOON', 10, 126)):
         m.text((x, y), text, font=font, fill=255)
     im.paste((30, 8, 50), (0, 0), mask.filter(ImageFilter.MaxFilter(5)))
     grad = np.zeros((h, w, 3))
     for y in range(h):
-        grad[y] = mix((255, 250, 220), (255, 110, 40), ((y - 10) % 130) / 30)
+        grad[y] = mix((255, 250, 220), (255, 110, 40), ((y - 10) % 124) / 30)
     im.paste(Image.fromarray(np.uint8(grad)), (0, 0), mask)
     a = np.asarray(im).astype(float)
-    a[178:] = (4, 4, 18)                    # a plain strip for the words
+    a[169:] = (4, 4, 18)                    # a plain strip for two lines of words
     return a
 
 
@@ -618,7 +625,7 @@ def main():
         a = scene()
         a[LOW:] = 0
         first = 208 if i == 1 else 160
-        c = dither(a[:LOW], first, 48)
+        c = dither(a[:LOW], first, 48, .5, STRIPES)
         c = np.vstack([c, np.zeros((H - LOW, W), int)])
         save('HOLBACK%d' % (i + 1), c, True)
         backs.append(palette[first:first + 48].copy())

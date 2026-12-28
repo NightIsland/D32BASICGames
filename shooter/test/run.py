@@ -12,7 +12,8 @@ of both cores:
   FAIR1 to 5   each stage with everything able to hit the ship. The pilot has a simple
                eye for enemies. Each time it is hit it starts again and dodges the other
                way, and looks further or less far ahead, up to 40 times
-  PUSHES       the real joystick and keys, one button and two
+  PUSHES1, 2   the real joystick and keys, set to one button and to two
+  CHOICE1, 2   choosing that on the title
   WHOLE        the game as it is, from the title to the end of a game
 A copy also counts late pictures, the ones that took more than a frame.
 """
@@ -90,20 +91,21 @@ def pilot(first, last, safe):
 
 
 # Stick and keys, at these moments of stage 1. Up, right, down with a key, left with an arrow.
-# Then fire, which bombs too until the second button is used; the second button; and fire again
+# Then fire, the second button, and fire again
 MOVES = [(10, 'joystick 1 8'), (20, 'joystick 1 0'), (30, 'joystick 1 1'), (40, 'joystick 1 0'),
          (50, 'press "a"'), (60, 'release "a"'), (70, 'press "ext:left"'), (80, 'release "ext:left"'),
          (90, 'joystick 1 16'), (94, 'joystick 1 0'), (170, 'joystick 1 32'), (174, 'joystick 1 0'),
          (250, 'joystick 1 16'), (254, 'joystick 1 0')]
-# Where the ship is after each push, then how many shots and bombs are out
-WENT = r'(?s)AT 64 50.*AT 84 50.*AT 84 70.*AT 64 70.*OUT 1 1.*OUT 0 1.*OUT 1 0'
+# Where the ship is after each push, then how many shots and bombs are out, with one button and with two
+WENT = [r'(?s)AT 64 50.*AT 84 50.*AT 84 70.*AT 64 70.*' + out for out in ('OUT 1 1.*OUT 1 1.*OUT 1 1', 'OUT 1 0.*OUT 0 1.*OUT 1 0')]
 
 
-def controls():
-    """The game with the real stick and keys. It prints # and a letter when it is time for a move."""
-    text = change(game(), 60, '60 GOSUB 5000:GOSUB 5400')
+def controls(two):
+    """The game with the real stick and keys, for one button or two. It prints # and a letter when it is time for a move."""
+    text = change(game(), 60, '60 TW=%d:GOSUB 5000:GOSUB 5400' % two)
     for n in range(1710, 1750, 10):
         text = change(text, n, '%d REM' % n)
+    text = change(text, 1320, '1320 RETURN')            # nothing for a shot to hit
     lines = ['222 IF L=%d THEN PRINT "#%c"' % (at, 97 + i) for i, (at, _) in enumerate(MOVES)]
     lines = ['%d%s' % (221 + i, l[3:]) for i, l in enumerate(lines[:8])] + ['%d%s' % (291 + i, l[3:]) for i, l in enumerate(lines[8:])]
     text = change(text, 290, '290 T=TIMER+1')
@@ -116,8 +118,13 @@ def controls():
     return text, script + '    set last = VALUE\nend\n' + END
 
 
+# The choice itself: past the title, with one push to the right or none
+RIGHT = 'on frame 1250 do\n    joystick 1 1\nend\non frame 1260 do\n    joystick 1 0\nend\n'
+CHOSEN = 'on frame 1760 do\n    press "space"\nend\non frame 1770 do\n    release "space"\nend\n'
+
+
 # The game as it is: past the title, to the end of a game with the stick left alone
-WHOLE = 'on frame 900 do\n    press "space"\nend\non frame 920 do\n    release "space"\nend\n'
+WHOLE = 'on frame 1250 do\n    press "space"\nend\non frame 1270 do\n    release "space"\nend\n'
 
 
 def play(name, text, frames, script, fast, shots=''):
@@ -155,16 +162,20 @@ def main():
         jobs.append(('THROUGH' + end, pilot(1, 5, True), 15000, END, fast, '', r'(?s)HEART OUT.*SECOND MOON'))
         for s in range(1, 6):
             jobs.append(('FAIR%d%s' % (s, end), pilot(s, s, False), 40000, END, fast, '', 'HEART OUT' if s == 5 else 'FLOWN'))
-        text, script = controls()
-        jobs.append(('PUSHES' + end, text, 1800, script, fast, '', WENT))
-        jobs.append(('WHOLE' + end, game(), 6000, WHOLE, fast, shots(700, 860, 1300, 1700, 5900), ''))
+        for two in (0, 1):
+            text, script = controls(two)
+            jobs.append(('PUSHES%d%s' % (two + 1, end), text, 1800, script, fast, '', WENT[two]))
+        for two in (0, 1):
+            jobs.append(('CHOICE%d%s' % (two + 1, end), change(game(), 60, '60 GOSUB 7000:PRINT "CHOICE";TW:END'), 2500,
+                         (RIGHT if two else '') + CHOSEN + END, fast, shots(1380, 1720), 'CHOICE %d' % two))
+        jobs.append(('WHOLE' + end, game(), 6000, WHOLE, fast, shots(700, 1200, 1700, 2100, 5900), ''))
     jobs = [j for j in jobs if a.only in j[0]]
     ok = True
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
         done = {pool.submit(play, *j[:6]): j for j in jobs}
         for f in concurrent.futures.as_completed(done):
             j, out = done[f], re.sub(r'\s+', ' ', re.sub(r'#[a-z]\s*', '', f.result()).replace('\n', ' / '))
-            said = [l for l in out.split(' / ') if re.search(r'FLOWN|HEART|MOON|CRASH|AT |OUT |LOST|GIVES|ERROR|NO PICTURE', l)]
+            said = [l for l in out.split(' / ') if re.search(r'CHOICE|FLOWN|HEART|MOON|CRASH|AT |OUT |LOST|GIVES|ERROR|NO PICTURE', l)]
             good = not re.search(r'ERROR|CRASH|GIVES|NO PICTURE', out) and bool(re.search(j[6], out))
             ok &= good
             print('%-4s %-13s %s' % ('ok' if good else 'BAD', j[0], '; '.join(said) or 'no errors' if good else out), flush=True)

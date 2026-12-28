@@ -21,10 +21,10 @@ It needs a D32BASIC newer than 2.0, one with `ZXPLAY`.
 
 | Stage | Land | What is new |
 |---|---|---|
-| 1 The Ridge | hills under the stars | rockets that go up as you come, saucers near the end |
+| 1 The Ridge | hills under the stars | rockets that go up as you come, saucers before long |
 | 2 The Caverns | a roof as well | saucers all the way |
-| 3 The Works | towers | guns that aim at you |
-| 4 The Vault | a winding way through crystal | meteors, which can't be shot |
+| 3 The Works | towers | guns that aim at you, and the first two meteors |
+| 4 The Vault | a winding way through crystal | meteors all the way, which can't be shot |
 | 5 The Heart | a tunnel cut in steps | the heart |
 
 | Points | | | |
@@ -36,9 +36,9 @@ It needs a D32BASIC newer than 2.0, one with `ZXPLAY`.
 
 ## Controls
 
-Joystick, arrow keys or QAOP to fly. The first button or space shoots, and you can hold it. The second button, B
-or M drops a bomb. On a stick with one button it does both, until the first time you use
-the second one. H is pause.
+Joystick, arrow keys or QAOP to fly. Left or right on the title chooses one button or two. With one, the
+classic way, every button shoots and bombs at once. With two, the first button or space shoots, and
+the second, B or M drops a bomb. You can hold them. H is pause.
 
 ## What is here
 
@@ -108,6 +108,11 @@ The picture behind has three bands: far, middle and near. The nearer, the faster
 things while the picture is being drawn, so `ZXCOPPER 168,ZXSCROLL (S2,0)` means "from line 168 down, scroll the
 picture to here". The same trick keeps the fuel and the score still at line 232.
 
+In the first version these pictures seemed to run backwards at times. They were shaded with a fine
+chequered pattern, and moved a point at a time. A pattern that repeats every two points looks the same moved one to the
+left as one to the right, so the eye may choose either, like the wheels of a wagon in a film. Now
+the shading is in whole rows (`STRIPES` in `make/art.py`), which show no sideways movement of their own.
+
 A band has to end in plain rows, or you would see its edge slide along the next one.
 
 ## Things that stand on the land
@@ -158,21 +163,21 @@ one more.
 
 | Stage | Frames | Late, core before 3.03 | Late, core 3.03 |
 |---|---|---|---|
-| 1 | 1862 | 4.4% | 1.6% |
-| 2 | 1862 | 8.8% | 1.8% |
-| 3 | 1862 | 4.8% | 1.8% |
+| 1 | 1862 | 11.4% | 2.3% |
+| 2 | 1862 | 15.7% | 2.5% |
+| 3 | 1862 | 7.7% | 2.0% |
 | 4 | 1862 | 4.4% | 1.7% |
-| 5 | 2341 | 2.9% | 1.5% |
-| all five in one go | 10015 | 3.7% | 1.1% |
+| 5 | 2341 | 2.8% | 1.5% |
+| all five in one go | 9315 | 7.1% | 1.4% |
 
 On an older core the picture behind moves half as often, to save time. (The single stages count part of
 the change to the next one, and their pilot's own work differs a little.)
 
-The same tests fly each stage with everything able to hit the ship. A simple pilot got through four of them without
-losing one, and lost one in the Works.
+The same tests fly each stage with everything able to hit the ship. A simple pilot got through Caverns, Vault and
+Heart without losing a ship, lost one on the Ridge and five in the Works.
 
-The game has not been played on a real Next yet, and the emulator can't say how the music
-and the sounds are.
+The first version was played on a KS3 as far as the Vault, where the meteors won. Stages 1 to 3 have had
+more rockets, saucers and guns since then.
 
 ## Things to change
 
