@@ -1,0 +1,2 @@
+# Read by position in the file, so its line ends must stay CR LF
+*.LEV -text
