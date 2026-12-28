@@ -41,7 +41,7 @@ The bell
 092281281
 10415221619101600480106
 4041000000001You take hold of the rope, and pull.
-9900000000001BONG. Dust falls. BONG. The hill humsunder your feet. BONG!
+9900000000005BONG. Dust falls. BONG. The hill humsunder your feet. BONG!
 9900002400000Far above you a blackbird starts to  sing, then ten, then all of them. Thewood is awake.
 0800004100080You tie the rope with Mam-gu's best  knot.
 0700004000070You hang the clapper. It swings, and just misses the bell. Not yet!

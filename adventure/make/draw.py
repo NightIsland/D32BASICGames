@@ -172,13 +172,14 @@ def lamps():
 
 def bell():
     """The bell in its frame, without its clapper and with it, and its rope."""
-    for name, whole in (('bell-dumb', 0), ('bell-hung', 1)):
+    for name, whole, swing in (('bell-dumb', 0, 0), ('bell-hung', 1, 0), ('bell-left', 1, -11), ('bell-right', 1, 11)):
         W, H = 96, 100; im = Image.new('RGBA', (W * K, H * K)); d = ImageDraw.Draw(im); p = lambda c, *q: d.polygon([(x * K, y * K) for x, y in q], fill=c)
         dark, mid, lit = (70, 42, 28), (112, 70, 42), (158, 104, 60)
         for x, y in ((8, 74), (82, 90)):                                # two posts with feet, and the beam
             p(dark, (x - 6, y + 4), (x + 1, y + 8), (x + 9, y + 3), (x + 1, y - 1))
             p(mid, (x - 3, y + 3), (x + 1, y + 5), (x + 1, y - 66), (x - 3, y - 68)); p(dark, (x + 1, y + 5), (x + 5, y + 3), (x + 5, y - 68), (x + 1, y - 66))
         p(mid, (0, 6), (90, 26), (90, 34), (0, 14)); p(lit, (0, 6), (4, 3), (94, 23), (90, 26)); p(dark, (90, 26), (94, 23), (94, 31), (90, 34))
+        frame, im = im, Image.new('RGBA', im.size); d = ImageDraw.Draw(im)       # what swings is drawn by itself, and turned
         bronze, shade, shine, edge = (196, 142, 56), (134, 88, 36), (246, 214, 124), (70, 42, 20)
         if whole: d.line([(46 * K, 60 * K), (46 * K, 82 * K)], fill=(60, 56, 70), width=3 * K); d.ellipse([41 * K, 76 * K, 51 * K, 86 * K], fill=(96, 92, 110)); d.ellipse([42.5 * K, 77 * K, 46 * K, 81 * K], fill=(170, 168, 190))
         shape = [(41, 24), (51, 24), (60, 32), (63, 50), (66, 62), (72, 72), (72, 75), (20, 75), (20, 72), (26, 62), (29, 50), (32, 32)]
@@ -186,7 +187,7 @@ def bell():
         p(shade, (51, 24), (60, 32), (63, 50), (66, 62), (72, 72), (72, 75), (56, 75), (56, 60), (54, 40)); p(shine, (36, 31), (40, 30), (36, 52), (32, 66), (28, 70), (32, 52))
         for y in (36, 60): d.arc([(28 - (y - 36) / 6) * K, (y - 6) * K, (64 + (y - 36) / 6) * K, (y + 6) * K], 10, 170, fill=edge, width=K)
         d.ellipse([20 * K, 70 * K, 72 * K, 80 * K], outline=edge, width=int(1.5 * K), fill=None); p(edge, (42, 17), (50, 19), (50, 26), (42, 26))
-        finish(im, name)
+        frame.alpha_composite(im.rotate(swing, Image.BICUBIC, center=(46 * K, 19 * K))); finish(frame, name)
     im = Image.new('RGBA', (6 * K, 64 * K)); d = ImageDraw.Draw(im)
     for i in range(30): x = 3 + np.sin(i / 4) * 1.4; d.ellipse([(x - 1.3) * K, i * 2 * K, (x + 1.3) * K, (3.4 + i * 2) * K], fill=(222, 196, 140) if i % 2 else (176, 144, 92))
     finish(im, 'bellrope')

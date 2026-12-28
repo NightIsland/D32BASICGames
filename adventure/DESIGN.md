@@ -4,10 +4,9 @@ A small adventure in painted rooms, seen from a corner. The bell under the hill 
 years and kept the wood awake. Now it has stopped, and everything is nodding off. Tansy goes to find out why.
 There is nothing to fight. `RUN "TANSY"`.
 
-There are twelve rooms: a cottage, six in the wood, and five under the hill. The whole story can be played. Music, and a
-proper ending with the bell itself, are still to come.
+There are twelve rooms: a cottage, six in the wood, and five under the hill.
 
-It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY`, there are sound effects.
+It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY` and `ZXSAMPLE`, there is music, there are effects, and the bell rings.
 
 ## Rules
 
@@ -23,7 +22,7 @@ It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY`, th
 |---|---|---|
 | Walk | stick | arrows or QAOP. Two together go along the paths, 2 across and 1 down |
 | Talk, look, use, next page | fire | SPACE or ENTER |
-| How to play, title, sound | | H, M, S |
+| How to play, title, all sound, tune | | H, M, S, T |
 
 ## Where things are in TANSY.BAS
 
@@ -36,10 +35,12 @@ It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY`, th
 | 3300-3750 | places, bubbles, what happens there, and being caught |
 | 4000-4750 | title, panel, talk, how to play |
 | 5000-5810 | read a room, show it, and change it |
-| 6100-6130 | the end |
+| 6100-6290 | the end, and ringing the bell |
+| 6300-6430 | which tune to play |
 | 6000, 8000-8110 | keep your place ([shared](../shared/README.md)) |
 | 8200-8630 | sound (shared) |
 | 9000-9120 | set up |
+| 9130-9250 | the tunes |
 
 ## How it works
 
@@ -65,9 +66,18 @@ So all the story is in the rooms' files, and there is none in the program.
 **Changes.** If a flag changes what a room looks like, the changed piece of picture waits on the bottom rows of screen 2, and is copied
 in when the flag is set (line 5600).
 
+**Music.** All of it comes from one song, *Suo Gân*, an old Welsh lullaby. It was first printed around 1800, and nobody knows who made
+it. The sleeping wood has only bits of it, with rests between. When the brook runs again there is a harp under it. When old Wil
+wakes, it is a dance. Under the hill it is low and in a minor key. The ringers' tune, which calms the grumm, is the song itself on a
+flute. At the end all three voices play it. Each tune is made of phrases, `P$`, that `X` plays, so the same notes are written only once.
+
+**The bell** is `CLOCH.WAV`. `make/cloch.py` makes it from eleven plain tones, each fading at its own speed. It is in G, like the
+tunes. It takes 32K, and if there is no room for it the game goes on without it (line 34). On screen the bell has three pictures: hanging straight, which is
+the room itself, and both ends of its swing, on screen 4 with what is behind them.
+
 ### What it costs
 
-In jnext, playing the whole story: on core 3.03, about 50 of 2,700 pictures were late, by a frame or two. An empty room runs at
+In jnext, playing the whole story: on core 3.03, about 70 of 2,700 pictures were late, by a frame or two. An empty room runs at
 50 pictures a second and one with a creature at 25. On older cores more than half are late. More timings are with the [experiment](trial/README.md).
 
 ## Make a room of your own
@@ -97,7 +107,7 @@ The rooms are written in [make/rooms.txt](make/rooms.txt). This is a whole room:
 * `glim 104 132 range 96 lamp lamp-glade 232 140` has a home, how far it looks, and the flag and place of its lamp.
   `grumm 236 140 range 130 calm calm 282 156` has the same, but for where it curls up when the flag is set.
 * A `spot` is a box and its rules. A rule has `needs`, `unless`, `sets` and `clears`, each with names of flags, then `:` and what is said.
-  `+` starts another page. `auto` needs no button, and `bubble x y` says where the bubble goes.
+  `+` starts another page. `*play*` at the start of a page plays the ringers' tune, and `*ring*` rings the bell. `auto` needs no button, and `bubble x y` says where the bubble goes.
 * New flags are named at the top of the file: `items` can be carried, `events` can't.
 
 Give some other room an `exit` to the new one, and then
@@ -125,6 +135,7 @@ Nobody may walk in the top 42 points, as the figures need room to stand up in.
 
 plays the story from start to end at the speeds of both cores, gets caught by each creature, leaves and comes back, presses right up
 against a door, tries it without the key, and plays on while `TIMER` goes back to 0, as it does every 22 minutes.
+It also plays each tune to its end and checks that its voices finish together.
 
 ## The Welsh in it
 
@@ -137,6 +148,7 @@ The Dragon was made in Wales, so there is a little Welsh, and what it means is a
 | Mam-gu | Gran, as they say in the south |
 | bore da | good morning |
 | nos da | good night |
+| Suo Gân | lullaby: the song that all the music comes from |
 | diolch | thank you |
 
 Golden buttons, on Tansy's shirt, are what the flower of the same name is called in Welsh.

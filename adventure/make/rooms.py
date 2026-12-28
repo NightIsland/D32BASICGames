@@ -7,7 +7,7 @@ For room 7 it writes T07.SL2, the picture; T07F.SL2, only what can hide you; and
 else. TANSYART.SL2 has the figures and what you carry, TANSY.PAL the colours. Then it plays the whole story through in every order that is
 possible, and says so if you could get stuck. --look saves each room as a .png with its map.
 """
-import argparse, os, random, sys
+import copy, argparse, os, random, sys
 from collections import deque
 import numpy as np
 from PIL import Image, ImageDraw
@@ -37,6 +37,7 @@ def fail(text): sys.exit('rooms.txt: ' + text)
 
 
 TROUBLE = []
+CUES = '*play*', '*ring*'         # at the start of a page: the ringers' tune, and the bell
 def trouble(text): TROUBLE.append(text); print('  WRONG:', text)
 
 
@@ -490,9 +491,11 @@ def write(room, flags, pal, look):
         first = len(rules) + 1
         for r in s['rules']:
             for i, page in enumerate(r['pages']):
-                last = i == len(r['pages']) - 1
+                last, cue = i == len(r['pages']) - 1, 0
+                for n, c in enumerate(CUES, 1):
+                    if page.startswith(c): page, cue = page[len(c):], n
                 head = '%02d%02d%02d' % (fl(r['needs'], 0), fl(r['needs'], 1), fl(r['unless'], 0)) if i == 0 else '990000'
-                rules.append(head + '%02d%02d%02d%d' % (*((fl(r['sets'], 0), fl(r['sets'], 1), fl(r['clears'], 0)) if last else (0, 0, 0)), not last) + wrap(page, 'room %d' % room.n))
+                rules.append(head + '%02d%02d%02d%d' % (*((fl(r['sets'], 0), fl(r['sets'], 1), fl(r['clears'], 0)) if last else (0, 0, 0)), (not last) + 2 * cue) + wrap(page, 'room %d' % room.n))
         spots.append('%03d%03d%03d%03d%d%03d%03d%02d%02d' % (*s['box'], s['auto'], *s['bubble'], first, len(rules)))
     hunos = []
     for x0, y0, x1, y1 in room.hunos:
@@ -613,6 +616,10 @@ def main():
     d.ellipse([289, 240, 302, 250], fill=(255, 255, 255), outline=(60, 40, 80)); d.polygon([(293, 249), (298, 249), (294, 254)], fill=(255, 255, 255))
     for x in (292, 295, 298): d.rectangle([x, 244, x + 1, 245], fill=(60, 40, 80))
     for k, c in ((1, (60, 40, 80)), (0, (255, 255, 255))): d.line([(307 + k, 242 + k), (316 + k, 242 + k), (307 + k, 252 + k), (316 + k, 252 + k)], fill=c, width=2)
+    for i, n in enumerate(('bell-left', 'bell-right')):    # the bell as it swings, with what is behind it: 78x73 points in two pieces
+        room = copy.deepcopy(rooms[12]); room.whens = [(f, [['swap', 'bell-dumb', n] if w[0] == 'swap' else w for w in c]) for f, c in room.whens]
+        im = Scene(room, ['hung', 'tied']).bg.convert('RGBA')
+        sheet.paste(im.crop((119, 70, 197, 110)), (i * 156, 200)); sheet.paste(im.crop((119, 110, 197, 143)), (i * 156 + 78, 200))
     title = Image.open(os.path.join(ART, 'title.png')).convert('RGBA') if os.path.exists(os.path.join(ART, 'title.png')) else None
     pal = best_colours([Scene(r).bg for r in rooms.values()] + [Scene(r, [f for f, _ in r.whens]).bg for r in rooms.values()] + [sheet] + ([title] if title else []), 240)
     print(len(pal), 'colours')

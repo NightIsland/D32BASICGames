@@ -425,7 +425,7 @@ room 9 | The long hall
       + It stares first, and that is your chance to step aside.
 
   spot 176 156 240 199 bubble 212 114
-    needs flute sets calm clears flute : You play the ringers' tune. The grumm stops. It blinks. It yawns, right down to its toes.
+    needs flute sets calm clears flute : *play*You play the ringers' tune. The grumm stops. It blinks. It yawns, right down to its toes.
       + It shuffles off and curls up in the corner. Nos da, grumm: good night! Behind it, a door swings open.
     unless calm : It hasn't slept for days, by the look of it. You can't get past it to that door. What would calm it down?
     : The grumm is snoring. It sounds like a very small bell.
@@ -530,7 +530,7 @@ room 12 | The bell
 
   spot 104 152 216 191 bubble 160 48
     needs hung tied sets end : You take hold of the rope, and pull.
-      + BONG. Dust falls. BONG. The hill hums under your feet. BONG!
+      + *ring*BONG. Dust falls. BONG. The hill hums under your feet. BONG!
       + Far above you a blackbird starts to sing, then ten, then all of them. The wood is awake.
     needs rope sets tied clears rope : You tie the rope with Mam-gu's best knot.
     needs clapper sets hung clears clapper : You hang the clapper. It swings, and just misses the bell. Not yet!

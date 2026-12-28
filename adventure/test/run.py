@@ -12,6 +12,7 @@ At the speed of both cores:
   EARLY   try the door in the hill without the key
   WRAP    the same as GRUMM, while TIMER goes from 65535 back to 0, as it does every 22 minutes
   SAVED   leave for the title twice, and carry on in the same place with the same things
+  TUNES   every tune once to its end: do its voices keep together? --sound DIR saves it all as .WAV files
   KEYS    the real game, played by keys: nothing in it is changed
 In all but KEYS a pilot takes the place of the keys, in lines 7000-7090 of a copy of the game. It
 prints what was said, and how many pictures took longer than they should.
@@ -126,8 +127,7 @@ def pilot(steps, *begin):
     t = re.sub(r'^190 .*$', '190 ST=TIMER-T:T=TIMER:W1=W1+1:J=ST:IF NC THEN J=J-1:REM', t, flags=re.M)
     lines = [l for l in t.splitlines() if l] + ['192 IF J>1 THEN W2=W2+1:IF ST>W3 THEN W3=ST', '194 IF ST>3 OR ST<0 THEN ST=3'] + PILOT.splitlines()
     lines += ['%d W$(%d)="%s"' % (9300 + i, i, q) for i, q in enumerate(p)]
-    lines = [('9120 REM' if l.startswith('9120 ') else l) for l in lines] + ['9900 RETURN']
-    lines = [l.replace('IF HS=0 THEN RETURN ELSE', '') if l.startswith('9110') else l for l in lines]
+    lines += ['9005 GOSUB 9300', '9900 RETURN']
     lines.sort(key=lambda l: int(l.split()[0]))
     assert max(map(len, lines)) <= 250, max(lines, key=len)
     return '\r\n'.join(lines) + '\r\n'
@@ -162,10 +162,31 @@ BEGIN = {'EARLY': (3, 180, 156, 4, [], ['go 172 100', 'talk', 'push 0 -1', 'push
 BEGIN['WRAP'] = BEGIN['GRUMM']
 
 
+TUNES = '''LOAD"TANSY"
+40 IF HS=0 THEN PRINT "NO ZXPLAY":END
+80 FOR N=0 TO 5:FOR I=0 TO 2:A$=U$(N,I):IF RIGHT$(A$,1)="R" THEN U$(N,I)=LEFT$(A$,LEN(A$)-1)
+90 E(I)=0:NEXT:GOSUB 8440:T1=TIMER:GOSUB 8570
+100 Q=0:FOR I=0 TO 2:IF ZXBUSY(I+1) THEN Q=1 ELSE IF E(I)=0 THEN E(I)=TIMER-T1
+110 NEXT:IF Q THEN 100
+120 PRINT "TUNE";N;"FRAMES";E(0);E(1);E(2):NEXT
+130 ZXSAMPLE 1:FOR I=1 TO 220:GOSUB 8440:NEXT:PRINT "ALL PLAYED":END
+RUN
+'''
+
+
+def tunes(sound):
+    """Each tune once to its end. Its voices must end together, or they would drift apart as it goes round."""
+    with tempfile.NamedTemporaryFile('w', suffix='.txt') as f:
+        f.write(TUNES); f.flush()
+        out = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'play.py'), GAME, '--type', f.name, '--frames', '14000'] + (['--sound', sound] if sound else []), capture_output=True, text=True).stdout
+    out = out[out.rfind('RUN\n') + 4:]; got = [[int(e) for e in t if int(e) > 9] for t in re.findall(r'TUNE \d+ +FRAMES (\d+) +(\d+) +(\d+)', out)]
+    return 'TUNES', 'new', 'ALL PLAYED' in out and len(got) == 6 and all(len(e) > 1 and max(e) - min(e) <= 1 for e in got), out
+
+
 def run(name, core, shots):
     with tempfile.TemporaryDirectory() as td:
         for f in os.listdir(GAME):
-            if f.endswith(('.SL2', '.PAL', '.TXT')): shutil.copy(os.path.join(GAME, f), td)
+            if f.endswith(('.SL2', '.PAL', '.TXT', '.WAV')): shutil.copy(os.path.join(GAME, f), td)
         cmd = [sys.executable, os.path.join(ROOT, 'tools', 'play.py'), td, '--frames', '20000']
         if name == 'KEYS':
             shutil.copy(os.path.join(GAME, 'TANSY.BAS'), td); cmd[-1] = '2600'
@@ -194,11 +215,13 @@ KEYS = press((450, 'space', 6), (520, 'space', 6), (620, 'space', 6), (700, 'up'
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--core'); ap.add_argument('--shot', default=''); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--core'); ap.add_argument('--shot', default=''); ap.add_argument('--sound', default=''); a = ap.parse_args()
     jobs = [(n, c) for n in list(TESTS) + ['KEYS'] if a.only in (None, n) for c in ('new', 'old') if a.core in (None, c)]
     bad = 0
+    if a.only == 'TUNES': jobs = [('TUNES', 'new')]
+    elif not a.only and a.core != 'old': jobs.append(('TUNES', 'new'))
     with concurrent.futures.ThreadPoolExecutor(4) as ex:
-        for name, core, ok, out in ex.map(lambda j: run(*j, a.shot), jobs):
+        for name, core, ok, out in ex.map(lambda j: tunes(a.sound) if j[0] == 'TUNES' else run(*j, a.shot), jobs):
             bad += not ok; print('%s on the %s core: %s' % (name, core, 'good' if ok else 'WRONG'))
             print('   ', '\n    '.join(l for l in out.split('\n') if l.strip() and not l.startswith('RUN') and l.strip() != 'OK'))
     return bad > 0

@@ -2,6 +2,8 @@
 
 The program, the story, the words, the cottage from outside, the creatures, the lamps, the bell and the title's layout are ours, under the repository's MIT licence.
 
+The music is our setting of *Suo Gân*, a traditional Welsh lullaby. The bell's sound is ours too.
+
 **The rest of the art is not under the MIT licence.** It is in the game by permission, cut out, shrunk and recoloured from
 these packs. Please don't take it out to use elsewhere: get the packs from their makers.
 
