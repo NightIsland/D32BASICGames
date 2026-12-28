@@ -1,9 +1,9 @@
-# The isometric adventure: walking behind things
+# The experiment before Tansy: walking behind things
 
 This is the experiment that comes before the game. A painted forest, a figure, and trees it can walk behind.
 
-    python3 iso/make/trial.py RESOURCES build/trial      # makes the pictures, colours and map from the art packs
-    cp iso/test/*.BAS build/trial
+    python3 adventure/trial/trial.py RESOURCES build/trial      # makes the pictures, colours and map from the art packs
+    cp adventure/trial/*.BAS build/trial
     python3 tools/play.py build/trial --name TRIO --speed
 
 The art packs aren't in this repository, and neither are the trial's pictures.
@@ -17,12 +17,12 @@ The art packs aren't in this repository, and neither are the trial's pictures.
 * **To draw a figure:** copy the picture behind it to a spare corner of the sheet, the figure over that, the box of the front over that if
   the map gives a letter, and then the lot to the screen in one copy. Nothing on show is ever half drawn, so it can't flicker.
 * **Figures that touch** are drawn into each other's boxes, the one with the higher feet first.
-* `make/trial.py` works out the map from where each thing stands. It says in how many cells a thing that is
+* `trial.py` works out the map from where each thing stands. It says in how many cells a thing that is
   really behind you would be drawn in front of you, because two things' boxes overlap: 10 in the forest. Move the things apart.
 
 ## What it costs
 
-In frames, in jnext ([TIMING.BAS](test/TIMING.BAS), and TRIAL and TRIO with `FZ=1`). The figure is 24x40, in a box of 28x44.
+In frames, in jnext ([TIMING.BAS](TIMING.BAS), and TRIAL and TRIO with `FZ=1`). The figure is 24x40, in a box of 28x44.
 
 | | Core before 3.03 | Core 3.03 |
 |---|---|---|

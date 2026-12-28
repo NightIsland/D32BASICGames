@@ -1,0 +1,117 @@
+# The rooms of Tansy: The Bell Under the Hill. make/rooms.py turns this into the game's files.
+# How to write one is in DESIGN.md, under "Make a room of your own".
+
+items key
+events met-gran met-bram moved door-open end
+
+room 1 | The cottage
+  ground cottage
+  put rug 190 152
+  put shelf 196 102
+  put table 236 144
+  put plant 272 140
+  put stool 196 170
+  put bed 82 160
+  put dresser 160 92
+  put gran 150 134 facing down-left
+  walls 160,72 58,123 164,188 276,130
+  exit 72 104 96 120 to 2 at 112 122 facing down-left
+  start 136 162 facing up
+
+  spot 0 0 319 207 auto
+    unless moved sets moved : Tansy, wake up! It is past noon, and I can hardly keep my own eyes open. Come here, child.
+
+  spot 116 118 184 160 bubble 142 78
+    unless met-gran sets met-gran : The bell under the hill has stopped. It has rung for a thousand years, and its ringing keeps the wood awake.
+      + Now the birds are asleep, and the brook, and soon I will be too. Somebody has to go and see. Take the door behind me.
+    : Go through the wood, dear, to the door in the hill. Old Bram has... has the... zzz.
+
+room 2 | The wood
+  ground wood
+  water 20 -20,196 30,184 84,200 130,220
+  path 12 236,112 232,146
+  path 15 104,118 140,136 190,146 244,156 330,156
+  put cottage 78 112
+  put pine 32 154
+  put poplar 136 74
+  put oak 172 88
+  put beech 296 88
+  put crag 238 90
+  put elm 324 116
+  put reed 92 186
+  put reed 44 204
+  put stump 156 186
+  put ash 226 218
+  put pine 290 214
+  put fern 128 196
+  put pink 142 112
+  put blue 206 184
+  put yellow 270 122
+  put yellow 188 118
+  put yellow 56 172
+  put pink 264 184
+  put tuft 128 156
+  put tuft 196 200
+  put bram 180 178 facing down
+  shut 16 40 319 95
+  shut 16 96 55 119
+  shut 296 96 319 127
+  exit 304 136 319 175 to 3 at 30 184 facing right
+  exit 92 104 104 116 to 1 at 104 124 facing down-right
+  start 110 126 facing down-right
+  drop key 238 108
+  when key
+    take key
+  nod 200 124 to 280 124
+
+  spot 156 164 208 196 bubble 172 124
+    needs door-open : You did it! I would come with you, but... (yawn)
+    needs key : That's the one! It fits the door in the hill, along the path to the east.
+    unless met-bram sets met-bram : Going to the bell? You'll want the key to the door in the hill. I dropped it by the big rock when I saw the nod.
+      + Don't let a nod touch you, or you will doze off too. It goes to and fro, to and fro. Wait till it is far away.
+    : The key is by the big rock, up there. Mind the nod!
+
+  spot 224 96 252 112 auto
+    unless key sets key : You pick up a heavy iron key.
+
+room 3 | The door in the hill
+  ground wood
+  path 15 -10,184 70,184 140,164 184,130
+  put wall-left 288 34
+  put wall-left 226 65
+  put door-shut 164 96
+  put broken-left 102 127
+  put pine 26 104
+  put poplar 60 78
+  put oak 100 60
+  put cairn 262 96
+  put crag 304 104
+  put column 124 162
+  put column 226 128
+  put dead 268 160
+  put rock 296 200
+  put tomb 196 188
+  put tomb 226 196
+  put fern 128 204
+  put pink 170 192
+  put blue 86 160
+  put yellow 236 164
+  put yellow 30 146
+  put tuft 60 206
+  put tuft 160 172
+  shut 0 0 319 79
+  shut 16 40 79 127
+  shut 200 72 319 111
+  exit 0 168 15 199 to 2 at 290 158 facing left
+  start 30 184 facing right
+  when door-open
+    swap door-shut door-open
+    clear 160 104 183 119
+
+  spot 148 104 200 144 bubble 158 42
+    needs door-open : Cold air comes out of the dark, and it smells of dust.
+    needs key sets door-open clears key : The key turns with a groan. The door in the hill is open!
+    : An old door, with a bell carved over it. It is locked.
+
+  spot 160 104 183 111 auto
+    needs door-open unless end sets end : So far, so good! The way under the hill is still being dug. The rest of the story comes later.

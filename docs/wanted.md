@@ -198,6 +198,13 @@ The rest are read from the documentation. No game has needed them yet.
   can. With that, 24 of its 60 pictures could be 6, plus the crests.
 * **Order of sprites:** a higher number is in front, which the documentation doesn't say. Cinder's gate towers depend on it.
 
+## Pictures and files
+
+* **`ZXCOPY` that cuts at the edges.** A box that is partly off its own screen is `?FC ERROR`, so Tansy cuts every
+  box itself, in six lines for each figure.
+* **`ZXCOPY` with a third picture,** or a list of copies: Tansy puts each figure together from three or four, and reading the statements costs more than the copying.
+* **Several `ZXMAP` cells at once,** such as "is any of these # ", would make walking and sliding one question in place of four.
+
 ## Small things
 
 * `PLAY` with a string of nothing but spaces is `?FC ERROR`. The game uses a short pause, `P99`.

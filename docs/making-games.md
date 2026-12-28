@@ -13,6 +13,7 @@
 * Comes with a how-it-works page (in `DESIGN.md`) for someone who knows a little
   BASIC and has never written a game.
 * Plays with a joystick and with keys.
+* Shows how to play and which keys to use without being asked, and explains each new thing when it first comes.
 * Has our own graphics, sounds and words, or ones we have permission to pass on.
   List those in `CREDITS.md` with who made them and their terms.
 * Is finished when it has been played on a real Next.
