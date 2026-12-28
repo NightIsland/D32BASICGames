@@ -31,7 +31,9 @@
 
 How many of each statement fit in one frame, a fiftieth of a second, in the jnext
 1.5.46 emulator ([tools/speed](../tools/speed/SPEED.BAS), which also runs on a
-Next). They have not been checked on a real Next yet.
+Next). A real KS3 Next gave the same numbers as the core 3.03 column in the ten lines
+checked so far, but for two within one of it (18 for the 32x32 see-through copy, and
+1 for `PCOPY`), so the emulator is a good guide to speed.
 
 | Statement | Core before 3.03 | Core 3.03 |
 |---|---|---|
