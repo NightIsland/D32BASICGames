@@ -25,6 +25,8 @@
 * `RND(n)` drops the fraction of n: `RND(3.5)` gives 1 to 3.
 * `CLEAR` more string space at the start. It is only 200 bytes otherwise.
 * Colours 1 to 8 are the Dragon's in PMODE 5 and 6. Leave them out of pictures.
+* Any error, even one that `ERROR GOTO` catches, brings back the text screen and turns tiles and sprites off.
+  Put them back with `SCREEN 1` and `ZXTILE ON`.
 * `INKEY$` waits before repeating. Use `ZXKEY` for held keys.
 * Fire buttons are `JOYSTK(7)`. `JOYSTK(0)` and `(1)` only give 0, 31 or 63.
 
@@ -67,6 +69,13 @@ What that means:
   256x224 board takes half a frame on 3.03 and 1.3 on an older core; its 56 pieces one by
   one take 4.2 and 9. Put what mustn't move behind the picture, as tiles
   (`ZXTILE ON,0`): [Trinket](../match3/DESIGN.md#falling-quickly) does this.
+* Don't look at everything on a map in each step. A thing at rest stays so until something next to it changes, so
+  put only the neighbours of a change on a list, and look at the list. In [Brock](../digger/DESIGN.md#many-falling-rocks) that is 0.13 of a
+  frame in place of 5.35.
+* Work that takes longer than a frame can be done while the pictures of the last step are shown: keep each list twice,
+  one to show and one to write, and change them over ([how](../digger/DESIGN.md#think-while-it-moves)).
+* A sprite whose place comes from arrays takes twice as long as one from plain variables, and sums inside the
+  statement make it worse still.
 * `ZXHIT` is dear, but one costs less than comparing a sprite with ten others. Ask it
   once, and compare positions only when it finds something.
 * For words and scores that change during play, make tiles of the letters and

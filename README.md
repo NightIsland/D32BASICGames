@@ -12,6 +12,7 @@ by anyone who wants to make their own, and to find out what it still needs.
 | Talking Android Attack | [android](android/DESIGN.md) | played on a Next. Needs D32BASIC newer than 2.0, for the speech |
 | Wren, a runner | [runner](runner/DESIGN.md) | played on a Next. Needs D32BASIC newer than 2.0, for the music |
 | Cinder, a maze chase | [maze](maze/DESIGN.md) | played on a Next. Needs D32BASIC newer than 2.0, for the music |
+| Brock, a digging game with a level editor | [digger](digger/DESIGN.md) | played on a KS3 Next. Needs D32BASIC newer than 2.0, for the sound |
 | Hollow Moon, a scrolling shooter | [shooter](shooter/DESIGN.md) | played on a Next. Needs D32BASIC newer than 2.0, for the music |
 
 The [plan](docs/plan.md) has the games to come.

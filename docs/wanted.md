@@ -25,11 +25,11 @@ Still missing, most useful first:
 * **A volume for `ZXSAMPLE`.** The balance between speech and effects can only be set by
   making the files again.
 * **Two samples at once.** Speech and a recorded explosion can't overlap, so Android Attack's
-  blasts are made with `ZXPLAY`.
+  blasts are made with `ZXPLAY`. In Brock a thud would cut off a burst, so it is left out if anything is playing.
 * **Notes that fade or slide.** A falling shot is a row of short notes, and a dying blast a row of
   volumes. An envelope in the string would make them shorter, smoother and quicker to start.
 * **More voices for effects.** Music on two voices leaves one. In Cinder coins come up to nine
-  times a second, so while you eat, an empty suit running isn't heard. The third AY chip is free.
+  times a second, so while you eat, an empty suit running isn't heard. Brock has eight effects on that one voice. The third AY chip is free.
 * **Changing the tempo of a tune that is playing.** Cinder's chase gets quicker as the coins run
   out. Its tune is four strings, and the program starts each when it is due, with the lengths of the notes
   in a variable. That works well, but the program has to count frames, and the change waits up to four
@@ -39,6 +39,8 @@ Still missing, most useful first:
 * **Any tempo with two voices.** A note lasts a whole number of frames, rounded up, so eighths and quarters
   can drift apart. Carrying the part of a frame over to the next note would stop that. Cinder keeps
   to lengths where the sums come out.
+* **A dotted pause, `P4.`,** is `?FC ERROR`, though a dotted length `L4.` is fine. The documentation
+  doesn't say. [Brock](../digger/DESIGN.md)'s tune has `P4P8`.
 
 ### What Wren, the runner, uses and would use
 
@@ -99,6 +101,9 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   `ZXCOPY`s and about 20 array sums) takes nearly a frame with the rest of the loop, and
   four take 2.3 to 3.2. `DIM` for whole numbers only, quicker to reach, would help
   every game that keeps its things in arrays.
+* **Many sprites from arrays:** with 20 boulders falling, Brock spends over a frame on every picture just giving them to
+  `ZXSPRITE` one by one, and so shows fewer pictures. One statement for "sprites 1 to n are at `X()`, `Y()`, with pictures
+  `P()`", or one that moves a sprite by itself for some frames, is what this game would gain most from.
 * **Searching arrays:** looking for rows of three in Trinket's 56 cells takes about two frames, after
   every fall. The same whole-number arrays would help here.
 * **Many copies at once:** 14 trinkets vanishing are 14 `ZXCOPY`s for each picture, 1 frame on 3.03
@@ -131,6 +136,13 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   `LOF`. A plain "is there a file?" would be easier to read and to teach.
 * `ERROR GOTO` clears the `GOSUB` stack, so a subroutine can't handle its own errors
   and return. A full or protected SD card stops the game when it saves.
+* There is no way for a program to list the files on the card. Brock's editor has ten places with fixed names for that
+  reason, and tries to open each at the start. Opening one that isn't there, or asking its `LOF`, is error 160.
+* An error that `ERROR GOTO` catches still prints an empty line, brings back the text screen and turns off tiles and sprites, so Brock's title vanished when it
+  looked for level files that weren't there. It now looks before it shows the title, and after other errors it puts the
+  screen back. An error that is caught could leave the screen alone.
+* Because of that `GOSUB` stack, Brock's editor and menu are written with `GOTO`, and a number says which part was
+  running when an error came. That is the least readable thing in its listing.
 
 ## Scrolling
 
@@ -169,6 +181,8 @@ From Hollow Moon, which scrolls land and three bands of picture at 50 pictures a
   for it instead.
 * **`ZXTILE (x,y),a$` has no colour.** With `ZXTILE`'s b after the string, one set of letters
   would do for every colour.
+* **Another set of colours for a sprite:** Brock's four parts of the hill change the picture's colours, not the
+  creatures'. The Next can shift the colours of each sprite by a number, so one picture could serve for several kinds of creature.
 
 The rest are read from the documentation. No game has needed them yet.
 
