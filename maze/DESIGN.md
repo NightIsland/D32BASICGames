@@ -140,6 +140,11 @@ What makes the four different is only the target, `TX()` and `TY()`: lines 3030 
 Plod's footprints are 16 places in a ring. Each time a new one is written over the oldest,
 and the oldest is where he goes.
 
+An empty suit must always get home, and always heading towards the gate isn't enough: he can go round
+a block for ever. So when a castle is built, lines 5663 to 5667 put a sign in every cell, in `HM()`. They start at the
+gate, give each cell next to it a sign pointing back, then each cell next to those, until all have one.
+Following the signs is the shortest way home from anywhere.
+
 `K()` says what a knight is doing: 0 hunting, 1 afraid, 2 an empty suit, 3 waiting in the
 guardroom, and 4 to 8 the steps of going out of it and into it.
 
@@ -173,7 +178,7 @@ late when its work took more than a fiftieth of a second.
 A late picture stays for two fiftieths, so that is 49 or more a second. Most are when you
 eat a coin while two knights think.
 
-The game has not been measured on a real Next yet.
+Ian has played it on a KS3, and it runs well there. Late pictures have not been counted on one.
 
 ## Things to change
 

@@ -71,7 +71,9 @@ def copy(level, safe):
     text = change(text, 1530, '1530 TI=TI+1:Z=INT((TI-1)/200):W=ASC(MID$(T$(Z),TI-Z*200))-48:Z=0:WT=L+1')
     text = change(text, 2030, '2030 IF E=0 THEN PRINT "LOST";I;PK:END')
     text = change(text, 230, '230 IF TIMER>T THEN LA=LA+1:T=TIMER+1:GOTO 110 ELSE T=TIMER+1:GOTO 110')
-    text = change(text, 700, '700 PRINT "CLEAR";LV;"FRAMES";L;"LATE";LA;"SCORE";SC:END')
+    text = change(text, 700, '700 PRINT "CLEAR";LV;"FRAMES";L;"LATE";LA;"SCORE";SC;"CAUGHT";CA;"HOME";HO:END')
+    text = change(text, 2620, '2620 CA=CA+1')
+    text = text.replace('2350 K(I)=8:', '2350 HO=HO+1:K(I)=8:')
     text = change(text, 620, '620 PRINT "GAME OVER";SC:END')
     text = change(text, 5700, '5700 TI=0:LA=0')
     text = text.replace('LI=4:LV=1:', 'LI=4:LV=%d:' % level)
@@ -160,7 +162,9 @@ def main():
         for f in concurrent.futures.as_completed(done):
             j, out = done[f], re.sub(r'#[a-z]\s*', '', f.result())
             said = [l for l in out.splitlines() if re.search(r'^D |CLEAR|CASTLE|GAME OVER|LOST|ERROR|NO PICTURE', l)]
-            good = not re.search(r'ERROR|LOST|NO PICTURE', out) and bool(re.search(j[6], out))
+            # every knight who was caught must have got home, but for the last ones
+            runs = re.search(r'CAUGHT *(\d+) *HOME *(\d+)', out)
+            good = not (runs and int(runs[1]) - int(runs[2]) > 2) and not re.search(r'ERROR|LOST|NO PICTURE', out) and bool(re.search(j[6], out))
             ok &= good
             print('%-4s %-13s %s' % ('ok' if good else 'BAD', j[0], '; '.join(said) or 'no errors' if good else out), flush=True)
     return 0 if ok else 1
