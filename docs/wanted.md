@@ -6,31 +6,29 @@ say what, which game, and what you did instead.
 
 ## Sound
 
-The games need sound that goes on while the program runs.
+The games asked for sound that goes on while the program runs. The D32BASIC after 2.0 has it,
+and Talking Android Attack was the first to use it.
 
 | Need | For | Now |
 |---|---|---|
-| Start an effect and carry on at once | every game | `PLAY` and `SOUND` wait until the sound ends. Quiver plays one shortest note each time round its loop, so a second sound cuts off the first, there is one voice, and no music |
-| Music that repeats by itself, with effects over it | maze game, shooter, runner | none |
-| Samples, for speech over the effects | Talking Android Attack | none |
-| Stop one sound, or all | losing a life, leaving a room | none |
-| Ask if a sound is still playing | not cutting off speech | none |
-| Let an important sound replace a lesser one | explosions over footsteps | none |
-| Samples and tunes loaded from the SD card | all | none |
+| Start an effect and carry on at once | every game | `ZXPLAY`. On 2.0, Quiver plays one shortest note each time round its loop |
+| Music that repeats by itself, with effects over it | maze game, shooter, runner | `ZXPLAY` with `R`, and a voice left over |
+| Noise, for shots and blasts | every game | `S` in a `ZXPLAY` string |
+| Samples, for speech over the effects | Talking Android Attack | `ZXSAMPLE` |
+| Stop one sound, or all | losing a life, leaving a room | `ZXPLAY ,""` with an empty string for the voice, `ZXSAMPLE OFF` |
+| Ask if a sound is still playing | not cutting off speech | `ZXBUSY` |
+| Let an important sound replace a lesser one | explosions over footsteps | two lines of BASIC, see [making games](making-games.md#sound) |
+| Tunes loaded from the SD card | all | strings in the program only |
 
-Talking Android Attack's phrases are one to two seconds each. At 8,000 bytes a
-second, eight of them take about 100K, so samples need to be in the Next's
-extra memory, not in the program's.
+Still missing, most useful first:
 
-What Talking Android Attack does instead: each effect is a string of the shortest
-notes, and the main loop plays one a loop in place of its wait, if there is time left.
-It works, but
-
-* every effect is a warble at 25 notes a second, with no noise for shots and
-  blasts, though the AY chip has it. `PLAY` has no way to ask for noise.
-* only one sound can go on at a time, so a shot cuts off what an android is saying.
-* a note takes a whole frame, half the time the loop has. Eleven androids already
-  need the other half.
+* **A volume for `ZXSAMPLE`.** The balance between speech and effects can only be set by
+  making the files again.
+* **Two samples at once.** Speech and a recorded explosion can't overlap, so Android Attack's
+  blasts are made with `ZXPLAY`.
+* **Notes that fade or slide.** A falling shot is a row of short notes, and a dying blast a row of
+  volumes. An envelope in the string would make them shorter, smoother and quicker to start.
+* **More voices for effects.** Music on two voices leaves one. The third AY chip is free.
 
 ## Speed
 

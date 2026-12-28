@@ -61,21 +61,25 @@ sprites. Wall collisions are then just `ZXMAP`.
 
 ## What is here
 
-* `ANDROID.BAS`: the game. `RUN "ANDROID"`, with the two pictures in the same folder.
+* `ANDROID.BAS`: the game. `RUN "ANDROID"`, with the pictures and the `SAY` files in the
+  same folder. It needs a D32BASIC newer than 2.0, one that has `ZXPLAY` and `ZXSAMPLE`, and
+  says so on an older one.
 * [art/sprites.txt](art/sprites.txt): the sprites, as letters. Change them and run
   `python3 tools/makesheet.py`.
 * `ANDROID.SL2`: the sprite sheet, 16 to a row, with four tiles at the bottom left:
   wall, shut door, a unit of energy and a piece of the time bar. Colours 48 to 51 are
   the android's and 17 to 20 the walls', for `ZXPALETTE` to change from room to room.
 * `ANDTITLE.SL2`: the title picture.
+* `SAY1.WAV` to `SAY8.WAV`: the speech. `python3 tools/makespeech.py` makes them, with
+  [eSpeak NG](https://github.com/espeak-ng/espeak-ng) for the voice and a buzz and a
+  short echo of our own to make it a machine's.
 
 ## What they say
 
 "Intruder alert!", "Get the intruder!", "The intruder must not escape!", "Got the
 intruder!", "Coward!", "Crown stolen!", "Danger!", "Room clear!"
 
-Shown as words until D32BASIC can play samples, with a row of notes made from the
-letters.
+Spoken, and shown as words below the room.
 
 # How it works
 
@@ -176,25 +180,36 @@ is a miss.
 
 ## Sounds without stopping
 
-`PLAY` waits until its notes end. But the loop has to wait anyway, so line 190 plays one
-very short note, a fiftieth of a second, in place of part of the wait. An effect is a
-string of such notes, three characters each, played one a loop. If a loop has already used its
-time the note is left out. `Z` in line 960 says how much a sound matters, so
-the androids' chatter doesn't cut off a blast.
+`PLAY` waits until its notes end, and an android can't wait. `ZXPLAY` starts the notes
+and the program carries straight on. It has three voices, and each has a job here:
+
+| Voice | Has |
+|---|---|
+| 1 | the heartbeat, which goes round by itself (`R`) and gets faster when time is short |
+| 2 | shots |
+| 3 | everything else: blasts, ghosts, a wall breaking, the crown |
+
+A new sound cuts off the one its voice was playing. That is right for an important sound
+and wrong for a small one, so the effects are numbered by how much they matter. Line 970
+starts one only if its voice is free (`ZXBUSY(3)=0`) or it matters at least as much as
+the last. In line 960 their shots never cut off yours.
+
+Speech is `ZXSAMPLE`, line 920. Only one phrase at a time can play, so idle chatter waits until
+nobody is talking (line 4240), but "Got the intruder!" doesn't. `VR` is the rate to play
+at. It is different in each room, so each room's androids have a voice of their own.
 
 ## How fast it is
 
-In the jnext 1.5.46 emulator, 900 loops of each, with you shooting all the time and nobody
-able to hurt you. A loop is late when it takes longer than its two frames.
+In the jnext 1.5.46 emulator, as a core before 3.03, 900 loops of each, with you shooting all the
+time and nobody able to hurt you. A loop is late when it takes longer than its two frames.
 
-| Room | Androids | Late, core before 3.03 | Late, core 3.03 |
+| Room | Androids | Late, nobody speaking | Late, speaking all the time |
 |---|---|---|---|
-| 1 | 4 | 2% | under 1% |
-| 4 | 7 | 3% | under 1% |
-| 10 | 11 | 10% | 3% |
+| 1 | 4 | under 1% | under 1% |
+| 10 | 11 | 3% | 3% |
 
-A late loop takes three frames, so that is 24 to 25 loops a second. The game has not been
-measured on a real Next yet.
+A late loop takes three frames, so that is 25 loops a second. With `PLAY`, in the first version,
+10% were late in room 10. The loops with sound have not been measured on a real Next yet.
 
 ## Things to change
 

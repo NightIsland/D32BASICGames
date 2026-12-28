@@ -8,7 +8,7 @@ by anyone who wants to make their own, and to find out what it still needs.
 | Game | Folder | State |
 |---|---|---|
 | Quiver, an arrows puzzle | [arrows](arrows/DESIGN.md) | ready to try on a Next |
-| Talking Android Attack | [android](android/DESIGN.md) | played on a Next |
+| Talking Android Attack | [android](android/DESIGN.md) | played on a Next. Needs D32BASIC newer than 2.0, for the speech |
 
 The [plan](docs/plan.md) has the games to come.
 
