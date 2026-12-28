@@ -30,13 +30,13 @@
 
 ## How fast it is
 
-How many of each statement fit in one frame, a fiftieth of a second, in the jnext
-1.5.46 emulator ([tools/speed](../tools/speed/SPEED.BAS), which also runs on a
-Next). A real KS3 Next gave the same numbers as the core 3.03 column in the ten lines
-checked so far, but for two within one of it (18 for the 32x32 see-through copy, and
-1 for `PCOPY`), so the emulator is a good guide to speed.
+How many of each statement fit in one frame, a fiftieth of a second
+([tools/speed](../tools/speed/SPEED.BAS)). The first column is the jnext 1.5.46
+emulator, and the second a real KS3 Next. jnext's `--speed` gives the KS3's numbers but
+for the three it puts a little higher: 19, 20 and 1.7 for the 32x32 copies and
+`PCOPY`. So it is a good guide to speed.
 
-| Statement | Core before 3.03 | Core 3.03 |
+| Statement | Core before 3.03 (jnext) | Core 3.03 (KS3) |
 |---|---|---|
 | X=X+Y | 250 | 333 |
 | X(A)=X(A)+Y | 53 | 67 |
@@ -48,11 +48,11 @@ checked so far, but for two within one of it (18 for the 32x32 see-through copy,
 | JOYSTK | 83 | 100 |
 | ZXKEY | 45 | 59 |
 | ZXCOPY 16X16 SEE-THROUGH | 11 | 20 |
-| ZXCOPY 32X32 SEE-THROUGH | 7 | 19 |
-| ZXCOPY 32X32 SOLID | 7 | 20 |
-| ZXPRINT 8 LETTERS | 3 | 3 |
+| ZXCOPY 32X32 SEE-THROUGH | 7 | 18 |
+| ZXCOPY 32X32 SOLID | 7 | 19 |
+| ZXPRINT 8 LETTERS | 2.7 | 3.3 |
 | SHORTEST PLAY | 1 | 1 |
-| PCOPY PMODE 6 | 1 | 2 |
+| PCOPY PMODE 6 | 0.6 | 1.3 |
 | ZXPALETTE | 32 | 40 |
 | GOSUB AND RETURN | 500 | 1000 |
 
@@ -68,7 +68,7 @@ What that means:
 * For words and scores that change during play, make tiles of the letters and
   use `ZXTILE (x,y),a$`: 25 words of 8 letters a frame, against 3. Talking Android Attack's listing shows how.
 * Software sprites (`ZXCOPY`) work: about 10 small ones in two frames on an older
-  core besides the rest of the game, and 20 or more on 3.03. Size matters
+  core besides the rest of the game, and about 20 on 3.03. Size matters
   little there. Copying the whole background back with `PCOPY` takes a frame,
   so copy back only the parts that changed.
 * `PLAY "T255L255..."` is the shortest sound. It ends with the frame, so it takes what is
