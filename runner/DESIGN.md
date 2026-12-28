@@ -228,7 +228,7 @@ when its work took more than a fiftieth of a second.
 | 7 | 2327 | 1.8% | 1.0% |
 | 8 | 2381 | 2.6% | 1.3% |
 
-A late picture stays for two fiftieths of a second. The game has not been tried on a real Next yet.
+A late picture stays for two fiftieths of a second. Ian has played it to the end on a KS3 Next.
 
 ## Things to change
 
@@ -237,3 +237,25 @@ A late picture stays for two fiftieths of a second. The game has not been tried 
 * The speed of each scene: line 5340.
 * The scenes: lines 9310 to 9384.
 * A new pose or another foe: the angles in `make/figures.py`.
+
+## A challenge: make it hard
+
+Wren is easy on purpose. Ian finished it on the first run. Its dangers come one at a time, and the best runners don't let you off so
+lightly: you get over a fire, smash a stacked rock and duck a crow all at once, and have to choose
+when to jump, when to strike, and when to hang back or press on. Can you make it do that?
+
+**Start with the strings.** The game can already have three dangers near you at once: what is on the ground, one foe, and one thing in
+the air. Only the dots keep them apart. Put these in place of the first strings of scene 6, line 9362, one at a time:
+
+    ....r.n......r.n......r.n......r.n......
+    ....2.c......2.c......2.c......2.c......
+    ....f...2.c....n....r.c.....f...n.....2.c....f....2.a......
+
+A foe or a crow comes to meet you, so a letter two places after a rock reaches you at about the same time as the rock. Watch the
+crow over the stacked rocks: the jump that saves you from one takes you into the other. Our bot, which only ever
+does one thing at a time, got through all three without a scratch, so a person can too. It lost every heart
+on `f.c`, a crow over a fire. Is there a way through that one?
+
+**Then change the program.** There is only one foe, `FO`, and one thing in the air, `MS`, and a new one takes the place of the old. For
+two crows at once, lines 2300 to 2400 need a second set of variables, or arrays. Keep an eye on the time: with a stacked rock and
+a foe together, up to 9 pictures in 100 were late on core 3.03, against 1 in the scenes as they are.
