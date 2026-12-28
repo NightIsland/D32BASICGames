@@ -73,7 +73,7 @@ def main():
             rules += open(a.script).read()
         jds = os.path.join(td, 'play.jds')
         open(jds, 'w').write(rules)
-        cmd = [JNEXT, '--headless', '--silent', '--no-sdcard', '--load', os.path.join(td, 'd32.nex'),
+        cmd = [JNEXT, '--headless', '--no-sdcard', '--load', os.path.join(td, 'd32.nex'),
                '--esxdos-stub-root', td, '--esxdos-stub-writable',
                '--magic-port', '0x10EF', '--magic-port-mode', 'ascii', '--script', jds,
                '--delayed-automatic-exit-frames', str(a.frames),
