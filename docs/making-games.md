@@ -141,6 +141,25 @@ For D32BASIC newer than 2.0. `ZXPLAY` and `ZXSAMPLE` play while the program carr
 `python3 tools/play.py FOLDER --sound DIR` saves what a game sounds like as `.WAV` files, the whole
 mix and each chip by itself.
 
+Big figures: one of 32x48, moved and with a new picture, takes this much of a frame
+([runner/test/FIGURE.BAS](../runner/test/FIGURE.BAS)):
+
+| | Core before 3.03 | Core 3.03 |
+|---|---|---|
+| Six sprites side by side | .31 | .26 |
+| `ZXCOPY`: put the background back, then the figure | .38 | .16 |
+
+So with core 3.03 software sprites are quicker for big figures, and have room for many more pictures. Use them where the
+background keeps still. Over a picture that scrolls, above all one that the Copper scrolls in bands, use sprites:
+[Wren](../runner/DESIGN.md) says why. `ZXSPRITE p,(x,y),GET` manages only about 3 a frame, so pictures can't be changed during play.
+
+A trap in a loop with jobs that take turns: don't choose the job by the frame number if something else that comes
+round regularly can take its place, or some jobs may never get their turn. Count the jobs instead.
+
+Another, when the Copper scrolls a picture in bands: use `ZXCOPPER 0,ZXSCROLL` for the top band and the tiles as well. A plain
+`ZXSCROLL` acts at once, on both layers. In a frame that runs late it cuts the picture part-way down.
+[runner/test/tear.py](../runner/test/tear.py) finds such pictures.
+
 * **Do sums before a `ZX` statement, not in it.** Sums become machine code the first time they run. A `ZX` statement is
   read again every time, numbers and names too, and is slow to make whole numbers of fractions. In frames, on an
   older core and with `--speed`:

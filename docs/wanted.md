@@ -42,6 +42,30 @@ Still missing, most useful first:
 * **A dotted pause, `P4.`,** is `?FC ERROR`, though a dotted length `L4.` is fine. The documentation
   doesn't say. [Brock](../digger/DESIGN.md)'s tune has `P4P8`.
 
+### What Wren, the runner, uses and would use
+
+Wren is written for the new `ZXPLAY`: a tune in voices 1 and 2 that repeats, and effects in voice 3, some of them
+noise. That covers most of what it needs, and sounds right on a real Next.
+
+| Music | Voices | Length | When |
+|---|---|---|---|
+| Title | 3 | 8 s, repeats | till fire |
+| One for each of four places | 2 | 8 bars, repeats | in play |
+| Beacon, game over, the end | 3 | 2 to 8 s, once | the game waits |
+
+| Effect | How often | Matters |
+|---|---|---|
+| Footsteps, one sort for grass, snow and stone | 4 or 5 a second, all the time | least. Left out: they would always be cutting off or losing to the others |
+| Jump, swing of the staff | up to 2 a second | little |
+| Rock breaking, arrow or foe struck | every second or two | more |
+| Hurt, falling | now and then | most |
+
+* **More voices for effects.** A swing and what it hits come within a few frames of each other, and the hit cuts off the swing.
+  With footsteps, three voices of effects would be right beside two of music.
+* **Priority:** the game keeps its own note of how much the sound now playing matters, with `ZXBUSY(3)`. It is one line, so this is only a convenience.
+* **Samples:** shouts for Wren and for each sort of foe, a blow on wood, stone breaking: 0.2 to 0.5 s each, about 25K in all at
+  8,000 bytes a second. Not made yet. One sample at a time is enough.
+
 ### What Hollow Moon, the scrolling shooter, uses and would use
 
 It uses `ZXPLAY`: a tune of two voices for each stage and the title, and all effects on the third voice.
@@ -137,8 +161,19 @@ From Hollow Moon, which scrolls land and three bands of picture at 50 pictures a
   fade of 48 colours takes 48 frames.
 * **Fractions in `ZXSPRITE` and `ZXMAP`** cost about .08 of a frame for each number. Converting them quickly, or converting these statements to
   code as sums are, would help every game more than anything else here.
+* **Copper scrolling:** each `ZXCOPPER y,ZXSCROLL` is a twentieth of a frame, as the whole Copper list is made again. Wren moves one of its
+  three bands a frame. Changing only the value would let every band move every frame.
+* **`ZXSCROLL` while the Copper is scrolling** acts at once, and `ZXSCROLL (x,y),1` sets the picture's scrolling again too, not only
+  the tiles'. If the screen is part-way down, a band jumps for one picture. It showed on the KS3 as a flicker every few seconds in
+  Wren. `ZXCOPPER 0,ZXSCROLL (x,y),1` avoids it, two frames later. It would be better if `ZXSCROLL` waited for the frame, or left
+  the other layer alone, and the documentation should say so.
 
 ## Sprites and tiles
+
+* **Big figures:** Wren is six sprites, eight with her staff, and a foe seven. Moving one as a group would be one
+  statement in place of six, for the two dearest lines in the game.
+* **More pictures:** the runner uses 61 of the 64. New ones can't be fetched during play, as `GET` takes a third of a frame.
+  Sprites of 16 colours would give 128.
 
 * **`ZXCOPPER` with `ZXPALETTE` changes only the picture's colours,** not those of
   tiles or sprites, and the documentation doesn't say so. Talking Android Attack wanted
