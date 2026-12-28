@@ -22,6 +22,7 @@
 * Only the first two letters of a variable's name count, and a name can't have a
   keyword in it (`TO`, `ON`, `OR`, `IF`, `FN` and so on).
 * A program line can be 250 characters. A string can be 255.
+* `RND(n)` drops the fraction of n: `RND(3.5)` gives 1 to 3.
 * `CLEAR` more string space at the start. It is only 200 bytes otherwise.
 * Colours 1 to 8 are the Dragon's in PMODE 5 and 6. Leave them out of pictures.
 * `INKEY$` waits before repeating. Use `ZXKEY` for held keys.

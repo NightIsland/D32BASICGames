@@ -56,7 +56,7 @@ sprites. Wall collisions are then just `ZXMAP`.
 
 * Tile columns 2 to 37 and rows 4 to 28 are the room: five cells across, 7 tiles apart
   (walls at 2, 9, 16, 23, 30, 37), and three down, 8 apart (4, 12, 20, 28). The
-  score goes above and what the androids say goes below.
+  score and energy go above, and the time bar and what the androids say go below.
 * The openings are the middle cell of each side. The one you came in by shuts.
 * As in Berzerk, a wall grows from each of the eight inside corners, in a direction
   picked by random numbers that start from the room's position (`RND(-n)`). The
@@ -195,7 +195,7 @@ able to hurt you. A loop is late when it takes longer than its two frames.
 |---|---|---|---|
 | 1 | 4 | 2% | under 1% |
 | 4 | 7 | 3% | under 1% |
-| 10 | 11 | 9% | 3% |
+| 10 | 11 | 10% | 3% |
 
 A late loop takes three frames, so that is 24 to 25 loops a second. The game has not been
 measured on a real Next yet.
