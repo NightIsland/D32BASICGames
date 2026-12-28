@@ -151,6 +151,26 @@ Another, when the Copper scrolls a picture in bands: use `ZXCOPPER 0,ZXSCROLL` f
 `ZXSCROLL` acts at once, on both layers. In a frame that runs late it cuts the picture part-way down.
 [runner/test/tear.py](../runner/test/tear.py) finds such pictures.
 
+* **Do sums before a `ZX` statement, not in it.** Sums become machine code the first time they run. A `ZX` statement is
+  read again every time, numbers and names too, and is slow to make whole numbers of fractions. In frames, on an
+  older core and with `--speed`:
+
+  | | Older | 3.03 |
+  |---|---|---|
+  | `Q=ZXMAP(X*.125,Y*.125)` | .18 | .15 |
+  | `C=INT(X*.125):R=INT(Y*.125):Q=ZXMAP(C,R)` | .05 | .04 |
+  | `C=X/8` | .018 | .014 |
+  | `C=X*.125` | .007 | .006 |
+
+  `ZXSPRITE` with a position that isn't whole is as slow. In `ZX` statements and strings, variables
+  that the program used first are found first, so use the busy ones once at the very start.
+* **Scrolling:** a tile map as wide as the screen, `ZXSCROLL (X,0),1`, and black sprites at the sides over the column being
+  drawn. Hollow Moon's [how-it-works page](../shooter/DESIGN.md#land-without-end) has it all. While the Copper runs, each `ZXSCROLL`
+  costs about .05 of a frame, and a little more for each change in the Copper's list.
+* Shade a picture that scrolls in whole rows, not in a chequered pattern. A pattern of single points looks the same moved
+  one point left as one right, and seems to run backwards. Hollow Moon's did, on a KS3.
+* A frame that took too long should wait for the start of the next one before it scrolls, or the picture breaks in two.
+
 ## Testing
 
     sh tools/setup.sh                                  # once

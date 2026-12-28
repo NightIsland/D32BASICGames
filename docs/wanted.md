@@ -43,7 +43,7 @@ Still missing, most useful first:
 ### What Wren, the runner, uses and would use
 
 Wren is written for the new `ZXPLAY`: a tune in voices 1 and 2 that repeats, and effects in voice 3, some of them
-noise. That covers most of what it needs. Not tried on a real Next yet.
+noise. That covers most of what it needs, and sounds right on a real Next.
 
 | Music | Voices | Length | When |
 |---|---|---|---|
@@ -63,6 +63,21 @@ noise. That covers most of what it needs. Not tried on a real Next yet.
 * **Priority:** the game keeps its own note of how much the sound now playing matters, with `ZXBUSY(3)`. It is one line, so this is only a convenience.
 * **Samples:** shouts for Wren and for each sort of foe, a blow on wood, stone breaking: 0.2 to 0.5 s each, about 25K in all at
   8,000 bytes a second. Not made yet. One sample at a time is enough.
+
+### What Hollow Moon, the scrolling shooter, uses and would use
+
+It uses `ZXPLAY`: a tune of two voices for each stage and the title, and all effects on the third voice.
+Starting an effect was quick enough for a loop of one frame. What it would still use:
+
+| Need | For |
+|---|---|
+| Effects on a chip of their own, two or three at once | a shot cuts off the end of a blast, and there is a shot every quarter of a second |
+| An importance for each effect | the program keeps it now, with `ZXBUSY(3)` |
+| An engine: a quiet noise that goes on, whose pitch follows the ship | climbing and falling. It needs a voice, and a way to change a note that is playing |
+| Sounds made ready once and started by number | the string is read each time, in the frames with most to do |
+| Pause and go on | H starts the tune from the beginning |
+| Change the tempo of what is playing | when fuel is low |
+| Samples: a blast, a crash, about 0.5 s each | not tried yet; `ZXSAMPLE` can do it |
 
 ## Speed
 
@@ -117,6 +132,23 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
 * `ERROR GOTO` clears the `GOSUB` stack, so a subroutine can't handle its own errors
   and return. A full or protected SD card stops the game when it saves.
 
+## Scrolling
+
+From Hollow Moon, which scrolls land and three bands of picture at 50 pictures a second.
+
+* **Scrolling that goes on by itself.** One statement to move the tiles, or a band of the picture, so many points a frame from
+  the interrupt. A loop that is late would no longer make the land stand still, which is the only
+  thing that is ever uneven in this game, and it would save a tenth of each frame.
+* **Several Copper changes at once.** Each `ZXSCROLL` and `ZXCOPPER` makes the whole Copper program again. A way to give two or three and
+  make it once would halve the cost.
+* **A tile map wider than the screen,** or a way to hide the points at the sides. The game covers 8 points at each side with 16 sprites,
+  and a new column can only be drawn while it is under them. `ZXREG` can set the hardware's clip window,
+  but every `ZXSCROLL` sets it back.
+* **A column of tiles from a string,** as `ZXTILE (x,y),a$` does for a row.
+* **`ZXPALETTE` for many colours** at once, from a string or an array. While the Copper runs each one waits a frame, so a
+  fade of 48 colours takes 48 frames.
+* **Fractions in `ZXSPRITE` and `ZXMAP`** cost about .08 of a frame for each number. Converting them quickly, or converting these statements to
+  code as sums are, would help every game more than anything else here.
 * **Copper scrolling:** each `ZXCOPPER y,ZXSCROLL` is a twentieth of a frame, as the whole Copper list is made again. Wren moves one of its
   three bands a frame. Changing only the value would let every band move every frame.
 * **`ZXSCROLL` while the Copper is scrolling** acts at once, and `ZXSCROLL (x,y),1` sets the picture's scrolling again too, not only
