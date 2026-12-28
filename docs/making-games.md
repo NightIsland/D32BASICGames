@@ -52,14 +52,19 @@ Next). They have not been checked on a real Next yet.
 | PCOPY PMODE 6 | 1 | 2 |
 | ZXPALETTE | 32 | 40 |
 | GOSUB AND RETURN | 500 | 1000 |
+| ZXTILE 8 LETTERS | 25 | |
 
 What that means:
 
 * Aim for 25 pictures a second, two frames each. `TIMER` keeps the time:
-  `100 IF TIMER<T THEN 100 ELSE T=TIMER+2`.
+  `100 IF TIMER<T THEN 100 ELSE T=TIMER+2`. Put `TIMER=0:T=2` at the start of each
+  level: it goes back to 0 after 65535, about 22 minutes, and the line would wait for ever.
 * The `ZX` statements cost much more than sums. A sprite move costs about as
   much as 8 to 15 sums, so only move what has moved.
-* `ZXHIT` is dear. Compare positions with sums, or ask it about few sprites.
+* `ZXHIT` is dear, but one costs less than comparing a sprite with ten others. Ask it
+  once, and compare positions only when it finds something.
+* For words and scores that change during play, make tiles of the letters and
+  use `ZXTILE (x,y),a$`. Talking Android Attack's listing shows how.
 * Software sprites (`ZXCOPY`) work: about 10 small ones in two frames on an older
   core besides the rest of the game, and 20 or more on 3.03. Size matters
   little there. Copying the whole background back with `PCOPY` takes a frame,
