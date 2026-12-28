@@ -7,12 +7,13 @@ Each is a small program with line numbers of its own, so `MERGE` adds it to your
     MERGE "GRID"
     MERGE "POINTER"
     MERGE "SAVE"
+    MERGE "SOUND"
 
 A game's program on the SD card already has them in it. If you change one, change
 it here and `MERGE` it into every game that uses it. `python3 tools/shared.py`
 says if a copy is different.
 
-They need PMODE 6. Besides the variables below they use `B`, `BH`, `LX`, `LY`, `MM`,
+They need PMODE 6, but for SAVE and SOUND. Besides the variables below they use `B`, `BH`, `LX`, `LY`, `MM`,
 `MX`, `MY`, `RT`, `U`, `V`, `X` and `Y`.
 
 ## GRID.BAS, lines 6000 to 6220
@@ -58,3 +59,37 @@ up to 255 characters.
 |---|---|---|
 | `GOSUB 8000` | `FL$` the file's name, `SZ` the string's length | gives `SV$`, or `""` if there is no file yet, or it is shorter |
 | `GOSUB 8100` | the same, and `SV$` | writes it |
+
+## SOUND.BAS, lines 8200 to 8630
+
+Music that goes on under the effects, with `ZXPLAY`. On D32BASIC 2.0, which has no `ZXPLAY`, there is no music, and an
+effect is a row of short notes played one a frame. All the game's sound starts here, so nothing else has to know
+which it is.
+
+| Call | Set | Does |
+|---|---|---|
+| `GOSUB 8230` | | once, at the start. `HS` is then -1 if there is `ZXPLAY`, or 0. Sound and tune are on |
+| `GOSUB 8300` | `Z` | starts effect `Z`, unless one with a higher number is still playing |
+| `GOSUB 8400` | | waits for the next frame. Use it in place of any other wait: on 2.0 it plays the notes. `T` is the time of the last frame |
+| `GOSUB 8440` | | the same, without the notes |
+| `GOSUB 8470` | `J` | waits `J` frames |
+| `GOSUB 8500` | `TN` | plays tune `TN` round and round. If it is playing already it just goes on |
+| `GOSUB 8540` | | stops the tune |
+| `GOSUB 8570` | `N` | plays tune `N` once, with all three voices, in place of the other one |
+| `GOSUB 8600` | `A$`, from `INKEY$` | S turns all sound on or off, T the tune |
+
+After the first call, make the strings:
+
+| | With `ZXPLAY` | On 2.0 |
+|---|---|---|
+| `S$(z)` | effect `z`. 1 matters least. Start each with `S`, `T`, `L`, `V` and `O` | notes of three letters each, `O3CO3E`, or empty for none |
+| `U$(n,0)` and `U$(n,1)` | the two voices of tune `n`, the same length, ending in `R` | |
+| `U$(n,0)` to `U$(n,2)` | three voices to play once, without `R` | the same, for `PLAY` |
+
+`python3 tools/tunes.py` plays them all to the end, and says if the voices of a tune are not the same length.
+
+How does it find out if there is `ZXPLAY`? To D32BASIC 2.0, `ZXBUSY(3)` is an array like any other, and only the first two
+letters count, so it is `ZX(3)`. Put a 1 there and look: 2.0 gives back the 1. A newer one says that voice 3 is not
+playing, 0. `ERROR GOTO` would do too, but an error clears the screen and forgets every `GOSUB`.
+
+It uses `A$`, `EQ`, `HS`, `J`, `MU`, `N`, `SO`, `SP`, `SQ$`, `T`, `TN`, `TP`, `Z` and `ZX()`.

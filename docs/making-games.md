@@ -85,6 +85,7 @@ What that means:
     python3 tools/play.py android --shot 500,1500      # run it, take pictures
     python3 tools/play.py android --script moves.jds   # with a joystick
     python3 tools/play.py android --speed              # as core 3.03
+    python3 tools/tunes.py                             # every tune of Quiver and Trinket, to its end
 
 `play.py` prints what BASIC prints and fails if there was an error. Look at the
 pictures: a program can run without errors and still look wrong. Run both with

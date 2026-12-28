@@ -10,7 +10,7 @@ The games need sound that goes on while the program runs.
 
 | Need | For | Now |
 |---|---|---|
-| Start an effect and carry on at once | every game | `PLAY` and `SOUND` wait until the sound ends. Quiver plays one shortest note each time round its loop, so a second sound cuts off the first, there is one voice, and no music. Trinket does the same while trinkets fall |
+| Start an effect and carry on at once | every game | `PLAY` and `SOUND` wait until the sound ends. `ZXPLAY`, newer than 2.0, doesn't |
 | Music that repeats by itself, with effects over it | maze game, shooter, runner | none |
 | Samples, for speech over the effects | Talking Android Attack | none |
 | Stop one sound, or all | losing a life, leaving a room | none |
@@ -31,6 +31,18 @@ It works, but
 * only one sound can go on at a time, so a shot cuts off what an android is saying.
 * a note takes a whole frame, half the time the loop has. Eleven androids already
   need the other half.
+
+### What Quiver and Trinket use and would use
+
+Both have a tune in `ZXPLAY`'s voices 1 and 2 and effects in voice 3, and still run on 2.0, without the tune. No game here has needed
+a sample. What they would still use:
+
+* **Which D32BASIC is this?** The games find out if there is `ZXPLAY` with a trick, see [SOUND.BAS](../shared/README.md#soundbas-lines-8200-to-8630).
+  A version number to `PEEK` or a function would be plain to read, and let a game use what is new and still run on what is old.
+* **Notes that fade.** Every note is as loud at its end as at its start, like an organ. A slow, quiet tune is where that is heard most. A
+  volume that falls by itself, as the AY chip's envelope does, would make plucked strings and bells.
+* **More voices for effects.** When a blazing trinket goes off, it cuts off the chain's notes.
+* **Pause and go on.** T turns the tune off, and starts it again from the beginning.
 
 ## Speed
 

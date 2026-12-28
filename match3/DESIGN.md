@@ -3,6 +3,9 @@
 A match-3 puzzle with its own name, art and levels: you are sorting a dragon's hoard.
 `RUN "TRINKET"`.
 
+It runs on D32BASIC 2.0. The music, and the better effects, need a newer one, with `ZXPLAY`; on 2.0 it has the simple
+sounds it always had. The program finds out by itself.
+
 ## Rules
 
 * Swap two neighbours to make a row of three or more of a kind, across or down. They
@@ -36,7 +39,7 @@ A match-3 puzzle with its own name, art and levels: you are sorting a dragon's h
 | Move | point | stick, a cell at a time | arrows or QAOP |
 | Swap | click one, then its neighbour, or drag | fire, then push towards the neighbour | space or ENTER, then a direction |
 | Hint, again, levels | click them | go right to them | H, R, M |
-| Sound on or off | | | S |
+| The tune on or off, all sound on or off | | | T, S |
 
 ## Files
 
@@ -63,7 +66,6 @@ A match-3 puzzle with its own name, art and levels: you are sorting a dragon's h
 |---|---|
 | 10-130 | start, then the whole game in five lines |
 | 200-300 | the main loop |
-| 400-560 | the next frame, or the next note |
 | 600-650 | the letter keys |
 | 1000-1140 | choose a trinket and its neighbour |
 | 1300-1490 | swap them |
@@ -82,10 +84,13 @@ A match-3 puzzle with its own name, art and levels: you are sorting a dragon's h
 | 3860-3960 | show the fall |
 | 4000-4170 | choose a level |
 | 5000-5120 | arrays and tables |
+| 5125-5150 | effects for D32BASIC 2.0 |
+| 5200-5390 | effects and tunes for `ZXPLAY` |
 | 5500-5600 | title and loading |
 | 6000-6220 | shared: [grid](../shared/README.md#gridbas-lines-6000-to-6220) |
 | 7000-7420 | shared: [pointer](../shared/README.md#pointerbas-lines-7000-to-7420) |
 | 8000-8110 | shared: [save](../shared/README.md#savebas-lines-8000-to-8110) |
+| 8200-8630 | shared: [sound](../shared/README.md#soundbas-lines-8200-to-8630), and the wait for the next frame |
 
 The main variables:
 
@@ -117,6 +122,13 @@ would need 224 sprites, and there are 128. Copying blocks is as quick and has no
 
 In play, with everything else it does, each step of a fall takes 1.1 to 1.2 frames on core
 3.03, so about 43 pictures a second, and 1.2 to 1.6 on an older one.
+
+The music and effects of `ZXPLAY` don't slow it down. The same three levels, played by `test/autoplay.txt` on the same D32BASIC:
+
+| | Core before 3.03 | Core 3.03 |
+|---|---|---|
+| Before, with `PLAY`: frames a step, and steps that were late | 1.40, 17.3% | 1.15, 9.1% |
+| With `ZXPLAY`, music on | 1.41, 17.6% | 1.15, 9.1% |
 
 # How it works
 
@@ -177,6 +189,18 @@ changes the map first and shows the fall afterwards.
 An older core takes longer to copy. If each step were 8 points, the fall would be slower there.
 So the program looks at `TIMER` to see how many frames went by since the last step, and moves that
 many times 8. A slower machine shows fewer steps, but the fall takes about as long.
+
+## Music, and a sound for everything
+
+The tune has two of `ZXPLAY`'s three voices, and the effects share the third. [Quiver's page](../arrows/DESIGN.md#music-under-the-arrows)
+says how a tune is put together from phrases. Here the title has a musical box, and play a slow waltz: 40 bars, a minute and a quarter, before it comes round.
+
+A move can set off a lot at once, and there is one voice for all of it. So the effects are in order, the least
+important first: things landing, choosing, swapping, the chain, then what the special trinkets do. An effect never cuts off one with
+a higher number. Each part of a chain starts on a higher note than the one before, so you can hear how
+long it is. A thud when things land is the lowest of all, and is only heard if nothing else is playing.
+
+`ZXPLAY` doesn't wait, so sound never holds up the fall.
 
 ## Is there a move left?
 
