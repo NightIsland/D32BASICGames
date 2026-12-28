@@ -55,6 +55,7 @@ room 2 | The wood
   put bram 180 178 facing down
   shut 16 40 319 95
   shut 16 96 55 119
+  shut 16 120 47 135
   shut 296 96 319 127
   exit 304 136 319 175 to 3 at 30 184 facing right
   exit 92 104 104 116 to 1 at 104 124 facing down-right
