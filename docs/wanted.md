@@ -11,7 +11,7 @@ and Talking Android Attack was the first to use it.
 
 | Need | For | Now |
 |---|---|---|
-| Start an effect and carry on at once | every game | `ZXPLAY`. On 2.0, Quiver plays one shortest note each time round its loop |
+| Start an effect and carry on at once | every game | `ZXPLAY`. On 2.0, Quiver plays one shortest note each time round its loop, and Trinket does while trinkets fall, so a second sound cuts off the first |
 | Music that repeats by itself, with effects over it | maze game, shooter, runner | `ZXPLAY` with `R`, and a voice left over |
 | Noise, for shots and blasts | every game | `S` in a `ZXPLAY` string |
 | Samples, for speech over the effects | Talking Android Attack | `ZXSAMPLE` |
@@ -47,6 +47,14 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   `ZXCOPY`s and about 20 array sums) takes nearly a frame with the rest of the loop, and
   four take 2.3 to 3.2. `DIM` for whole numbers only, quicker to reach, would help
   every game that keeps its things in arrays.
+* **Searching arrays:** looking for rows of three in Trinket's 56 cells takes about two frames, after
+  every fall. The same whole-number arrays would help here.
+* **Many copies at once:** 14 trinkets vanishing are 14 `ZXCOPY`s for each picture, 1 frame on 3.03
+  and over 2 before. One statement that copies a list of boxes from arrays would do it.
+* **Wait for the frame:** games wait with `IF TIMER=T THEN` that line again. A statement that waits
+  for the next frame, or for a line of the picture, would be easier to read. It would also let
+  Trinket keep its copies clear of the line the TV is drawing: now and then a falling
+  column shows a tear for one frame.
 
 ## Input
 
@@ -54,14 +62,16 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   round, so the pointer is only as smooth as the loop, and it stops during a bump. A
   sprite that follows the mouse by itself would fix that for every mouse game.
 * **Presses:** `JOYSTK(6)` and `(7)` only say what is down now, so a quick click during a
-  long statement is lost. One that remembers a press until it is asked would do.
+  long statement is lost. One that remembers a press until it is asked would do. In Trinket, a
+  click while things fall is lost.
 * **Mouse wheel:** not read.
 
 ## Drawing
 
 * `ZXCOPY` and `PCOPY` can name their screens. `ZXPRINT`, `LINE` and `PPOINT` can't, so
   Quiver changes `PMODE 6,2` and back to keep its hidden picture up to date.
-* `ZXPRINT` has one size of letter. Quiver's title is a picture for that reason.
+* `ZXPRINT` has one size of letter. Quiver's title is a picture for that reason, and
+  Trinket's big numbers are copied from its sheet.
 
 ## Files
 
