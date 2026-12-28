@@ -7,7 +7,7 @@ by anyone who wants to make their own, and to find out what it still needs.
 
 | Game | Folder | State |
 |---|---|---|
-| Talking Android Attack | [android](android/DESIGN.md) | ready to try on a Next |
+| Talking Android Attack | [android](android/DESIGN.md) | played on a Next |
 
 The [plan](docs/plan.md) has the games to come.
 
