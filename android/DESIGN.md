@@ -18,8 +18,8 @@ the Dragon's Berzerk. The rules stay, and the graphics, sounds and words are our
   call you a coward.
 * When the time runs out, you die.
 * An extra energy unit for every 10,000 points.
-* With at least three energy units you can give one up to blow a hole in an inside
-  wall.
+* With three energy units or more, walking sideways into an upright inside wall breaks a
+  hole in it and costs one unit. With fewer, or into any other wall, you die.
 * The further you go, the more androids there are, the faster they come and the
   more they shoot. In the first rooms they don't.
 
@@ -42,8 +42,8 @@ a little. An early version of this one had both, but they took up and down away 
 shooting, and without that the game was much harder. The pictures for them, 8
 and 9, are still on the sheet.
 
-The second fire button, or B, blows the hole in the wall you are facing. The original's
-button for that is not written down anywhere we have found, so this one is a guess.
+Breaking through a wall needs no button, because a Dragon joystick had only one: you walk
+into it, as in the original.
 
 ## The room
 
@@ -91,7 +91,7 @@ beside you.
 | 1000 to 1550 | the stick, and you |
 | 2000 to 2630 | the androids think |
 | 3000 to 3430 | shots, and blowing up |
-| 3500 to 3580 | the hole in the wall |
+| 3500 to 3576 | the hole in the wall |
 | 4000 to 4620 | touching things, the clock, the score |
 | 5000 to 5500 | a new game, a new room |
 | 5600 to 5770 | walking from room to room |
