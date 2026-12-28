@@ -152,6 +152,25 @@ It also makes checking easy. `make/levels.py` reads the finished file, takes off
 that can go, and does it again until none are left. If a level could not be cleared, it
 would say so.
 
+## What makes a level hard
+
+A level where any arrow will do is no puzzle. The first 20 levels teach the game, and
+the ones after that get steadily harder. `make/levels.py` makes a board backwards, as above.
+Then, over and over, it takes out two or three arrows that touch, fills the space
+another way, and keeps the change if the level can still be cleared and is harder. What
+it likes is:
+
+* few arrows that can go at any one time, so that a guess usually costs a heart. In the
+  last levels there is mostly just one;
+* long arrows with plenty of bends, that go round others;
+* arrows that many others are waiting for;
+* few arrows of the same colour side by side, so that you can see which is which.
+
+It prints these numbers for each level: `bends` is the average for an arrow, `wrapped`
+how many arrows have another one round at least three of their sides, `waiting` the most
+arrows any one is in the way of, `gone-in` how many turns it takes if everything that can
+go does, `free` how many can go at the start, and `luck` how often a guess would be right.
+
 ## Make your own levels
 
 `QUIVER.LEV` is a text file. Each level is a line with its name, then 14 lines of 14
