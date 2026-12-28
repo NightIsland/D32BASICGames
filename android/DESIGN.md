@@ -27,24 +27,20 @@ the Dragon's Berzerk. The rules stay, and the graphics, sounds and words are our
 
 One stick and one button, as in Berzerk. Keys: arrows or QAOP, and space.
 
-| Where the stick is when fire goes down | Then | You |
+| Fire | Stick | You |
 |---|---|---|
-| fire is up | push the stick | walk, eight ways |
-| pushed | keep fire held | stand still and shoot that way, eight ways. Move the stick to turn |
-| centred | push up | jump over shots |
-| centred | pull down | duck under shots until the stick or fire comes up |
-| centred | push left, right or slanting | shoot that way |
+| up | pushed | walk, eight ways |
+| held | centred | stand still, ready |
+| held | pushed | stand still and shoot that way, eight ways |
 
-So to shoot straight up, push up and then fire. To jump, press fire and then push
-up. When both change within a twenty-fifth of a second, it is a shot.
+Holding fire first and then moving the stick is the heart of the game: you
+stay where you are and shoot wherever you need to. You never have to take a step
+to turn round.
 
-Jump and duck are the Dragon original's: centre the stick, hold fire, and move
-the stick a little up or down. A Next stick has no "a little", so here the order
-decides. With MOUSE AS JOYSTICK in D32BASIC's settings a small movement is
-enough, as it was on the Dragon.
-
-A jump clears any shot. A duck goes under every shot but those coming straight up or
-down. Neither saves you from an android.
+The Dragon's game could also jump and duck, with fire held and the stick moved only
+a little. An early version of this one had both, but they took up and down away from
+shooting, and without that the game was much harder. The pictures for them, 8
+and 9, are still on the sheet.
 
 The second fire button, or B, blows the hole in the wall you are facing. The original's
 button for that is not written down anywhere we have found, so this one is a guess.
@@ -110,10 +106,10 @@ each, over and over, 25 times a second. Lines 110 to 230 are that loop: read the
 stick, move you, move the androids, let one android think, move the shots, see what
 touches you, look after the clock, play a note.
 
-Nothing in the loop may stop and wait for something. "Wait until the jump is over"
-would freeze the androids. Instead a number remembers it: `JP` is 14 when a jump
-starts, and each time round the loop takes one off and moves you to the next
-height in `JH()`. The same trick runs the blasts, the scrap, the words and
+Nothing in the loop may stop and wait for something. "Wait until the gun is ready"
+would freeze the androids. Instead a number remembers it: `RL` is 8 when you
+shoot, each time round the loop takes one off, and you can't shoot again until
+it is 0. The same trick runs the blasts, the scrap, the words and
 the time bar. `L` counts loops, so "in five loops" is `AK(K)=L+5`, and later
 `IF L>AK(K)`.
 
@@ -205,5 +201,5 @@ measured on a real Next yet.
 * The rules for how hard a room is are lines 5320 to 5342.
 * The rooms' colours are the `DATA` in line 8360: red, green and blue from 0 to 7, for the walls and
   then the androids.
-* The jump is as long as the 14 in line 1460 and as high as the 10 in line 8030.
+* Your gun is ready again after `RL` loops, 8 in line 1550.
 * You walk 3 points a loop: `SP` in line 1330.
