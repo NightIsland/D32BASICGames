@@ -22,6 +22,7 @@
 * Only the first two letters of a variable's name count, and a name can't have a
   keyword in it (`TO`, `ON`, `OR`, `IF`, `FN` and so on).
 * A program line can be 250 characters. A string can be 255.
+* `RND(n)` drops the fraction of n: `RND(3.5)` gives 1 to 3.
 * `CLEAR` more string space at the start. It is only 200 bytes otherwise.
 * Colours 1 to 8 are the Dragon's in PMODE 5 and 6. Leave them out of pictures.
 * `INKEY$` waits before repeating. Use `ZXKEY` for held keys.
@@ -29,13 +30,13 @@
 
 ## How fast it is
 
-How many of each statement fit in one frame, a fiftieth of a second, in the jnext
-1.5.46 emulator ([tools/speed](../tools/speed/SPEED.BAS), which also runs on a
-Next). A real KS3 Next gave the same numbers as the core 3.03 column in the ten lines
-checked so far, but for two within one of it (18 for the 32x32 see-through copy, and
-1 for `PCOPY`), so the emulator is a good guide to speed.
+How many of each statement fit in one frame, a fiftieth of a second
+([tools/speed](../tools/speed/SPEED.BAS)). The first column is the jnext 1.5.46
+emulator, and the second a real KS3 Next. jnext's `--speed` gives the KS3's numbers but
+for the three it puts a little higher: 19, 20 and 1.7 for the 32x32 copies and
+`PCOPY`. So it is a good guide to speed.
 
-| Statement | Core before 3.03 | Core 3.03 |
+| Statement | Core before 3.03 (jnext) | Core 3.03 (KS3) |
 |---|---|---|
 | X=X+Y | 250 | 333 |
 | X(A)=X(A)+Y | 53 | 67 |
@@ -47,23 +48,27 @@ checked so far, but for two within one of it (18 for the 32x32 see-through copy,
 | JOYSTK | 83 | 100 |
 | ZXKEY | 45 | 59 |
 | ZXCOPY 16X16 SEE-THROUGH | 11 | 20 |
-| ZXCOPY 32X32 SEE-THROUGH | 7 | 19 |
-| ZXCOPY 32X32 SOLID | 7 | 20 |
-| ZXPRINT 8 LETTERS | 3 | 3 |
+| ZXCOPY 32X32 SEE-THROUGH | 7 | 18 |
+| ZXCOPY 32X32 SOLID | 7 | 19 |
+| ZXPRINT 8 LETTERS | 2.7 | 3.3 |
 | SHORTEST PLAY | 1 | 1 |
-| PCOPY PMODE 6 | 1 | 2 |
+| PCOPY PMODE 6 | 0.6 | 1.3 |
 | ZXPALETTE | 32 | 40 |
 | GOSUB AND RETURN | 500 | 1000 |
 
 What that means:
 
 * Aim for 25 pictures a second, two frames each. `TIMER` keeps the time:
-  `100 IF TIMER<T THEN 100 ELSE T=TIMER+2`.
+  `100 IF TIMER<T THEN 100 ELSE T=TIMER+2`. Put `TIMER=0:T=2` at the start of each
+  level: it goes back to 0 after 65535, about 22 minutes, and the line would wait for ever.
 * The `ZX` statements cost much more than sums. A sprite move costs about as
   much as 8 to 15 sums, so only move what has moved.
-* `ZXHIT` is dear. Compare positions with sums, or ask it about few sprites.
+* `ZXHIT` is dear, but one costs less than comparing a sprite with ten others. Ask it
+  once, and compare positions only when it finds something.
+* For words and scores that change during play, make tiles of the letters and
+  use `ZXTILE (x,y),a$`: 25 words of 8 letters a frame, against 3. Talking Android Attack's listing shows how.
 * Software sprites (`ZXCOPY`) work: about 10 small ones in two frames on an older
-  core besides the rest of the game, and 20 or more on 3.03. Size matters
+  core besides the rest of the game, and about 20 on 3.03. Size matters
   little there. Copying the whole background back with `PCOPY` takes a frame,
   so copy back only the parts that changed.
 * `PLAY "T255L255..."` is the shortest sound, one frame, and the program waits

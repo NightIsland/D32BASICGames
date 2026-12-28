@@ -20,14 +20,20 @@ COLOURS = {'.': 0, 'W': 255, 'S': 246, 'H': 100, 'B': 31, 'b': 38, 'G': 182,
            'K': 37, 'd': 48, 'm': 49, 'l': 50, 'e': 51, '1': 52, '2': 53,
            '3': 54, 'Y': 252, 'y': 208, 'R': 224, 'O': 236}
 
-# Wall tiles, 8x8, on the sheet's bottom row: colours 17 dark to 20 bright.
-# The first is a whole wall block, the second the door that shuts behind you.
+# Tiles, 8x8, on the sheet's bottom row. A tile's colours are one block of 16:
+# the wall block and the door that shuts behind you use 17 dark to 20 bright,
+# the unit of energy and the piece of the time bar 244 (gold) to 255 (white).
 TILES = [
     ["33333331", "32222221", "32444421", "32422421",
      "32422421", "32444421", "32222221", "11111111"],
     ["44444444", "41111114", "41444414", "41444414",
      "41444414", "41444414", "41111114", "44444444"],
+    ["0004CC00", "004CC000", "04CC0000", "4CFFCC00",
+     "004CC000", "04CC0000", "04C00000", "04000000"],
+    ["00000000", "CCCCCCC0", "FFFFFFC0", "CCCCCCC0",
+     "CCCCCCC0", "44444440", "00000000", "00000000"],
 ]
+TILE_BLOCK = [16, 16, 240, 240]
 
 
 def sheet():
@@ -49,7 +55,7 @@ def sheet():
     for t, rows in enumerate(TILES):
         for y, row in enumerate(rows):
             for x, c in enumerate(row):
-                out[(184 + y) * 256 + t * 8 + x] = 16 + int(c)
+                out[(184 + y) * 256 + t * 8 + x] = TILE_BLOCK[t] + int(c, 16) if c != '0' else 0
     return bytes(out)
 
 
