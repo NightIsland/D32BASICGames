@@ -15,6 +15,7 @@ R = sys.argv[1]
 WOOD = '2D_Isometric_Tile_Pack/Objects/%s_object_%s.png'
 CAVE = 'Isometric Dungeon -by Acasas-/PNG/%s.png'
 ROOM = 'Individual PNGs/%s/%s.png'          # unzipped into RESOURCES
+FOREST = 'Forest/%s/%s.png'               # the zip in Pixel Art Forest, unzipped into RESOURCES/Forest
 FOLK = 'CPACKv2/'
 
 # name in the game: file, width in the game
@@ -31,7 +32,19 @@ PARTS = {
     'chair': (ROOM % ('Furniture', 'chair2'), 20), 'dresser': (ROOM % ('Furniture', 'nightstand'), 26), 'shelf': (ROOM % ('Furniture', 'library4'), 34),
     'rug': (ROOM % ('Furniture', 'rug'), 58), 'plant': (ROOM % ('Furniture', 'plant'), 28), 'lamp': (ROOM % ('Furniture', 'lamp_small'), 10),
     'planks': (ROOM % ('Floor', 'Floor'), 270),
+    'bridge': (FOREST % ('Various', 'Bridge'), 124), 'rail-down': (FOREST % ('Various', 'Railing1'), 70), 'rail-up': (FOREST % ('Various', 'Railing2'), 70),
+    'menhir': (FOREST % ('Stones', 'Stone1Vids'), 28), 'menhir2': (FOREST % ('Stones', 'Stone5'), 22), 'menhir3': (FOREST % ('Stones', 'Stone5Vids'), 22), 'fallen': (FOREST % ('Stones', 'Stone6Vids'), 46), 'slab': (FOREST % ('Stones', 'Stone4'), 32),
+    'tree': (FOREST % ('Trees', 'Tree1'), 54), 'willow': (FOREST % ('Trees', 'Tree2'), 58), 'bluetree': (FOREST % ('Trees', 'Tree4'), 50), 'bush': (FOREST % ('Trees', 'Bush1'), 20),
+    'toadstool': (FOREST % ('Plants', 'Mushroom1'), 9), 'toadstool2': (FOREST % ('Plants', 'Mushroom2'), 7),
+    'bird': (FOREST % ('Animals', 'Bird3'), 10), 'crow': (FOREST % ('Animals', 'Bigbird1'), 17), 'rabbit': (FOREST % ('Animals', 'Rabbit1'), 21), 'butterfly': (FOREST % ('Animals', 'Butterfly1'), 11), 'snail': (FOREST % ('Animals', 'Snail1'), 15),
+    'column2': (CAVE % 'column 01', 50), 'rubble': (CAVE % 'rock 07', 28), 'rubble2': (CAVE % 'rock 05', 34), 'urn': (CAVE % 'vase 01', 22), 'urn2': (CAVE % 'vase 03', 14), 'shards': (CAVE % 'vase 02', 24), 'web': (CAVE % 'spider web 01', 18),
+    'hall-shut': (CAVE % 'door 3', 74), 'hall-open': (CAVE % 'door 4', 74),
 }
+# places in the farm's one sheet: left, top, right, bottom, width in the game
+FARM = {'barn': (842, 0, 1023, 190, 92), 'hen': (238, 260, 276, 298, 17), 'hen2': (238, 304, 276, 342, 17), 'dog': (510, 222, 556, 270, 21), 'cow': (420, 284, 490, 346, 38),
+        'hay': (416, 564, 490, 618, 38), 'hay2': (494, 564, 567, 618, 38), 'sign': (406, 644, 475, 712, 26), 'pumpkin': (163, 444, 201, 476, 20), 'corn': (162, 600, 206, 702, 22), 'plot': (120, 344, 150, 370, 17),
+        'bunny': (286, 304, 326, 340, 19), 'nest': (240, 356, 280, 384, 22)}
+STAIR = ('floor 01', 'floor 09', 'floor 02', 'floor 04', 'floor 05')
 STONE = {'rock', 'crag', 'boulder', 'cairn', 'tomb'}
 BROWN = {'table', 'stool', 'chair', 'shelf', 'dresser'}
 
@@ -72,6 +85,19 @@ def person(name, layers):
     out.save(os.path.join(ART, name + '.png'))
 
 
+def buttons():
+    """Golden buttons down the front of Tansy's shirt: that is a Welsh name for the flower."""
+    f = os.path.join(ART, 'tansy.png'); im = Image.open(f).convert('RGBA')
+    for row, part in ((0, .5), (1, .32), (2, .2), (6, .8), (7, .68)):       # facing us, or half to us; how far across the shirt
+        for i in range(5):
+            red = [[x for x in range(24) for p in [im.getpixel((i * 24 + x, row * 40 + y))] if p[3] and p[0] > 1.8 * p[1] and p[0] > p[2] * 1.4 and p[2] > 25 and p[0] > 140 and abs(p[1] - p[2]) < 40] for y in range(40)]
+            ys = [y for y in range(10, 24) if len(red[y]) > 3]; top = [x for x in red[ys[1]]]
+            x = i * 24 + round(top[0] + part * (top[-1] - top[0]))
+            for y in range(ys[0] + 1, ys[0] + 9, 3):
+                im.putpixel((x, row * 40 + y), (255, 219, 73, 255)); im.putpixel((x, row * 40 + y + 1), (182, 109, 0, 255))
+    im.save(f)
+
+
 def main():
     os.makedirs(ART, exist_ok=True)
     for name, (f, w) in PARTS.items():
@@ -80,16 +106,36 @@ def main():
         if name in BROWN: im = tint(im, (58, 30, 14), (206, 148, 88))
         if name in STONE: im = tint(im, (66, 66, 44), (184, 184, 150))      # colours the Next has
         small(im, w).save(os.path.join(ART, name + '.png'))
+    sheet = pic('Pixel Art Farm/Farm.png')
+    for name, (a, b, c, d, w) in FARM.items():
+        im = sheet.crop((a, b, c, d)); im = small(im.crop(im.getbbox()), w)
+        if name == 'barn': q = im.convert('RGB').quantize(12).convert('RGBA'); q.putalpha(im.getchannel('A')); im = q     # plainer
+        im.save(os.path.join(ART, name + '.png'))
+    for i, name in enumerate(STAIR):                    # paving, twice as wide as it is high
+        im = pic(CAVE % name); w = 124 if im.width > 900 else 62
+        a = np.array(im.resize((w, w // 2 + 3), Image.LANCZOS)); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+        Image.fromarray(a).save(os.path.join(ART, 'paving%d.png' % (i + 1)))
+    for lid, name, up in (('BoxCoverClosed', 'chest-shut', 14), ('BoxCoverOpen', 'chest-open', 26)):
+        base, top = pic(FOREST % ('Box', 'BoxBase')), pic(FOREST % ('Box', lid)); top = top.crop(top.getbbox())
+        im = Image.new('RGBA', (base.width + 4, base.height + up)); im.paste(base, (0, up))
+        im.alpha_composite(top, (3, 0) if up == 14 else (22, 0)); small(im.crop(im.getbbox()), 36).save(os.path.join(ART, name + '.png'))
     F, M = 'Female/', 'Male/'
     person('tansy', [(F + 'Layer1_Skin/Female_Skin_01',), (F + 'Layer2_Eyes/Female_Eyes_01',), (F + 'Layer3_Shirt/Female_Shirt_07',),
                      (F + 'Layer4_Front Hair/Female_Hair_17', (92, 34, 8), (250, 150, 50)), (F + 'Layer5_Shoes/Female_Shoes_07', (50, 24, 10), (170, 104, 54)),
                      (F + 'Layer6_Pants/Female_Pants_07', (22, 60, 40), (90, 160, 100))])
+    buttons()
     person('gran', [(F + 'Layer1_Skin/Female_Skin_01',), (F + 'Layer2_Eyes/Female_Eyes_01',), (F + 'Layer3_Shirt/Female_Shirt_10', (90, 60, 120), (220, 190, 240)),
                     (F + 'Layer4_Front Hair/Female_Hair_29', (120, 120, 130), (255, 255, 255)), (F + 'Layer5_Shoes/Female_Shoes_01',),
                     (F + 'Layer6_Pants/Female_Pants_07', (60, 36, 90), (150, 110, 190))])
     person('bram', [(M + 'Layer1_Skin/Male_Skin_03',), (M + 'Layer2_Eyes/Male_Eyes_02',), (M + 'Layer3_Shirt/Male_Shirt_09', (100, 60, 10), (250, 200, 80)),
                     (M + 'Layer4_Front Hair/Male_Hair_09', (60, 30, 10), (150, 90, 40)), (M + 'Layer5_Shoes/Male_Shoes_01', (40, 20, 10), (130, 80, 40)),
                     (M + 'Layer6_Pants/Male_Pants_01', (30, 50, 90), (100, 140, 190)), ('UnisexAccessories/Unisex_Hat1',)])
+    person('nell', [(F + 'Layer1_Skin/Female_Skin_02',), (F + 'Layer2_Eyes/Female_Eyes_01',), (F + 'Layer3_Shirt/Female_Shirt_04', (110, 70, 20), (250, 220, 120)),
+                    (F + 'Layer4_Front Hair/Female_Hair_09', (30, 16, 10), (120, 72, 40)), (F + 'Layer5_Shoes/Female_Shoes_07', (40, 20, 10), (130, 80, 40)),
+                    (F + 'Layer6_Pants/Female_Pants_04', (30, 50, 90), (100, 140, 190))])
+    person('wil', [(M + 'Layer1_Skin/Male_Skin_01',), (M + 'Layer2_Eyes/Male_Eyes_02',), (M + 'Layer3_Shirt/Male_Shirt_05', (110, 20, 30), (230, 90, 80)),
+                   (M + 'Layer4_Front Hair/Male_Hair_17', (110, 90, 70), (240, 230, 210)), (M + 'Layer5_Shoes/Male_Shoes_01', (40, 20, 10), (130, 80, 40)),
+                   (M + 'Layer6_Pants/Male_Pants_07', (40, 40, 50), (130, 130, 150))])
     # one picture of each thing to pick up, 16x16
     s = pic('Collectables/CollectablesSheet.png')
     names = 'gem ruby sapphire amber heart key skull crown book egg scroll pearl ring bone star mushroom potion ether bomb coin'.split()

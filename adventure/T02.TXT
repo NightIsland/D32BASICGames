@@ -1,5 +1,5 @@
 The wood
-090302020601
+090402020801
 ########################################
 ########################################
 ########################################
@@ -11,42 +11,45 @@ The wood
 ########################################
 ########################################
 ########################################
+#####11#################################
+#####AA11######AAA.........#####...BB###
+#####AAAA####AAAAA.................BB###
+#####C...............................###
+#####C...............................###
+#####DD...........................BEEE##
+##AAAFFF...........AAEEEBB........BEEE00
+##AAAAAF...........AAEEEBB.......BBEEE00
+##AAAAAA.........AAAAGEEBBBBBBB.BBBBGG00
+####AAAA.AAAAA..AAAAAGGEBBBBBBBBBBBBBB00
+#####...AAAAAAAAAAAAA###BBBBBBBBBBBBBB00
+########AA###AAAAA######HHBBBBBBBBBBBB##
+#############II#######.HHHBBBBBBBBBBBB##
+##################.....HHHBBBBBBBBBBBB##
 ########################################
-################AA.........#####...BB###
-###########111AAAA.................BB###
-#######C###111.......................###
-######CCCC...........................###
-######CCCC........................BDDD##
-##AAAAECCC.........AAAAAAA........BDDD00
-######AEEE.........AAAAAAA.......BBDDD00
-######...........AAAAAAAAAAAAAA.BBBBBF00
-##.##....BAAAA..AAAAAAAAAAAAAAAABBBBBB00
-##......GGAAAAAAAAAAA###AAAAAAABBBBBBB00
-########GG###AAAAA######HHAAABBBBBBBBB##
-#############II#######.HHHAAABBBBBBBBB##
-##################.....HHHAAABBBBBBBBB##
-########################################
-000000248207
+000000180207
 175000319207
-000099060207
+000086035207
+000090041207
 165017294207
-000000061207
-163017301207
-000153204207
+000000053207
+035021307207
 188044319207
 108056244207
-010000208016009230098
-0123619F
-0120920G
-030301846
-011041247
-15616420819601721240105
-22409625211219999990606
-2300000000000You did it! I would come with you,   but... (yawn)
-0100000000000That's the one! It fits the door in  the hill, along the path to the east.
-0000210000001Going to the bell? You'll want the   key to the door in the hill. I       dropped it by the big rock when I sawthe nod.
-9900002100000Don't let a nod touch you, or you    will doze off too. It goes to and    fro, to and fro. Wait till it is far away.
-0000000000000The key is by the big rock, up there.Mind the nod!
-0000010100000You pick up a heavy iron key.
-20012421040
-1101267
+420000208016009230098
+270000218024015119153
+310000234019016075145
+310016208011010209108
+040300926
+010961167
+15616420819601721240107
+22409625211219999990808
+2300000000000The door is open? Then I heard right!I would come with you, but... (yawn)
+3100000000000Did you hear? A blackbird! The first in a week. You're doing it, girl.
+2700000000000The brook is running again. I can    hear it from here. On you go, over   the bridge.
+4200000000000That's the one! It fits the door in  the hill. But the brook took the     bridge. Ask Nell at the farm for     planks.
+0000210000001Going to Cloch? You'll want the key  to the door in the hill. I dropped itby the big rock when I saw the huno.
+9900002100000Don't let a huno touch you, or you   will doze off too. It goes to and    fro, to and fro. Wait till it is far away.
+0000000000000The key is by the big rock, up there.Mind the huno!
+0000420142000You pick up a heavy iron key.
+20012421040000000000
+0721147

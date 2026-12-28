@@ -24,21 +24,31 @@ PANEL = [(1, 1, 2), (4, 3, 5), (7, 7, 6), (5, 5, 6), (7, 6, 2)]    # colours 9 t
 FOOT = {'pine': (14, 7), 'oak': (13, 6), 'beech': (14, 6), 'poplar': (10, 5), 'elm': (13, 6), 'ash': (12, 6), 'fern': (12, 5), 'palm': (12, 5),
         'reed': (8, 4), 'rock': (19, 8), 'crag': (25, 10), 'boulder': (19, 8), 'cairn': (22, 9), 'stump': (14, 6), 'dead': (12, 6), 'tomb': (11, 5),
         'column': (17, 9), 'table': (30, 13), 'stool': (8, 4), 'chair': (9, 5), 'dresser': (12, 7), 'shelf': (17, 9), 'plant': (8, 5),
-        'gran': (8, 4), 'bram': (8, 4)}
-FLAT = {'rug', 'pink', 'blue', 'yellow', 'tuft'}
-SLOPE = {'wall-left': -1, 'broken-left': -1, 'door-shut': -1, 'door-open': -1, 'wall-right': 1, 'broken-right': 1}    # walls: which way they run
+        'gran': (8, 4), 'bram': (8, 4), 'nell': (8, 4), 'wil': (8, 4), 'wil-asleep': (18, 6),
+        'menhir': (14, 7), 'menhir2': (11, 6), 'menhir3': (11, 6), 'fallen': (22, 11), 'slab': (16, 9), 'tree': (10, 5), 'willow': (10, 5), 'bluetree': (10, 5), 'bush': (8, 4),
+        'dog': (9, 4), 'cow': (16, 6), 'hay': (18, 9), 'hay2': (18, 9), 'sign': (7, 3), 'pumpkin': (9, 4), 'corn': (6, 3), 'hen': (7, 3), 'hen2': (7, 3), 'lamp-off': (6, 3), 'lamp-on': (6, 3),
+        'column2': (22, 11), 'rubble': (14, 7), 'urn': (10, 6), 'urn2': (7, 5), 'shards': (11, 5), 'chest-shut': (17, 9), 'chest-open': (17, 9), 'bell-dumb': (42, 14), 'bell-hung': (42, 14)}
+FLAT = {'rug', 'pink', 'blue', 'yellow', 'tuft', 'bridge', 'toadstool', 'toadstool2', 'bird', 'crow', 'rabbit', 'bunny', 'butterfly', 'snail', 'nest', 'plot', 'rubble2'}
+FOLK = ('gran', 'bram', 'nell', 'wil')
+SLOPE = {'wall-left': -1, 'broken-left': -1, 'door-shut': -1, 'door-open': -1, 'wall-right': 1, 'broken-right': 1, 'hall-shut': 1, 'hall-open': 1, 'rail-up': -1, 'rail-down': 1}    # walls: which way they run
 
 
 def fail(text): sys.exit('rooms.txt: ' + text)
+
+
+TROUBLE = []
+def trouble(text): TROUBLE.append(text); print('  WRONG:', text)
 
 
 def art(name): return Image.open(os.path.join(ART, name + '.png')).convert('RGBA')
 
 
 ITEMS = open(os.path.join(ART, 'items.txt')).read().split()
+OURS = ['planks', 'flute', 'tea', 'clapper', 'rope']                  # in things.png
 
 
 def item(name):
+    if name in OURS: k = OURS.index(name); return art('things').crop((k * 16, 0, k * 16 + 16, 16))
     k = ITEMS.index(name)
     return art('items').crop((k * 16, 0, k * 16 + 16, 16))
 
@@ -47,7 +57,7 @@ def item(name):
 class Room:
     def __init__(s, n, name):
         s.n, s.name = n, name
-        s.lines, s.whens, s.spots, s.nods, s.start = [], [], [], [], None
+        s.lines, s.whens, s.spots, s.hunos, s.others, s.start = [], [], [], [], [], None
 
 
 def read():
@@ -79,7 +89,10 @@ def read():
                 # the first of several "unless" is what stops it; more only read well
                 if len(r['needs']) > 2 or len(r['sets']) > 2 or len(r['clears']) > 1: fail('room %d: too much in one rule: %s' % (room.n, line))
             spot['rules'].append(r); continue
-        if w[0] == 'nod': room.nods.append((int(w[1]), int(w[2]), int(w[4]), int(w[5]))); continue
+        if w[0] == 'huno': room.hunos.append((int(w[1]), int(w[2]), int(w[4]), int(w[5]))); continue
+        if w[0] in ('glim', 'grumm'):               # glim x y range R lamp FLAG x y; grumm x y range R calm FLAG x y
+            if w[6] not in flags: fail('room %d: no event is called %s' % (room.n, w[6]))
+            room.others.append((1 if w[0] == 'glim' else 2, int(w[1]), int(w[2]), int(w[4]), flags[w[6]], int(w[7]), int(w[8]))); continue
         if w[0] == 'start': room.start = (int(w[1]), int(w[2]), WAYS.index(w[4])); continue
         (when[1] if when and raw.startswith('    ') else room.lines).append(w)
     return items, flags, rooms
@@ -172,6 +185,30 @@ def cottage(room):
     return im
 
 
+def hall(room):
+    """Paving under the hill, inside the shape that 'floor' gives, with light where 'glow' says."""
+    im = Image.new('RGBA', (W, H), (20, 18, 36, 255)); rnd = random.Random(room.n)
+    shape = [pairs(w[1:]) for w in room.lines if w[0] == 'floor'][0]
+    floor = Image.new('RGBA', (W, H), (52, 78, 104, 255)); big, few = [art('paving%d' % i) for i in (1, 2)], [art('paving%d' % i) for i in (3, 4, 5)]
+    for q in range(-1, 9):
+        for i in range(-4, 5):
+            x, y = 160 + i * 124 + (q % 2) * 62, 29 + q * 31
+            if rnd.random() < .6: t = rnd.choice(big); floor.paste(t, (x - 62, y), t)
+            else:
+                for a, b in ((0, 0), (-31, 15), (31, 15), (0, 31)): t = rnd.choice(few); floor.paste(t, (x - 31 + a, y + b), t)
+    a = np.array(floor).astype(float)                   # less of a pattern, so that you stand out
+    a[..., :3] = a[..., :3] * .62 + np.array([70, 84, 112]) * .38
+    lit = np.full((H, W), .74); yy, xx = np.mgrid[0:H, 0:W]
+    for w in room.lines:
+        if w[0] == 'glow': x, y, r = map(int, w[1:4]); lit += .5 * np.clip(1 - ((xx - x) / r) ** 2 - ((yy - y) / (r / 2)) ** 2, 0, 1)
+    lit = np.round(lit * 9) / 9
+    a[..., :3] = np.clip(a[..., :3] * lit[..., None] + np.clip(lit - .8, 0, 1)[..., None] * np.array([60, 34, 0]), 0, 255)
+    d = ImageDraw.Draw(im); d.polygon([(x, y + 7) for x, y in shape], fill=(40, 44, 72))
+    m = Image.new('L', (W, H)); ImageDraw.Draw(m).polygon(shape, fill=255)
+    im.paste(Image.fromarray(a.astype('uint8')), (0, 0), m)
+    return im
+
+
 class Scene:
     """A room as it looks when some flags are set."""
     def __init__(s, room, on=()):
@@ -186,38 +223,41 @@ class Scene:
                 elif w[0] == 'take': lines = [l for l in lines if not (l[0] in ('put', 'drop') and l[1] == w[1])]
                 else: lines.append(w)
         ground = [w[1] for w in lines if w[0] == 'ground'][0]
-        im = {'wood': wood, 'cottage': cottage}[ground](room)
+        im = {'wood': wood, 'cottage': cottage, 'hall': hall}[ground](room)
         things = []
         for w in lines:
-            if w[0] not in ('put', 'drop'): continue
+            if w[0] not in ('put', 'drop', 'hang'): continue
             n, x, y = w[1], int(w[2]), int(w[3])
             if w[0] == 'drop': pic = item(n)
-            elif n in ('gran', 'bram'):
+            elif n == 'wil-asleep': pic = art('wil').crop((0, 40, 24, 80)).rotate(90, expand=True); pic = pic.crop(pic.getbbox())
+            elif n in FOLK:
                 k = WAYS.index(w[5]); pic = art(n).crop((0, k * 40, 24, k * 40 + 40))
             else: pic = art(n)
             px, py = x - pic.width // 2, y - pic.height + (3 if n in FOOT else 2)
-            things.append((n if w[0] == 'put' else 'item', pic, px, py, x, y))
+            if w[0] == 'hang': py -= int(w[4])                      # on something that stands at x, y, and so high up
+            things.append((n if w[0] == 'put' else 'item' if w[0] == 'drop' else 'hang', pic, px, py, x, y))
         things.sort(key=lambda t: (t[0] not in FLAT and t[0] != 'item', t[5]))
         dark = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(dark)
         for n, pic, px, py, x, y in things:
             if n in FOOT: a, b = FOOT[n]; d.ellipse([x - a - 6, y - b - 2, x + a + 10, y + b + 2], fill=(20, 30, 30, 90))
+            elif n == 'barn': d.polygon([(x - 44, y - 22), (x, y + 4), (x + 54, y - 18), (x + 30, y - 40)], fill=(20, 30, 30, 90))
             elif n == 'cottage': d.polygon([(x - 48, y - 22), (x + 6, y + 6), (x + 58, y - 14), (x + 30, y - 34)], fill=(20, 30, 30, 90))
-        shape = [pairs(w[1:]) for w in lines if w[0] == 'walls']
+        shape = [pairs(w[1:]) for w in lines if w[0] in ('walls', 'floor')]
         if shape:
-            m = Image.new('L', (W, H)); ImageDraw.Draw(m).polygon([(160, 62), (295, 130), (160, 198), (25, 130)], fill=255)
+            m = Image.new('L', (W, H)); ImageDraw.Draw(m).polygon(shape[0] if ground == 'hall' else [(160, 62), (295, 130), (160, 198), (25, 130)], fill=255)
             dark = Image.composite(dark, Image.new('RGBA', (W, H)), m)
         im.alpha_composite(dark)
         front, s.masks, s.things = Image.new('RGBA', (W, H)), [], []
         for t in things:
             n, pic, px, py, x, y = t
-            im.alpha_composite(pic, (0, 0)) if False else im.paste(pic, (px, py), pic)
+            im.paste(pic, (px, py), pic)
             if n in FLAT or n == 'item': continue
             front.paste(pic, (px, py), pic)
             m = Image.new('L', (W, H)); m.paste(pic.getchannel('A'), (px, py)); s.masks.append(np.array(m) > 0); s.things.append(t)
         s.bg, s.front = im, front
         # where you can walk: # is in the way, . is open, a figure is a way out
         s.map = [['.'] * 40 for _ in range(26)]
-        area = [pairs(w[1:]) for w in lines if w[0] == 'walls']
+        area = [pairs(w[1:]) for w in lines if w[0] in ('walls', 'floor')]
         inside = None
         if area:
             m = Image.new('L', (W, H)); ImageDraw.Draw(m).polygon(area[0], fill=1); inside = np.array(m)
@@ -225,7 +265,12 @@ class Scene:
         for w in lines:
             if w[0] == 'water': rough(dw, pairs(w[2:]), int(w[1]) + 2, 1, random.Random(6), 0)
         wet = np.array(wet)
-        s.exits = []
+        s.exits, ways = [], {}
+        m = Image.new('L', (W, H)); ds = ImageDraw.Draw(m)          # what the houses stand on, and a little more
+        for n, pic, px, py, tx, ty in s.things:
+            foot = {'cottage': [(-46, -28), (8, 1), (46, -20), (-8, -47)], 'barn': [(-40, -19), (0, 1), (40, -19), (0, -39)]}.get(n)
+            if foot: q = [(tx + a, ty + b) for a, b in foot]; ds.polygon(q, fill=1); ds.line(q + q[:2], fill=1, width=7)
+        solid = np.array(m)
         def stop(x, y):
             if x < 16 or x > 303 or y < 40 or y > 203: return True
             if inside is not None and not inside[y, x]: return True
@@ -235,9 +280,11 @@ class Scene:
                     k = SLOPE[n]; u = (x - tx) / (pic.width / 2)
                     if abs(u) <= 1.15:
                         low = ty - pic.width / 4 + k * u * pic.width / 4
-                        if low - 26 <= y <= low + 5: return True
+                        if low - (5 if n.startswith('rail') else 26) <= y <= low + (3 if n.startswith('rail') else 5): return True
                 elif n == 'cottage':
-                    if abs(x - (tx + 2)) / 56 + abs(y - (ty - 18)) / 30 < 1: return True
+                    if solid[y, x]: return True
+                elif n == 'barn':
+                    if solid[y, x]: return True
                 elif n == 'bed':
                     if abs(x - tx) / 38 + abs(y - (ty - 12)) / 20 < 1: return True
                 elif n == 'table':
@@ -253,10 +300,20 @@ class Scene:
             if w[0] in ('clear', 'shut', 'exit'):
                 x1, y1, x2, y2 = map(int, w[1:5])
                 for r in range(y1 // 8, y2 // 8 + 1):
-                    for c in range(x1 // 8, x2 // 8 + 1): s.map[r][c] = {'clear': '.', 'shut': '#'}.get(w[0], str(len(s.exits)))
+                    for c in range(x1 // 8, x2 // 8 + 1):
+                        if w[0] == 'exit': ways[r, c] = str(len(s.exits))
+                        s.map[r][c] = '#' if w[0] == 'shut' else ways.get((r, c), '.')
                 if w[0] == 'exit': s.exits.append((int(w[6]), int(w[8]), int(w[9]), WAYS.index(w[11])))
-        x, y = room.start[:2]                   # what you can't get to might as well be a wall
-        seen = {(x // 8, y // 8)}; todo = deque(seen)
+            if w[0] == 'door':                  # only the cells along the foot of the wall, so that you go right up to it
+                x, y = int(w[1]), int(w[2])
+                for c in range((x - 12) // 8, (x + 12) // 8 + 1):
+                    r = int(y + (c * 8 + 4 - x) * (-.5 if w[3] == 'up' else .5)) // 8
+                    s.map[r][c] = ways[r, c] = str(len(s.exits))
+                    for q in (1, 2):
+                        if s.map[r + q][c] == '#': s.map[r + q][c] = '.'
+                s.exits.append((int(w[5]), int(w[7]), int(w[8]), WAYS.index(w[10])))
+        x, y = room.start[:2]                   # what you can't get to from any way in might as well be a wall
+        seen = {(x // 8, y // 8)} | {(c, r) for r in range(26) for c in range(40) if s.map[r][c].isdigit()}; todo = deque(seen)
         while todo:
             c, r = todo.popleft()
             for a, b in ((c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)):
@@ -365,10 +422,32 @@ def wrap(text, where):
 
 
 def boxes(diff):
-    """The parts of a picture that change, in pieces no higher than the panel."""
-    if not diff.any(): return []
-    ys, xs = np.where(diff); x0, x1 = xs.min(), xs.max()
-    return [(int(x0), int(y), int(x1 - x0 + 1), int(min(48, ys.max() + 1 - y))) for y in range(ys.min(), ys.max() + 1, 48)]
+    """The parts of a picture that change, in pieces no higher than the panel. Changes that are near are one piece."""
+    out, cells = [], {(int(x) // 6, int(y) // 6) for y, x in zip(*np.where(diff))}
+    while cells:
+        todo = [cells.pop()]; part = list(todo)
+        while todo:
+            c, r = todo.pop()
+            for n in [(c + i, r + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]:
+                if n in cells: cells.remove(n); todo.append(n); part.append(n)
+        x0, y0 = min(c for c, r in part) * 6, min(r for c, r in part) * 6; x1, y1 = max(c for c, r in part) * 6 + 6, max(r for c, r in part) * 6 + 6
+        some = np.zeros_like(diff); some[y0:y1, x0:x1] = diff[y0:y1, x0:x1]
+        ys, xs = np.where(some); x0, x1 = xs.min(), xs.max() + 1
+        step = 24 if x1 - x0 > 40 and len(xs) < .7 * (x1 - x0) * (ys.max() + 1 - ys.min()) else 320     # something slanting takes less room in slices
+        for x in range(x0, x1, step):
+            ys, xs = np.where(some[:, x:x + step])
+            if len(ys): out += [(int(x + xs.min()), int(y), int(xs.max() + 1 - xs.min()), int(min(48, ys.max() + 1 - y))) for y in range(ys.min(), ys.max() + 1, 48)]
+    return out
+
+
+class Shelf:
+    """The spare 320x48 points under the front picture."""
+    def __init__(s): s.full = np.zeros((FULL - H, W), bool)
+
+    def place(s, w, h):
+        for x in range(0, W - w + 1, 2):
+            for y in range(0, FULL - H - h + 1, 2):
+                if not s.full[y:y + h, x:x + w].any(): s.full[y:y + h, x:x + w] = True; return x, H + y
 
 
 def write(room, flags, pal, look):
@@ -378,20 +457,32 @@ def write(room, flags, pal, look):
     bg, fr = number(base.bg, pal), number(base.front, pal)
     A, B = np.zeros((FULL, W), 'uint8'), np.zeros((FULL, W), 'uint8')
     A[:H], B[:H] = bg, fr
-    patches, X = [], 0
+    patches, shelf, used = [], Shelf(), []
     for flag, _ in room.whens:
         s = Scene(room, [flag]); f = flags[flag]
-        if s.exits != base.exits: fail('room %d: write every exit outside the whens, and "clear" the way to it' % room.n)
+        if s.exits != base.exits: trouble('room %d: write every exit outside the whens, and "clear" the way to it' % room.n)
         for kind, new, old in ((0, number(s.bg, pal), bg), (1, number(s.front, pal), fr)):
-            for x, y, w, h in boxes(new != old):
-                if X + w > W: fail('room %d: too much changes: no more room for it' % room.n)
-                B[H:H + h, X:X + w] = new[y:y + h, x:x + w]
-                patches.append('%02d%d%03d%03d%03d%03d%03d%03d' % (f, kind, X, H, w, h, x, y)); X += w
+            for x, y, w, h in sorted(boxes(new != old), key=lambda q: -q[3]):
+                at = shelf.place(w, h)
+                if not at: trouble('room %d: too much changes: no more room for it' % room.n); break
+                for g, k, a, b, c, d in [u for u in used if len(u) == 6]:
+                    if g != flag and k == kind and a < x + w and x < a + c and b < y + h and y < b + d: trouble('room %d: %s and %s change the same place, at %d,%d' % (room.n, g, flag, x, y))
+                used.append((flag, kind, x, y, w, h))
+                B[at[1]:at[1] + h, at[0]:at[0] + w] = new[y:y + h, x:x + w]
+                patches.append('%02d%d%03d%03d%03d%03d%03d%03d' % (f, kind, *at, w, h, x, y))
+        other = number(s.front, pal) != fr
         for r, (a, b) in enumerate(zip(rows, s.hide(groups)[0])):
+            # a cell with nothing new round it keeps its letter
+            b = ''.join(q if q == '#' or base.map[r][i] == '#' or other[max(0, r * 8 - 41):r * 8 + 12, max(0, i * 8 - 13):i * 8 + 21].any() else o for i, (o, q) in enumerate(zip(a, b)))
             if a != b:
                 c = [i for i in range(40) if a[i] != b[i]]
-                patches.append('%02d2%02d%02d%s' % (f, c[0], r, b[c[0]:c[-1] + 1]))
-    if len(groups) > 111: fail('room %d: too many boxes' % room.n)
+                for i in c:                             # each run of cells by itself, as another flag may change what is between
+                    if (flag, r, i - 1) not in used: run = [i, '']; patches.append(run + [f, r])
+                    patches[-1][1] += b[i]; used.append((flag, r, i))
+                    if any(len(u) == 3 and u[1:] == (r, i) and u[0] != flag for u in used): trouble('room %d: %s and something else change what is in front at cell %d,%d' % (room.n, flag, i, r))
+        patches = [p if isinstance(p, str) else '%02d2%02d%02d%s' % (p[2], p[0], p[3], p[1]) for p in patches]
+    if len(groups) > 111: trouble('room %d: too many boxes' % room.n)
+    if len(patches) > 60: trouble('room %d: too many changes, %d' % (room.n, len(patches)))
     sl2('T%02d.SL2' % room.n, A); sl2('T%02dF.SL2' % room.n, B)
     fl = lambda l, i: flags[l[i]] if len(l) > i else 0
     spots, rules = [], []
@@ -403,19 +494,21 @@ def write(room, flags, pal, look):
                 head = '%02d%02d%02d' % (fl(r['needs'], 0), fl(r['needs'], 1), fl(r['unless'], 0)) if i == 0 else '990000'
                 rules.append(head + '%02d%02d%02d%d' % (*((fl(r['sets'], 0), fl(r['sets'], 1), fl(r['clears'], 0)) if last else (0, 0, 0)), not last) + wrap(page, 'room %d' % room.n))
         spots.append('%03d%03d%03d%03d%d%03d%03d%02d%02d' % (*s['box'], s['auto'], *s['bubble'], first, len(rules)))
-    nods = []
-    for x0, y0, x1, y1 in room.nods:
+    hunos = []
+    for x0, y0, x1, y1 in room.hunos:
         dx, dy = x1 - x0, y1 - y0
         n = max(abs(dx) // 2, abs(dy))
-        if not (dy == 0 or abs(dx) == 2 * abs(dy)) or dx % 2: fail('room %d: a nod goes straight across, or 2 across for 1 down' % room.n)
+        if not (dy == 0 or abs(dx) == 2 * abs(dy)) or dx % 2: trouble('room %d: a huno goes straight across, or 2 across for 1 down' % room.n)
         for i in range(n + 1):
             x, y = x0 + dx * i // n, y0 + dy * i // n
-            if base.map[y // 8][x // 8] == '#': fail('room %d: a nod walks into something at %d,%d' % (room.n, x, y))
-        nods.append('%03d%03d%d%d%03d' % (x0, y0, 1 + np.sign(dx), 1 + np.sign(dy), n))
-    out = [room.name, '%02d%02d%02d%02d%02d%02d' % (len(groups), len(patches), len(base.exits), len(spots), len(rules), len(nods))]
-    out += rows + ['%03d%03d%03d%03d' % g for g in groups] + patches + ['%02d%03d%03d%d' % e for e in base.exits] + spots + rules + nods
+            if base.map[y // 8][x // 8] == '#': trouble('room %d: a huno walks into something at %d,%d' % (room.n, x, y))
+        hunos.append('%03d%03d%d%d%03d000000000' % (x0, y0, 1 + np.sign(dx), 1 + np.sign(dy), n))
+    for kind, x, y, far, f, lx, ly in room.others: hunos.append('%03d%03d11%03d%d%02d%03d%03d' % (x, y, far, kind, f, lx, ly))
+    if len(hunos) > 3: trouble('room %d: too many creatures' % room.n)
+    out = [room.name, '%02d%02d%02d%02d%02d%02d' % (len(groups), len(patches), len(base.exits), len(spots), len(rules), len(hunos))]
+    out += rows + ['%03d%03d%03d%03d' % g for g in groups] + patches + ['%02d%03d%03d%d' % e for e in base.exits] + spots + rules + hunos
     out.append('%03d%03d%d' % room.start)
-    if max(map(len, out)) > 250: fail('room %d: a line is too long' % room.n)
+    if max(map(len, out)) > 250: trouble('room %d: a line is too long' % room.n)
     open(os.path.join(GAME, 'T%02d.TXT' % room.n), 'w', newline='', encoding='latin-1').write(''.join(l + '\r\n' for l in out))
     if look:
         p = np.zeros((256, 3), 'uint8'); p[9:9 + len(pal)] = np.round(np.array(pal) * 255 / 7)
@@ -426,39 +519,54 @@ def write(room, flags, pal, look):
                 q = rows[r][c]
                 if q != '.': d.rectangle([c * 24, r * 24, c * 24 + 23, r * 24 + 23], fill=(255, 0, 0, 90) if q == '#' else (0, 0, 255, 60) if q > '9' else (255, 255, 0, 120))
         for s in room.spots: d.rectangle([v * 3 for v in s['box']], outline=(255, 255, 255, 255))
-        for n in room.nods: d.line([v * 3 for v in n], fill=(255, 0, 255, 255), width=3)
+        for n in room.hunos: d.line([v * 3 for v in n], fill=(255, 0, 255, 255), width=3)
         im.save(os.path.join(look, 'map%d.png' % room.n))
     return len(rules)
 
 
 # ---- can the story be finished, whatever you do first?
 def story(rooms, flags, goal='end'):
-    scenes = {}
+    scenes, done = {}, set()
+    # what only keeps people from saying things twice, or shows, makes no difference to what can be done
+    counts = {goal} | {f for r in rooms.values() for sp in r.spots for q in sp['rules'] for f in q['needs']}
+    counts |= {f for r in rooms.values() for sp in r.spots for q in sp['rules'] if q['unless'] and not set(q['sets']) <= set(q['unless']) for f in q['unless']}
+    counts |= {f for r in rooms.values() for f, change in r.whens if any(w[0] in ('clear', 'shut') for w in change)}
     def scene(n, on):
         key = (n, frozenset(on) & frozenset(f for f, _ in rooms[n].whens))
-        if key not in scenes: scenes[key] = Scene(rooms[n], key[1])
+        if key not in scenes: scenes[key] = Scene(rooms[n], key[1]), {}
         return scenes[key]
-    def moves(n, x, y, on):
-        """Everything you can do from here: (room, x, y, flags) and what it was."""
-        s = scene(n, on); seen, todo = {(x // 8, y // 8)}, deque([(x // 8, y // 8)])
-        if s.map[y // 8][x // 8] == '#': fail('room %d: you would arrive inside something at %d,%d' % (n, x, y))
+    def part(n, x, y, on):
+        """The part of the room you can walk in from here: its ways out, and its spots with a point in each."""
+        s, known = scene(n, on); at = (x // 8, y // 8)
+        if s.map[at[1]][at[0]] == '#': fail('room %d: you would arrive inside something at %d,%d' % (n, x, y))
+        if at in known: return known[at]
+        seen, todo, outs = {at}, deque([at]), set()
         while todo:
             c, r = todo.popleft(); q = s.map[r][c]
-            if q.isdigit():
-                e = s.exits[int(q)]; yield (e[0], e[1], e[2], on), 'go to room %d' % e[0]; continue
+            if q.isdigit(): outs.add(int(q)); continue
             for a, b in ((c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)):
                 if 0 <= a < 40 and 0 <= b < 26 and s.map[b][a] != '#' and (a, b) not in seen: seen.add((a, b)); todo.append((a, b))
-        for i, sp in enumerate(rooms[n].spots):
+        spots = []
+        for sp in rooms[n].spots:
             x1, y1, x2, y2 = sp['box']
-            here = [(c, r) for c, r in seen if x1 <= c * 8 + 4 <= x2 and y1 <= r * 8 + 4 <= y2]
-            if not here: continue
+            here = [(c, r) for c, r in seen if x1 <= c * 8 + 4 <= x2 and y1 <= r * 8 + 4 <= y2 and not s.map[r][c].isdigit()]
+            if here: spots.append((sp, min(here)))
+        p = (min(seen), [s.exits[k] for k in sorted(outs)], spots)
+        for q in seen:
+            if not s.map[q[1]][q[0]].isdigit(): known[q] = p
+        return p
+    def moves(n, x, y, on):
+        """Everything you can do from here: (room, x, y, flags) and what it was."""
+        _, outs, spots = part(n, x, y, on)
+        for e in outs: yield (e[0], e[1], e[2], on), 'go to room %d' % e[0]
+        for sp, at in spots:
             for r in sp['rules']:
                 if all(f in on for f in r['needs']) and not (r['unless'] and r['unless'][0] in on):
-                    new = (on | set(r['sets'])) - set(r['clears'])
-                    if new != on: yield (n, here[0][0] * 8 + 4, here[0][1] * 8 + 4, frozenset(new)), r['pages'][0][:40]
+                    done.update(r['sets']); new = (on | (set(r['sets']) & counts)) - set(r['clears'])
+                    if new != on: yield (n, at[0] * 8 + 4, at[1] * 8 + 4, frozenset(new)), r['pages'][0][:40]
                     break
     first = (1, rooms[1].start[0], rooms[1].start[1], frozenset())
-    norm = lambda s: (s[0], s[3])
+    norm = lambda s: (s[0], s[3], part(*s)[0])
     seen, links, todo = {norm(first): None}, {}, deque([first])
     while todo:
         s = todo.popleft(); links[norm(s)] = []
@@ -478,16 +586,26 @@ def story(rooms, flags, goal='end'):
     if stuck: fail('you can get stuck: %s' % [(s[0], sorted(s[1])) for s in stuck[:3]])
     visited = {s[0] for s in links}
     if visited != set(rooms): fail('no way to room %s' % sorted(set(rooms) - visited))
-    used = set().union(*(s[1] for s in links))
-    if set(flags) - used: fail('never happens: %s' % sorted(set(flags) - used))
+    if set(flags) - done: fail('never happens: %s' % sorted(set(flags) - done))
     print('The story can always be finished: %d situations. The shortest way:' % len(links))
     for w in reversed(way): print('   ', w)
+
+
+def safe(rooms):
+    """Standing still where you come in, nothing may reach you: you wake up there when you are caught."""
+    ins = [(r.n, r.start) for r in rooms.values()] + [(n, (x, y)) for r in rooms.values() for n, x, y, _ in Scene(r).exits]
+    for n, p in ins:
+        x, y = p[:2]
+        for x0, y0, x1, y1 in rooms[n].hunos:
+            if any(abs(x0 + (x1 - x0) * i / 50 - x) < 20 and abs(y0 + (y1 - y0) * i / 50 - y) < 11 for i in range(51)): trouble('room %d: a huno walks where you come in, %d,%d' % (n, x, y))
+        for kind, a, b, far, *_ in rooms[n].others:
+            if (abs(a - x) < far + 4 and abs(b - y) * 2 < far + 4) if kind == 1 else (abs(b - y) < 11 and abs(a - x) < far + 24): trouble('room %d: a creature reaches where you come in, %d,%d' % (n, x, y))
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--look'); a = ap.parse_args()
     items, flags, rooms = read()
-    figures = [art('tansy').crop((i * 24, r * 40, i * 24 + 24, r * 40 + 40)) for r in range(8) for i in range(5)] + [art('nod').crop((i * 24, 0, i * 24 + 24, 40)) for i in range(8)]
+    figures = [art('tansy').crop((i * 24, r * 40, i * 24 + 24, r * 40 + 40)) for r in range(8) for i in range(5)] + [art(n).crop((i * 24, 0, i * 24 + 24, 40)) for n, k in (('huno', 8), ('glim', 4), ('grumm', 5)) for i in range(k)]
     sheet = Image.new('RGBA', (W, FULL))
     for i, f in enumerate(figures): sheet.paste(f, (i % 13 * 24, i // 13 * 40))
     for i, n in enumerate(items): sheet.paste(item(n), (i * 16, 240))
@@ -505,6 +623,8 @@ def main():
     if title: sl2('TANSYTTL.SL2', number(title, pal))
     if a.look: os.makedirs(a.look, exist_ok=True)
     for r in rooms.values(): print('room %d, %s: %d rules' % (r.n, r.name, write(r, flags, pal, a.look)))
+    safe(rooms)
+    if TROUBLE: sys.exit('%d things to put right in rooms.txt' % len(TROUBLE))
     story(rooms, flags)
 
 

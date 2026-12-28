@@ -1,5 +1,5 @@
 The cottage
-070001020400
+070001021000
 ########################################
 ########################################
 ########################################
@@ -12,10 +12,10 @@ The cottage
 ########################################
 #################AA#####################
 ###############.BB######################
-#############...BBC##A##################
-#########0000A..BCCCCC#####DD###########
-#########0000AAABCCCCC..DDDDD###########
-#######AA0000AAABCCCCC..DDD#############
+##########00#...BBC##A##################
+########00AAAA..BCCCCC#####DD###########
+########AAAAAAAABCCCCC..DDDDD###########
+#######AAAAAAAAABCCCCC..DDD#############
 ###########AAAAAB###CC..D###############
 #############AAA..##....DDD#############
 ###############A......ADEEE..###########
@@ -33,11 +33,17 @@ The cottage
 074035198207
 068135308207
 083038204207
-021121221
+020721147
 00000031920719999990101
-11611818416001420780204
-0000222200000Tansy, wake up! It is past noon, and I can hardly keep my own eyes open.  Come here, child.
-0000200000001The bell under the hill has stopped. It has rung for a thousand years, andits ringing keeps the wood awake.
-9900002000000Now the birds are asleep, and the    brook, and soon I will be too.       Somebody has to go and see. Take the door behind me.
-0000000000000Go through the wood, dear, to the    door in the hill. Old Bram has... hasthe... zzz.
+11611818416001420780210
+0000222200000Bore da, Tansy! Good morning, I      should say, but it is past noon, and I can hardly keep my own eyes open.  Come here, child.
+3700000000000You smell of dust and candles, child.You've been down there, haven't you? Go on. I'll keep the kettle warm.
+3100000000000Wil, is it? He rang that bell when I was a girl. If anyone knows what ailsit, he does.
+0400000000001A redcap! Give it here. Hot water, a pinch of pepper...
+9900000500040There. Wake-up tea. One sip would    raise a stone. Mind, it is hot.
+2900300000000Asleep across the path? He needs my  wake-up tea. Bring me a redcap. They grow in the glade past the standing  stones.
+0000200000001Cloch has stopped. That's the old    bell under the hill. It has rung for a thousand years, and it keeps the   wood awake.
+9900000000001Now the birds are asleep, and the    brook, and soon I will be too.       Somebody has to go and see.
+9900002000000Do up your golden buttons, child.    They are for the tansy, the flower   you are named after, and it never    sleeps in. Now, take the door behind me.
+0000000000000Go through the wood, dear, and over  the brook. Old Bram has... has the...zzz.
 1361624

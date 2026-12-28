@@ -4,15 +4,19 @@ A small adventure in painted rooms, seen from a corner. The bell under the hill 
 years and kept the wood awake. Now it has stopped, and everything is nodding off. Tansy goes to find out why.
 There is nothing to fight. `RUN "TANSY"`.
 
-**So far there are three rooms and one task**: the cottage, the wood, and the door in the hill. Twelve rooms are planned.
+There are twelve rooms: a cottage, six in the wood, and five under the hill. The whole story can be played. Music, and a
+proper ending with the bell itself, are still to come.
 
 It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY`, there are sound effects.
 
 ## Rules
 
 * Where a bubble shows, SPACE talks, looks, or uses what you carry. Some things happen just by walking there.
-* **A nod** goes to and fro on one line, half as fast as you. If it touches you, you doze off, and wake where you came
+* **A huno** goes to and fro on one line, half as fast as you. If it touches you, you doze off, and wake where you came
   into the room. You lose nothing.
+* **A glim** is a moth, slower than you. It comes after you when you are near, but it would rather have a lamp: light one.
+* **A grumm** stares, then runs along its line at whoever is on it. Step aside, or find out what would calm it.
+* Nothing can reach you where you come into a room.
 * Your place is kept each time you enter a room and each time something changes, in `TANSY.SAV`. The title offers to go on from there.
 
 | | Joystick | Keys |
@@ -28,10 +32,11 @@ It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY`, th
 | 100-210 | the main loop: move, draw, one creature, one place, wait |
 | 1000-1290 | keys and stick, and walking, with sliding along things |
 | 2000-2360 | draw one figure |
-| 3000-3060 | a nod |
-| 3300-3740 | places, bubbles, what happens there, and being caught |
+| 3000-3225 | creatures: a huno, a glim, a grumm |
+| 3300-3750 | places, bubbles, what happens there, and being caught |
 | 4000-4750 | title, panel, talk, how to play |
 | 5000-5810 | read a room, show it, and change it |
+| 6100-6130 | the end |
 | 6000, 8000-8110 | keep your place ([shared](../shared/README.md)) |
 | 8200-8630 | sound (shared) |
 | 9000-9120 | set up |
@@ -62,14 +67,14 @@ in when the flag is set (line 5600).
 
 ### What it costs
 
-In jnext, playing the whole story: on core 3.03, 4 of 517 pictures were late. An empty room runs at 50 pictures a second and
-one with a creature at 25. On older cores more than half take a frame or two longer. More timings are with the [experiment](trial/README.md).
+In jnext, playing the whole story: on core 3.03, about 50 of 2,700 pictures were late, by a frame or two. An empty room runs at
+50 pictures a second and one with a creature at 25. On older cores more than half are late. More timings are with the [experiment](trial/README.md).
 
 ## Make a room of your own
 
 The rooms are written in [make/rooms.txt](make/rooms.txt). This is a whole room:
 
-    room 4 | The clearing
+    room 13 | The clearing
       ground wood
       path 15 -10,184 160,150
       put oak 172 88
@@ -79,14 +84,18 @@ The rooms are written in [make/rooms.txt](make/rooms.txt). This is a whole room:
       start 30 184 facing right
       when gem
         take gem
-      nod 120 120 to 200 160
+      huno 120 120 to 200 160
       spot 184 148 216 172 auto
         unless gem sets gem : You find a red gem.
 
 * Points are counted from the top left, 0 to 319 and 0 to 207. A thing stands at the point where it touches the ground.
-* `put` takes any picture in `art`. `ground` is `wood` or `cottage`. `water` is written like `path`: how wide, then where it goes.
+* `put` takes any picture in `art`, and `hang` one on a wall, with how high. `ground` is `wood`, `cottage` or `hall`. `water` is written like `path`: how wide, then where it goes.
 * `shut` and `clear` close and open a part of the map, `x1 y1 x2 y2`.
-* A nod walks straight across, or along the paths, 2 across for 1 down.
+* `door x y up to 2 at 72 114 facing down-right` is a way out only along the foot of a wall, so you must walk right up to it.
+* `when` a flag is set, `put`, `take`, `swap`, `shut` and `clear` change the room.
+* A huno walks straight across, or along the paths, 2 across for 1 down.
+* `glim 104 132 range 96 lamp lamp-glade 232 140` has a home, how far it looks, and the flag and place of its lamp.
+  `grumm 236 140 range 130 calm calm 282 156` has the same, but for where it curls up when the flag is set.
 * A `spot` is a box and its rules. A rule has `needs`, `unless`, `sets` and `clears`, each with names of flags, then `:` and what is said.
   `+` starts another page. `auto` needs no button, and `bubble x y` says where the bubble goes.
 * New flags are named at the top of the file: `items` can be carried, `events` can't.
@@ -96,17 +105,17 @@ Give some other room an `exit` to the new one, and then
     python3 adventure/make/rooms.py --look build/rooms
 
 makes the game's files and pictures of each room and its map. It needs Python with Pillow and numpy. It also plays every order in which things can be
-done, and stops if you could get stuck, or if a room can't be reached. It says too where a thing
+done, and stops if you could get stuck, if a room can't be reached, or if a creature can reach you where you come in. It says too where a thing
 might be drawn in front of you by mistake, because two boxes of the front overlap. Moving one of the two a little helps.
 
-At most: 111 boxes, 30 changes, 9 ways out, 12 spots, 40 pages of talk and 3 nods in a room.
+At most: 111 boxes, 60 changes, 9 ways out, 12 spots, 40 pages of talk and 3 creatures in a room.
 Nobody may walk in the top 42 points, as the figures need room to stand up in.
 
 ## The files
 
 `Tnn.SL2` and `TnnF.SL2` are a room and its front, and `Tnn.TXT` its map, ways out, places and talk, in lines with everything at a fixed place. `TANSYART.SL2` has the figures,
 `TANSYTTL.SL2` the title and `TANSY.PAL` the colours. `make/parts.py` cut the pictures in `art` out of the packs in [CREDITS](CREDITS.md),
-`make/draw.py` drew the cottage and the nod, and `make/title.py` the title. The packs aren't needed to change a room.
+`make/draw.py` drew the cottage, the creatures, the lamps and the bell, and `make/title.py` the title. The packs aren't needed to change a room.
 
 **The art isn't under the MIT licence** of the rest. See [CREDITS](CREDITS.md).
 
@@ -114,4 +123,20 @@ Nobody may walk in the top 42 points, as the figures need room to stand up in.
 
     python3 adventure/test/run.py
 
-plays the story from start to end at the speeds of both cores, gets caught, leaves and comes back, and tries things in the wrong order.
+plays the story from start to end at the speeds of both cores, gets caught by each creature, leaves and comes back, presses right up
+against a door, tries it without the key, and plays on while `TIMER` goes back to 0, as it does every 22 minutes.
+
+## The Welsh in it
+
+The Dragon was made in Wales, so there is a little Welsh, and what it means is always clear from the talk.
+
+| | |
+|---|---|
+| cloch | bell. Cloch is the name of the one under the hill |
+| huno | to sleep, in a slightly poetic way |
+| Mam-gu | Gran, as they say in the south |
+| bore da | good morning |
+| nos da | good night |
+| diolch | thank you |
+
+Golden buttons, on Tansy's shirt, are what the flower of the same name is called in Welsh.

@@ -17,7 +17,7 @@ def cell(n, w, h, i, x, y, z=1):
     p = g(n); p = p.crop((i % (p.width // w) * w, i // (p.width // w) * h, i % (p.width // w) * w + w, i // (p.width // w) * h + h)).resize((w * z, h * z), 0)
     im.alpha_composite(p, (x, y))
 for n, x, y in (('pine', 196, 152), ('elm', 300, 150), ('door-shut', 246, 172), ('pine', 24, 168), ('oak', 60, 188), ('cottage', 70, 212), ('poplar', 14, 214), ('beech', 304, 212), ('yellow', 188, 206), ('blue', 238, 214), ('pink', 160, 190)): put(n, x, y)
-cell('tansy', 24, 40, 5, 150, 136, 2); cell('nod', 24, 40, 1, 214, 180)
+cell('tansy', 24, 40, 5, 150, 136, 2); cell('huno', 24, 40, 1, 214, 180)
 def word(t, y, size, fill):
     f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', size); m = Image.new('L', (320, 256)); q = ImageDraw.Draw(m); q.fontmode = '1'
     q.text((160, y), t, 255, f, 'mt')

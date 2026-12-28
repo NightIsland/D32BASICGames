@@ -1,8 +1,10 @@
 # The rooms of Tansy: The Bell Under the Hill. make/rooms.py turns this into the game's files.
 # How to write one is in DESIGN.md, under "Make a room of your own".
 
-items key
-events met-gran met-bram moved door-open end
+items key egg planks mushroom tea flute clapper rope
+events met-gran met-bram moved door-open end met-nell egg-found bridge planks-had wil-found picked awake flute-had lamp-glade lamp-hall lamp-store scroll-read calm clapper-found rope-found hung tied key-found glim-seen grumm-seen
+
+# ---- the wood
 
 room 1 | The cottage
   ground cottage
@@ -15,24 +17,30 @@ room 1 | The cottage
   put dresser 160 92
   put gran 150 134 facing down-left
   walls 160,72 58,123 164,188 276,130
-  exit 72 104 96 120 to 2 at 112 122 facing down-left
+  door 83 101 up to 2 at 72 114 facing down-right
   start 136 162 facing up
 
   spot 0 0 319 207 auto
-    unless moved sets moved : Tansy, wake up! It is past noon, and I can hardly keep my own eyes open. Come here, child.
+    unless moved sets moved : Bore da, Tansy! Good morning, I should say, but it is past noon, and I can hardly keep my own eyes open. Come here, child.
 
   spot 116 118 184 160 bubble 142 78
-    unless met-gran sets met-gran : The bell under the hill has stopped. It has rung for a thousand years, and its ringing keeps the wood awake.
-      + Now the birds are asleep, and the brook, and soon I will be too. Somebody has to go and see. Take the door behind me.
-    : Go through the wood, dear, to the door in the hill. Old Bram has... has the... zzz.
+    needs calm : You smell of dust and candles, child. You've been down there, haven't you? Go on. I'll keep the kettle warm.
+    needs awake : Wil, is it? He rang that bell when I was a girl. If anyone knows what ails it, he does.
+    needs mushroom sets tea clears mushroom : A redcap! Give it here. Hot water, a pinch of pepper...
+      + There. Wake-up tea. One sip would raise a stone. Mind, it is hot.
+    needs wil-found unless picked : Asleep across the path? He needs my wake-up tea. Bring me a redcap. They grow in the glade past the standing stones.
+    unless met-gran sets met-gran : Cloch has stopped. That's the old bell under the hill. It has rung for a thousand years, and it keeps the wood awake.
+      + Now the birds are asleep, and the brook, and soon I will be too. Somebody has to go and see.
+      + Do up your golden buttons, child. They are for the tansy, the flower you are named after, and it never sleeps in. Now, take the door behind me.
+    : Go through the wood, dear, and over the brook. Old Bram has... has the... zzz.
 
 room 2 | The wood
   ground wood
   water 20 -20,196 30,184 84,200 130,220
   path 12 236,112 232,146
-  path 15 104,118 140,136 190,146 244,156 330,156
+  path 15 62,104 104,118 140,136 190,146 244,156 330,156
   put cottage 78 112
-  put pine 32 154
+  put pine 18 172
   put poplar 136 74
   put oak 172 88
   put beech 296 88
@@ -54,26 +62,256 @@ room 2 | The wood
   put tuft 196 200
   put bram 180 178 facing down
   shut 16 40 319 95
-  shut 16 96 55 119
-  shut 16 120 47 135
+  shut 16 96 39 135
   shut 296 96 319 127
-  exit 304 136 319 175 to 3 at 30 184 facing right
-  exit 92 104 104 116 to 1 at 104 124 facing down-right
-  start 110 126 facing down-right
+  exit 304 136 319 175 to 4 at 30 92 facing right
+  door 57 98 down to 1 at 96 116 facing down-right
+  start 72 114 facing down-right
   drop key 238 108
-  when key
+  when key-found
     take key
-  nod 200 124 to 280 124
+  when bridge
+    put bird 124 160
+    put bird 138 166
+  when awake
+    put bunny 84 160
+    put butterfly 214 116
+  huno 200 124 to 280 124
 
   spot 156 164 208 196 bubble 172 124
-    needs door-open : You did it! I would come with you, but... (yawn)
-    needs key : That's the one! It fits the door in the hill, along the path to the east.
-    unless met-bram sets met-bram : Going to the bell? You'll want the key to the door in the hill. I dropped it by the big rock when I saw the nod.
-      + Don't let a nod touch you, or you will doze off too. It goes to and fro, to and fro. Wait till it is far away.
-    : The key is by the big rock, up there. Mind the nod!
+    needs door-open : The door is open? Then I heard right! I would come with you, but... (yawn)
+    needs awake : Did you hear? A blackbird! The first in a week. You're doing it, girl.
+    needs bridge : The brook is running again. I can hear it from here. On you go, over the bridge.
+    needs key-found : That's the one! It fits the door in the hill. But the brook took the bridge. Ask Nell at the farm for planks.
+    unless met-bram sets met-bram : Going to Cloch? You'll want the key to the door in the hill. I dropped it by the big rock when I saw the huno.
+      + Don't let a huno touch you, or you will doze off too. It goes to and fro, to and fro. Wait till it is far away.
+    : The key is by the big rock, up there. Mind the huno!
 
   spot 224 96 252 112 auto
-    unless key sets key : You pick up a heavy iron key.
+    unless key-found sets key key-found : You pick up a heavy iron key.
+
+room 4 | The brook
+  ground wood
+  water 34 -20,200 60,160 160,110 250,65 350,15
+  path 14 -10,92 60,92 122,90
+  path 12 94,36 96,64 104,90
+  path 14 196,128 250,146 330,170
+  put willow 34 78
+  put tree 152 66
+  put bluetree 56 142
+  put oak 262 116
+  put pine 304 120
+  put beech 212 202
+  put ash 128 214
+  put reed 196 104
+  put reed 116 146
+  put reed 246 82
+  put menhir2 286 200
+  put sign 74 84
+  put pink 40 112
+  put yellow 126 66
+  put blue 164 190
+  put yellow 240 176
+  put tuft 84 118
+  put tuft 180 168
+  put tuft 304 150
+  shut 16 40 63 71
+  shut 128 40 319 71
+  shut 256 72 319 127
+  exit 0 72 15 111 to 2 at 290 158 facing left
+  exit 80 40 111 47 to 5 at 220 184 facing up
+  exit 304 144 319 191 to 6 at 30 152 facing right
+  start 30 92 facing right
+  when bridge
+    put bridge 160 143
+    put rail-down 181 119
+    put rail-down 135 142
+    clear 120 80 151 103
+    clear 136 96 175 111
+    clear 152 104 199 127
+    clear 184 120 207 135
+  when awake
+    put rabbit 252 186
+    put crow 152 180
+
+  spot 104 80 135 111 bubble 150 64
+    needs planks sets bridge clears planks : You lay Nell's planks across the brook, one by one. They hold! And the water wakes, and runs.
+    unless bridge : The bridge is gone. The water is deep, and hardly moving. Some good planks would do it.
+
+  spot 60 78 88 104 bubble 74 50
+    : The sign says: NELL'S FARM, up the path. THE STONES, over the bridge.
+
+room 5 | Nell's farm
+  ground wood
+  path 16 220,216 210,170 170,140 110,136
+  put barn 246 112
+  put tree 172 74
+  put willow 116 68
+  put rail-up 38 116
+  put rail-up 100 85
+  put hay 292 148
+  put hay2 292 176
+  put plot 40 160
+  put plot 62 171
+  put plot 84 182
+  put pumpkin 64 150
+  put pumpkin 88 160
+  put pumpkin 112 172
+  put corn 40 192
+  put corn 62 200
+  put corn 84 208
+  put hen 146 180
+  put hen2 170 194
+  put cow 258 190
+  put dog 206 124
+  put nell 178 128 facing down-left
+  put nest 78 116
+  put yellow 130 110
+  put pink 148 104
+  put tuft 126 192
+  put tuft 236 146
+  shut 16 40 319 79
+  shut 200 72 319 111
+  shut 16 176 95 207
+  exit 200 200 239 207 to 4 at 94 60 facing down
+  start 220 184 facing up
+  drop egg 78 113
+  when egg-found
+    take egg
+  when bridge
+    put bird 156 108
+    put crow 120 158
+  when awake
+    put bunny 196 188
+    put butterfly 60 136
+  huno 48 128 to 128 128
+  huno 128 108 to 64 140
+
+  spot 156 116 204 152 bubble 176 76
+    needs awake : The hens are laying, the cow is up, and I've had breakfast twice. Whatever you're doing, don't stop!
+    needs bridge : I heard the hammering. Well, I would have, if I'd been awake.
+    needs planks-had : Over the brook with those planks, before I need them for a bed.
+    needs egg sets planks planks-had clears egg : An egg! Diolch, thank you! Take the planks from behind the barn, and welcome.
+    unless met-nell sets met-nell : Planks? I've plenty. But I can't lift a thing, I'm so hungry. The hens fell asleep, and I've had no breakfast.
+      + There is one egg left in the nest, up by the fence. But two hunos have moved in, and they cross just there.
+    : Bring me the egg from the nest, and the planks are yours. Watch both hunos before you go!
+
+  spot 64 104 95 123 auto
+    unless egg-found sets egg egg-found : One brown egg, still warm.
+
+room 6 | The standing stones
+  ground wood
+  path 14 -10,152 80,150 160,132 240,124 330,124
+  path 12 156,36 158,80 160,132
+  put menhir 84 92
+  put menhir3 120 74
+  put menhir2 206 74
+  put menhir 240 92
+  put slab 160 160
+  put fallen 100 188
+  put menhir3 222 176
+  put crag 292 92
+  put pine 300 198
+  put elm 40 116
+  put oak 26 96
+  put rock 276 168
+  put wil-asleep 256 126
+  put chest-shut 116 116
+  put fern 172 202
+  put bush 250 170
+  put bush 238 192
+  put toadstool 66 168
+  put toadstool2 74 172
+  put blue 186 108
+  put pink 140 184
+  put yellow 196 150
+  put tuft 134 100
+  put tuft 246 196
+  shut 16 40 135 71
+  shut 184 40 319 71
+  shut 256 72 319 103
+  shut 232 96 279 199
+  shut 264 168 303 207
+  exit 0 128 15 175 to 4 at 290 166 facing left
+  exit 144 40 175 47 to 7 at 160 184 facing up
+  exit 304 104 319 143 to 3 at 30 184 facing right
+  start 30 152 facing right
+  when scroll-read
+    swap chest-shut chest-open
+  when awake
+    take wil-asleep
+    put wil 264 108 facing down-left
+    clear 232 112 279 151
+    put bird 176 184
+    put butterfly 60 140
+
+  spot 216 100 280 150 bubble 256 96
+    needs calm : The old tune still works? I knew it. Now, a clapper and a rope. The store has one, the ringers' room the other.
+    needs flute-had : Cloch wants a clapper and a rope. And if the grumm won't let you by, play it the flute. It only wants to sleep.
+    needs awake sets flute flute-had : I was going down to mend the bell, and I sat down for one minute. The clapper has worn off, I'm sure of it.
+      + I'm too old for those stairs. Take my flute. Something down there can't sleep without its tune.
+    needs tea sets awake clears tea : You hold the cup under his nose. He sniffs. He sips. He sits up!
+      + By the bell, that's hot! Who... what day is it? Come here, let me look at you.
+    unless wil-found sets wil-found : An old man in a red shirt lies right across the path, snoring. Nothing you do will wake him.
+      + Mam-gu would know what to do.
+    : He is fast asleep. He needs something stronger than shouting.
+
+  spot 92 112 140 140 bubble 116 76
+    unless scroll-read sets scroll-read : There is a scroll in the chest. RINGERS' RULES. One: a glim goes to the light. If one troubles you, light a lamp.
+      + Two: a grumm is cross for want of sleep. Play to it. Three: never, never forget to oil the clapper.
+    : RINGERS' RULES. A glim goes to the light. A grumm wants a tune. Oil the clapper.
+
+room 7 | The glade
+  ground wood
+  water 40 60,76 110,88 130,92
+  path 12 160,216 162,180 176,150
+  put tree 30 96
+  put willow 190 74
+  put bluetree 236 80
+  put tree 288 96
+  put beech 24 206
+  put oak 300 206
+  put palm 176 100
+  put reed 64 104
+  put reed 152 112
+  put stump 262 184
+  put lamp-off 232 156
+  put fern 100 202
+  put toadstool 58 146
+  put toadstool2 46 154
+  put toadstool2 72 156
+  put toadstool 44 138
+  put toadstool 270 122
+  put blue 198 124
+  put pink 120 134
+  put yellow 268 146
+  put pink 206 188
+  put tuft 144 156
+  put tuft 90 176
+  shut 16 40 319 71
+  shut 200 72 319 95
+  exit 144 200 175 207 to 6 at 160 58 facing down
+  start 160 184 facing up
+  drop mushroom 60 150
+  when picked
+    take mushroom
+  when lamp-glade
+    swap lamp-off lamp-on
+  when awake
+    put snail 196 160
+    put bird 128 180
+  glim 104 132 range 96 lamp lamp-glade 232 140
+
+  spot 0 0 319 207 auto
+    unless glim-seen sets glim-seen : A glim! It is only a moth, but its dust will send you to sleep. It comes to whatever is bright. That is you.
+      + It is slower than you are. Keep moving, or find it something brighter.
+
+  spot 208 144 256 176 bubble 232 98
+    unless lamp-glade sets lamp-glade : You light the lantern. The big moth turns round, and flutters straight to it.
+    : The glim goes round and round the lantern. It has forgotten all about you.
+
+  spot 40 136 79 163 auto
+    unless picked sets mushroom picked : A redcap, with white spots. It makes your nose tingle.
 
 room 3 | The door in the hill
   ground wood
@@ -103,16 +341,197 @@ room 3 | The door in the hill
   shut 0 0 319 79
   shut 16 40 79 127
   shut 200 72 319 111
-  exit 0 168 15 199 to 2 at 290 158 facing left
+  exit 0 168 15 199 to 6 at 290 124 facing left
+  door 172 78 up to 8 at 212 172 facing up-left
+  shut 152 64 191 87
   start 30 184 facing right
   when door-open
     swap door-shut door-open
-    clear 160 104 183 119
+    clear 152 64 191 87
+    put bird 80 200
+  huno 72 140 to 200 140
 
-  spot 148 104 200 144 bubble 158 42
+  spot 144 80 200 136 bubble 172 26
     needs door-open : Cold air comes out of the dark, and it smells of dust.
     needs key sets door-open clears key : The key turns with a groan. The door in the hill is open!
-    : An old door, with a bell carved over it. It is locked.
+    needs key-found : An old door. Over it is carved a bell, and one word: CLOCH.
+    : An old door. Over it is carved a bell, and one word: CLOCH. It is locked. Old Bram had the key.
 
-  spot 160 104 183 111 auto
-    needs door-open unless end sets end : So far, so good! The way under the hill is still being dug. The rest of the story comes later.
+# ---- under the hill
+
+room 8 | The first hall
+  ground hall
+  floor 160,60 -10,145 110,205 210,205 330,145
+  glow 126 116 60
+  glow 206 112 60
+  glow 214 184 70
+  put wall-left 129 96
+  put door-open 67 127
+  put wall-left 5 158
+  put wall-right 191 96
+  put hall-open 253 127
+  put wall-right 315 158
+  hang torch 122 100 34
+  hang torch 198 100 34
+  put column 160 116
+  put urn 42 162
+  put urn2 60 168
+  put rubble 282 158
+  put rubble2 88 188
+  put lamp-off 160 178
+  exit 208 192 239 199 to 3 at 174 104 facing down-right
+  door 78 106 up to 9 at 212 172 facing up-left
+  door 242 106 down to 11 at 108 172 facing up-right
+  start 212 172 facing up-left
+  when lamp-hall
+    swap lamp-off lamp-on
+  glim 160 136 range 62 lamp lamp-hall 160 164
+
+  spot 136 160 184 199 bubble 160 120
+    unless lamp-hall sets lamp-hall : The lamp still has oil in it. The glim comes to look.
+    : The glim is busy with the lamp.
+
+room 9 | The long hall
+  ground hall
+  floor 160,60 -10,145 110,205 210,205 330,145
+  glow 126 116 60
+  glow 206 112 60
+  glow 214 184 60
+  put wall-left 129 96
+  put door-open 67 127
+  put wall-left 5 158
+  put wall-right 191 96
+  put hall-shut 253 127
+  put wall-right 315 158
+  hang torch 122 100 34
+  hang torch 198 100 34
+  put column 106 170
+  put column 262 176
+  put shards 40 160
+  put rubble 160 104
+  put rubble2 170 196
+  exit 208 192 239 199 to 8 at 92 128 facing down-right
+  door 78 106 up to 10 at 212 172 facing up-left
+  door 242 106 down to 12 at 108 172 facing up-right
+  shut 224 88 263 119
+  start 212 172 facing up-left
+  when calm
+    swap hall-shut hall-open
+    clear 224 88 263 119
+  grumm 236 140 range 130 calm calm 282 156
+
+  spot 0 0 319 207 auto
+    unless grumm-seen sets grumm-seen : A grumm! It is guarding the far door, and it is very cross. It runs at anybody who walks along its line.
+      + It stares first, and that is your chance to step aside.
+
+  spot 176 156 240 199 bubble 212 114
+    needs flute sets calm clears flute : You play the ringers' tune. The grumm stops. It blinks. It yawns, right down to its toes.
+      + It shuffles off and curls up in the corner. Nos da, grumm: good night! Behind it, a door swings open.
+    unless calm : It hasn't slept for days, by the look of it. You can't get past it to that door. What would calm it down?
+    : The grumm is snoring. It sounds like a very small bell.
+
+room 10 | The store
+  ground hall
+  floor 160,60 -10,145 110,205 210,205 330,145
+  glow 126 116 50
+  glow 214 184 60
+  put wall-left 129 96
+  put wall-left 67 127
+  put broken-left 5 158
+  put wall-right 191 96
+  put wall-right 253 127
+  put wall-right 315 158
+  hang torch 122 100 34
+  hang web 240 128 40
+  put urn 196 114
+  put urn 220 126
+  put urn2 242 136
+  put urn2 178 108
+  put shards 268 152
+  put chest-shut 92 138
+  put column2 150 134
+  put rubble 60 164
+  put lamp-off 236 160
+  exit 208 192 239 199 to 9 at 92 128 facing down-right
+  start 212 172 facing up-left
+  when clapper-found
+    swap chest-shut chest-open
+  when lamp-store
+    swap lamp-off lamp-on
+  glim 120 160 range 86 lamp lamp-store 236 146
+  huno 112 184 to 192 184
+
+  spot 72 128 128 160 bubble 92 98
+    unless clapper-found sets clapper clapper-found : Under the sacking lies a clapper as big as your head. New, and never used. It weighs as much as a cat.
+    : Nothing left but sacking.
+
+  spot 212 144 260 172 bubble 236 102
+    unless lamp-store sets lamp-store : You light the lamp, and the glim leaves off guarding the chest.
+    : The glim goes round and round.
+
+room 11 | The ringers' room
+  ground hall
+  floor 160,60 -10,145 110,205 210,205 330,145
+  glow 126 116 60
+  glow 250 130 60
+  glow 106 184 60
+  put wall-left 129 96
+  put wall-left 67 127
+  put wall-left 5 158
+  put wall-right 191 96
+  put wall-right 253 127
+  put wall-right 315 158
+  hang torch 122 100 34
+  hang torch 246 128 34
+  put rug 160 150
+  put bed 250 164
+  put shelf 176 108
+  put stool 110 134
+  put dresser 84 138
+  put chair 208 122
+  exit 80 192 111 199 to 8 at 228 128 facing down-left
+  start 108 172 facing up-right
+  drop rope 208 134
+  when rope-found
+    take rope
+  huno 80 160 to 200 160
+  huno 128 128 to 192 160
+
+  spot 196 120 228 144 auto
+    unless rope-found sets rope rope-found : A coil of good bell rope, dry as the day it was made.
+
+  spot 156 104 192 128 bubble 176 60
+    : One book is all about Cloch. "The clapper first, then the rope. Then ring, and stand well back."
+
+room 12 | The bell
+  ground hall
+  floor 160,60 -10,145 110,205 210,205 330,145
+  glow 126 116 60
+  glow 206 112 60
+  glow 160 160 100
+  put wall-left 129 96
+  put wall-left 67 127
+  put wall-left 5 158
+  put wall-right 191 96
+  put wall-right 253 127
+  put wall-right 315 158
+  hang torch 60 134 34
+  hang torch 260 134 34
+  put bell-dumb 160 156
+  put column 40 162
+  put column 280 162
+  put rubble2 220 188
+  exit 80 192 111 199 to 9 at 228 128 facing down-left
+  start 108 172 facing up-right
+  when hung
+    swap bell-dumb bell-hung
+  when tied
+    hang bellrope 189 157 12
+
+  spot 104 152 216 191 bubble 160 48
+    needs hung tied sets end : You take hold of the rope, and pull.
+      + BONG. Dust falls. BONG. The hill hums under your feet. BONG!
+      + Far above you a blackbird starts to sing, then ten, then all of them. The wood is awake.
+    needs rope sets tied clears rope : You tie the rope with Mam-gu's best knot.
+    needs clapper sets hung clears clapper : You hang the clapper. It swings, and just misses the bell. Not yet!
+    : CLOCH, it says round the rim, and that is Welsh for bell. It is as tall as you are. It has no clapper and no rope.

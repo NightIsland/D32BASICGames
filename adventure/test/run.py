@@ -5,9 +5,13 @@
 
 At the speed of both cores:
   STORY   the whole story. Every walk is worked out from the rooms' maps
-  NOD     walk into a nod, and wake up where you came in
-  SAVED   leave for the title in the middle, and carry on in the same place with the same things
-  EARLY   try the door without the key, and talk twice: nothing may go wrong
+  HUNO    walk into a huno, and wake up where you came in
+  GLIM    the same with a glim, then light the lamp and pass it safely
+  GRUMM   the same with a grumm, then go round the end of its line
+  DOOR    press right up against the door in the hill: the key still works, and then the door lets you in
+  EARLY   try the door in the hill without the key
+  WRAP    the same as GRUMM, while TIMER goes from 65535 back to 0, as it does every 22 minutes
+  SAVED   leave for the title twice, and carry on in the same place with the same things
   KEYS    the real game, played by keys: nothing in it is changed
 In all but KEYS a pilot takes the place of the keys, in lines 7000-7090 of a copy of the game. It
 prints what was said, and how many pictures took longer than they should.
@@ -16,6 +20,9 @@ import argparse, concurrent.futures, os, re, subprocess, sys, tempfile, shutil
 from collections import deque
 
 HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.dirname(HERE); ROOT = os.path.dirname(GAME)
+FLAGS = {}
+for l in open(os.path.join(GAME, 'make', 'rooms.txt')):
+    if l.startswith(('items', 'events')): FLAGS.update({n: i + (1 if l[0] == 'i' else 20) for i, n in enumerate(l.split()[1:])})
 
 
 class Room:
@@ -49,14 +56,16 @@ class Room:
         sys.exit('no way in %s from %s to %s' % (s.name, a, end))
 
 
-def plan(steps):
-    """Steps for the pilot. go x y | exit n | talk | flag n | caught | title | wait x1 x2 way."""
-    out, rooms, n = [], {}, 1; room = rooms[1] = Room(1); at = room.start; avoid, flags = [], []
+def plan(steps, n=1, at=None):
+    """Steps for the pilot. go x y | exit n | talk | flag n | caught | title | wait creature x1 x2 way."""
+    out, rooms = [], {}; room = rooms[n] = Room(n); at = enter = at or room.start; avoid, flags = [], []
     for s in steps:
-        w = s.split(); v = [int(q) for q in w[1:]]
+        w = s.split(); v = [int(q) for q in w[1:] if q.lstrip('-').isdigit()]
         if w[0] in ('go', 'exit'):
             way = room.way(at, tuple(v) if w[0] == 'go' else v[0], avoid)
-            out += ['G%03d%03d' % p for p in way[1:len(way) - (w[0] == 'exit')]]; at = way[-1]
+            stops = way[1:len(way) - (w[0] == 'exit')]; at = way[-1]
+            straight = lambda a, b, c: (b[0] - a[0], b[1] - a[1]) == (c[0] - b[0], c[1] - b[1])
+            out += ['G%03d%03d' % p for i, p in enumerate(stops) if i == len(stops) - 1 or not straight(way[i], p, stops[i + 1])]
             if w[0] == 'exit':
                 sx, sy = (((b > a) - (b < a) + 1) for a, b in zip(way[-2], way[-1]))
                 n, x, y = room.exits[v[0]]; at = (x, y); out.append('R%03d%d%d0' % (n, sx, sy))
@@ -65,12 +74,13 @@ def plan(steps):
                 for f in flags: room.change(f)
                 avoid = []; enter = at
         elif w[0] == 'talk': out.append('T000000')
-        elif w[0] == 'flag': flags.append(v[0]); room.change(v[0])
+        elif w[0] == 'flag': flags.append(FLAGS[w[1]]); room.change(FLAGS[w[1]])
         elif w[0] == 'avoid': avoid.append(v)
+        elif w[0] == 'push': out.append('P%03d%03d' % (v[0] + 1, v[1] + 1))       # walk that way for 40 pictures, wall or not
         elif w[0] == 'free': avoid = []
         elif w[0] == 'caught': out.append('C000000'); at = enter
         elif w[0] == 'title': out.append('M000000'); at = enter if n > 1 else room.start
-        elif w[0] == 'wait': out.append('N%03d%03d%d' % tuple(v))
+        elif w[0] == 'wait': out.append('N%03d%03d%d%d' % (v[1], v[2], v[3], v[0]))
     return out
 
 
@@ -80,34 +90,41 @@ def change(text, line, new):
     return text
 
 
-PILOT = '''7000 IF WN>WM THEN PRINT L$:PRINT "ENDED IN";RM;PX;PY;"FLAGS";:FOR I=1 TO 60:IF FL(I) THEN PRINT I;:NEXT ELSE NEXT
-7005 IF WN>WM THEN PRINT:PRINT "PICTURES";W1;"LATE";W2;"WORST";W3:END
-7010 A$=W$(WN):A=VAL(MID$(A$,2,3)):B0=VAL(MID$(A$,5,3)):W$=LEFT$(A$,1):B=0:DX=0:DY=0:WT=WT+1:IF WT>1500 THEN PRINT L$:PRINT "STAYED AT ";A$;RM;PX;PY;XF(1):END
-7020 IF W$="G" THEN DX=SGN(INT((A-PX)/3+.5)):DY=SGN(INT((B0-PY)/3+.5)):IF DX=0 AND DY=0 THEN 7080 ELSE RETURN
+PILOT = '''7000 IF WN>WM THEN GOSUB 7090:PRINT "ENDED IN";RM;PX;PY;"FLAGS";:FOR I=1 TO 60:IF FL(I) THEN PRINT I;:NEXT ELSE NEXT
+7005 IF WN>WM THEN PRINT:PRINT "PICTURES";W1;"LATE";W2;"WORST";W3;"CAUGHT";CC:END
+7010 A$=W$(WN):A=VAL(MID$(A$,2,3)):B0=VAL(MID$(A$,5,3)):W$=LEFT$(A$,1):B=0:DX=0:DY=0:WT=WT+1:IF WT>900 THEN GOSUB 7090:PRINT "STAYED AT ";A$;RM;PX;PY;XF(1);YF(1);"CAUGHT";CC:END
+7012 IF CG>0 THEN IF LEFT$(W$(WN+1),1)="C" THEN 7080
+7015 IF W$="G" AND R0>0 AND RM<>R0 THEN 7080
+7020 IF W$="G" THEN DX=SGN(INT((A-PX)/7+.5)):DY=SGN(INT((B0-PY)/4+.5)):IF DX=0 AND DY=0 THEN 7080 ELSE 7100
 7030 IF W$="R" THEN IF RM=A THEN 7080 ELSE DX=INT(B0/100)-1:DY=INT(B0/10)-(DX+1)*10-1:RETURN
 7040 IF W$="T" THEN IF PG>P0 THEN 7080 ELSE B=-(SH>0 AND BD=0):RETURN
 7050 IF W$="C" THEN IF CG>0 THEN CG=0:GOTO 7080 ELSE RETURN
-7060 IF W$="N" THEN IF XF(1)>=A AND XF(1)<=B0 AND CX(1)+1=VAL(RIGHT$(A$,1)) THEN 7080 ELSE RETURN
+7060 IF W$="N" THEN J=VAL(MID$(A$,9,1)):IF XF(J)>=A AND XF(J)<=B0 AND CX(J)+1=VAL(MID$(A$,8,1)) THEN 7080 ELSE RETURN
 7070 IF W$="M" THEN IF MM=0 THEN MM=1 ELSE MM=0:GOTO 7080
+7072 IF W$="P" THEN IF WT>40 THEN 7080 ELSE DX=A-1:DY=B0-1
 7075 RETURN
-7080 WN=WN+1:P0=PG:WT=0:RETURN
+7080 WN=WN+1:R0=RM:P0=PG:WT=0:RETURN
+7090 FOR I=0 TO LN:PRINT L$(I);:NEXT:PRINT:RETURN
+7100 IF PX=O1 AND PY=O2 THEN O3=16
+7110 O1=PX:O2=PY:IF O3>0 THEN O3=O3-1:IF O3>7 THEN IF DX THEN DY=0:RETURN ELSE RETURN ELSE IF DY THEN DX=0
+7120 RETURN
 '''
 
 
-def pilot(steps):
-    p = plan(steps)
+def pilot(steps, *begin):
+    p = plan(steps, *begin)
     t = open(os.path.join(GAME, 'TANSY.BAS')).read()
-    t = t.replace('20 CLEAR 9000:', '20 CLEAR 22000:DIM W$(400):WM=%d:' % (len(p) - 1))
+    t = t.replace('20 CLEAR 12000:', '20 CLEAR 26000:DIM W$(400),L$(20):WM=%d:' % (len(p) - 1))
     t = change(t, 1010, 'GOSUB 7000')
     for k in (1020, 1030, 1040, 1045): t = change(t, k, 'REM')
     t = change(t, 4030, 'REM'); t = change(t, 4040, 'GOTO 4070')
-    t = change(t, 4310, 'PG=PG+1:L$=L$+LEFT$(A$,20)+"/":FOR WT=0 TO 25:GOSUB 8440:NEXT:WT=0')
-    t = change(t, 4320, 'RETURN')
+    t = change(t, 4310, 'PG=PG+1:L$(LN)=L$(LN)+LEFT$(A$,20)+"/":IF LEN(L$(LN))>200 THEN LN=LN+1')
+    t = change(t, 4320, 'FOR WT=0 TO 9:GOSUB 8440:NEXT:WT=0:RETURN')
     t = change(t, 200, 'A$="":IF MM THEN A$="M"')
-    t = re.sub(r'^3710 ', '3710 CG=1:', t, flags=re.M)
-    # a picture may take one frame, or two in a room with nods
+    t = re.sub(r'^3710 ', '3710 CG=1:CC=CC+1:L$(LN)=L$(LN)+STR$(RM)+STR$(PX)+STR$(PY)+STR$(CI):', t, flags=re.M)
+    # a picture may take one frame, or two in a room with hunos
     t = re.sub(r'^190 .*$', '190 ST=TIMER-T:T=TIMER:W1=W1+1:J=ST:IF NC THEN J=J-1:REM', t, flags=re.M)
-    lines = [l for l in t.splitlines() if l] + ['192 IF J>1 THEN W2=W2+1:IF ST>W3 THEN W3=ST', '194 IF ST>3 THEN ST=3'] + PILOT.splitlines()
+    lines = [l for l in t.splitlines() if l] + ['192 IF J>1 THEN W2=W2+1:IF ST>W3 THEN W3=ST', '194 IF ST>3 OR ST<0 THEN ST=3'] + PILOT.splitlines()
     lines += ['%d W$(%d)="%s"' % (9300 + i, i, q) for i, q in enumerate(p)]
     lines = [('9120 REM' if l.startswith('9120 ') else l) for l in lines] + ['9900 RETURN']
     lines = [l.replace('IF HS=0 THEN RETURN ELSE', '') if l.startswith('9110') else l for l in lines]
@@ -116,29 +133,48 @@ def pilot(steps):
     return '\r\n'.join(lines) + '\r\n'
 
 
-WAKE = ['talk']
 TO_WOOD = ['go 140 148', 'talk', 'exit 0']
-KEY = ['avoid 180 112 300 140', 'go 180 188', 'talk', 'free', 'go 236 140', 'wait 262 280 2', 'go 236 108', 'flag 1', 'wait 200 218 0']
-DOOR = ['go 236 140', 'exit 0', 'go 172 132', 'talk', 'flag 23']
+KEY = ['go 180 188', 'talk', 'go 236 140', 'wait 1 262 280 2', 'go 236 108', 'flag key-found', 'wait 1 200 218 0', 'go 236 140']
+PLANKS = ['exit 0', 'exit 1', 'go 152 116', 'wait 2 84 104 0', 'go 84 116', 'flag egg-found', 'go 152 116', 'go 188 140', 'talk', 'exit 0']
+BRIDGE = ['go 116 100', 'talk', 'flag bridge', 'exit 2']
+MUSHROOM = ['go 116 132', 'talk', 'flag scroll-read', 'exit 1', 'go 232 168', 'talk', 'flag lamp-glade', 'go 60 152', 'flag picked', 'go 160 184', 'exit 0']
+TEA = ['exit 0', 'exit 0', 'exit 1', 'go 140 148', 'talk', 'exit 0', 'exit 0', 'exit 2', 'go 220 132', 'talk', 'flag awake', 'talk', 'exit 2']
+DOOR = ['go 180 156', 'wait 1 72 120 0', 'go 172 100', 'talk', 'flag door-open', 'exit 1']
+ROPE = ['go 180 188', 'talk', 'flag lamp-hall', 'exit 2', 'go 148 188', 'go 220 180', 'wait 1 100 186 0', 'go 220 140', 'flag rope-found', 'wait 1 100 186 0', 'go 220 180', 'go 148 188', 'exit 0']
+TUNE = ['exit 1', 'go 200 180', 'talk', 'flag calm']
+CLAPPER = ['exit 1', 'go 220 170', 'talk', 'flag lamp-store', 'go 116 148', 'talk', 'flag clapper-found', 'go 220 172', 'exit 0']
+RING = ['exit 2', 'go 140 180', 'talk', 'talk', 'talk']
+ALL = TO_WOOD + KEY + PLANKS + BRIDGE + MUSHROOM + TEA + DOOR + ROPE + TUNE + CLAPPER + RING
 TESTS = {
-    'STORY': TO_WOOD + KEY + DOOR + ['go 172 108'],
-    'NOD': TO_WOOD + ['go 240 124', 'caught', 'go 180 188'],
-    'SAVED': TO_WOOD + KEY + ['go 236 140', 'exit 0', 'title', 'go 172 132', 'talk'],
-    'EARLY': ['go 140 148', 'talk', 'go 164 164', 'go 140 148', 'talk', 'exit 0', 'exit 1', 'exit 0', 'go 180 188', 'talk', 'go 188 196', 'talk', 'avoid 180 100 300 140', 'exit 0', 'go 172 132', 'talk', 'exit 0'],
+    'STORY': ALL,
+    'HUNO': TO_WOOD + ['go 240 124', 'caught', 'go 180 188'],
+    'SAVED': TO_WOOD + KEY + ['exit 0', 'title'] + ['exit 1', 'title', 'go 152 116'],
+    'GLIM': None, 'GRUMM': None, 'DOOR': None, 'WRAP': None, 'EARLY': None,
 }
-WANT = {'STORY': 'FLAGS 20  21  22  23  24', 'SAVED': 'FLAGS 20  21  22  23', 'NOD': 'nod off', 'EARLY': 'It is locked|An old door'}
+WANT = {'EARLY': 'An old door(?s:.*)ENDED IN 3 .*FLAGS *\n', 'WRAP': 'ENDED IN 9(?s:.*)CAUGHT 1', 'DOOR': 'The key turns(?s:.*)ENDED IN 8 ', 'STORY': 'THE END.*(?s:.*)CAUGHT 0', 'SAVED': 'ENDED IN 5 .*(?s:.*)CAUGHT 0', 'HUNO': 'CAUGHT 1', 'GLIM': 'ENDED IN 7(?s:.*)CAUGHT 1', 'GRUMM': 'ENDED IN 9(?s:.*)CAUGHT 1'}
+# these two begin in the room, with a saved place
+BEGIN = {'EARLY': (3, 180, 156, 4, [], ['go 172 100', 'talk', 'push 0 -1', 'push 1 -1']),
+         'DOOR': (3, 180, 156, 4, ['key', 'key-found'], ['go 172 100', 'push 0 -1', 'push 1 -1', 'talk', 'flag door-open', 'go 180 116', 'go 172 100', 'push 0 -1']),
+         'GLIM': (7, 160, 184, 4, ['bridge'], ['go 104 160', 'caught', 'go 232 168', 'talk', 'go 104 160']),
+         'GRUMM': (9, 212, 172, 3, ['door-open'], ['go 176 140', 'caught', 'go 140 188', 'go 72 168', 'go 72 124', 'go 72 168', 'go 140 188'])}
+
+
+BEGIN['WRAP'] = BEGIN['GRUMM']
 
 
 def run(name, core, shots):
     with tempfile.TemporaryDirectory() as td:
         for f in os.listdir(GAME):
             if f.endswith(('.SL2', '.PAL', '.TXT')): shutil.copy(os.path.join(GAME, f), td)
-        cmd = [sys.executable, os.path.join(ROOT, 'tools', 'play.py'), td, '--frames', '14000']
+        cmd = [sys.executable, os.path.join(ROOT, 'tools', 'play.py'), td, '--frames', '20000']
         if name == 'KEYS':
             shutil.copy(os.path.join(GAME, 'TANSY.BAS'), td); cmd[-1] = '2600'
             open(os.path.join(td, 'k'), 'w').write(KEYS); cmd += ['--script', os.path.join(td, 'k')]
         else:
-            open(os.path.join(td, 'TANSY' + name + '.BAS'), 'w').write(pilot(TESTS[name]))
+            open(os.path.join(td, 'TANSY' + name + '.BAS'), 'w').write(pilot(*((BEGIN[name][5], BEGIN[name][0], BEGIN[name][1:3]) if name in BEGIN else (TESTS[name],))).replace('7000 IF WN', '7000 IF WZ=0 THEN WZ=1:TIMER=65440:T=TIMER\r\n7001 IF WN' if name == 'WRAP' else '7000 IF WN'))
+            if name in BEGIN:
+                n, x, y, d, on, _ = BEGIN[name]
+                open(os.path.join(td, 'TANSY.SAV'), 'w').write('T%02d%03d%03d%d' % (n, x, y, d) + ''.join(str(int(i in [FLAGS[f] for f in on])) for i in range(1, 61)))
             open(os.path.join(td, 'k'), 'w').write('on io_write 0x10EF do\n    if VALUE == 75 then\n        exit 0\n    end\nend\n'); cmd += ['--script', os.path.join(td, 'k')]
         if shots: cmd += ['--shot', shots]
         if core == 'new': cmd.append('--speed')
