@@ -30,7 +30,43 @@ It works, but
   blasts, though the AY chip has it. `PLAY` has no way to ask for noise.
 * only one sound can go on at a time, so a shot cuts off what an android is saying.
 * a note takes a whole frame, half the time the loop has. Eleven androids already
-  need the other half.
+  need the other half. (Measured since: it ends with the frame, so it only takes what is left of one.)
+
+### What Cinder, the maze chase, would use
+
+This is one game's whole list, to try a design against. Now it has a tune before the game, and in play only the
+one-note-a-frame effects, with no music.
+
+| Music | Voices | Length | When |
+|---|---|---|---|
+| Title | 3 | 20 to 30 s, repeats | on the title and the instructions, till fire |
+| Before a game | 3 | 2.5 s, once | the game waits for it |
+| Chase | 2 | 8 bars, repeats | in play. Faster at half the coins and again at the last 50, without starting again |
+| Pepper | 2 | 1 or 2 bars, repeats | instead of the chase, for 1.5 to 7.3 s. Then the chase goes on from where it was |
+| Castle emptied, game over | 3 | 1.5 to 2 s, once | the game waits |
+
+| Effect | Length | How often | Matters |
+|---|---|---|---|
+| Coin, two sorts in turn | 0.06 s | up to 9 a second, for seconds on end | least. A new one replaces the last |
+| An empty suit running | repeats | while there is one, up to 4 s | little |
+| Pepper eaten | 0.3 s | 4 a castle | more |
+| Treasure, extra life | 0.3 s | 2 a castle | more |
+| Knight caught | 0.5 s | up to 4 for each pepper | more. The game stops for it, the music should too |
+| You are caught | 1.5 s | | most. Everything else stops |
+
+* **The most at once:** two voices of music, a coin, a running suit, and one of the more important
+  ones: five voices. The Next's three AY chips have nine, so music could have one chip and
+  effects another, and an effect need never steal a voice from the tune.
+* **Starting a sound has to be cheap.** The loop is one frame long, and a coin comes in the frame that has the
+  most else to do. About a thirtieth of a frame, what a sprite move costs, would be all right. A long string to
+  read each time would not: sounds should be made ready once and started by number.
+* **Needed:** start by number, stop, pause and go on, change the tempo of what is playing, and an importance for each effect.
+  Asking whether a sound has ended is not needed here.
+* **Keep time by themselves,** from the interrupt, so a late loop doesn't make the tune limp.
+* **Samples** would be nice for a roar and a clank of armour, 0.3 to 0.5 s, about 4K each at 8,000 bytes a second.
+
+Notes played one a frame, as now, sound only in the part of the frame that the program has left
+over. The tone is broken up 50 times a second, more so when there is much to do.
 
 ## Speed
 
@@ -44,6 +80,9 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   a range of sprites would do for most games. Talking Android Attack asks `ZXHIT`
   first and compares positions only when it says yes. But it gives only the
   lowest sprite, so the program still has to go through them all then.
+* **Arrays** are about five times as slow as plain variables. Cinder has four lines that differ
+  only in a number, one for each knight, to keep out of arrays. Quicker arrays of whole
+  numbers would let that be one line in a loop, and better to read.
 
 ## Sprites and tiles
 
@@ -62,6 +101,11 @@ The rest are read from the documentation. No game has needed them yet.
 * Sprites that move or animate by themselves.
 * Loading the Next's own sprite, tile and map files.
 * Tile maps bigger than the screen's 40x32, for the scrolling games.
+
+* **Sprites in other colours.** Cinder's knights are four sets of six pictures that differ mostly in
+  colour. The hardware can move a sprite's colours by 16, 32 and so on, but `ZXSPRITE` can't ask for it, as `ZXTILE`
+  can. With that, 24 of its 60 pictures could be 6, plus the crests.
+* **Order of sprites:** a higher number is in front, which the documentation doesn't say. Cinder's gate towers depend on it.
 
 ## Small things
 

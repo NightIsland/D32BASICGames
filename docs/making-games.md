@@ -71,9 +71,14 @@ What that means:
   core besides the rest of the game, and 20 or more on 3.03. Size matters
   little there. Copying the whole background back with `PCOPY` takes a frame,
   so copy back only the parts that changed.
-* `PLAY "T255L255..."` is the shortest sound, one frame, and the program waits
-  for it. A game with a frame to spare can play one of these in place of its wait,
-  so that an effect is a row of them, one each time round the loop.
+* `PLAY "T255L255..."` is the shortest sound. It ends with the frame, so it takes what is
+  left of this frame and no more. Play one in place of the loop's wait, if there is
+  time left, and an effect is a row of them, one each time round the loop. This works
+  even in a loop of one frame.
+* 50 pictures a second, one frame each, can be done with five characters. Cinder does it with
+  little to decide in most frames, plain variables for what happens every time (`X1` is
+  about five times as quick as `X(1)`), and small jobs that take turns. Its
+  [how-it-works page](../maze/DESIGN.md#fifty-pictures-a-second) shows how.
 
 ## Testing
 
