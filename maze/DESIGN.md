@@ -42,7 +42,8 @@ corner, even if you have let go by then. H is pause. Fire, space or ENTER starts
 
 ## What is here
 
-* `CINDER.BAS`: the game. `RUN "CINDER"`, with the two pictures in the same folder.
+* `CINDER.BAS`: the game. `RUN "CINDER"`, with the two pictures in the same folder. It needs a
+  D32BASIC newer than 2.0, for `ZXPLAY`.
 * [art/sprites.txt](art/sprites.txt): the sprites, as letters.
 * [make/art.py](make/art.py): makes `CINDER.SL2`, the sprites and tiles, and
   `CINTITLE.SL2`, the title. It needs Python's Pillow.
@@ -50,7 +51,7 @@ corner, even if you have let go by then. H is pause. Fire, space or ENTER starts
   looks for other mistakes in the castles.
 * [test/run.py](test/run.py): plays the game by itself in jnext.
 
-Art, words and sounds were all made for this game.
+Art, words, tunes and sounds were all made for this game.
 
 # How it works
 
@@ -62,6 +63,7 @@ beside you.
 | 50 to 60 | start |
 | 100 to 230 | the main loop |
 | 600 to 710 | a life lost, a castle emptied |
+| 950 to 988 | effects and music |
 | 1200 to 1290 | stick and keys |
 | 1400 to 1450 | is a knight touching you? |
 | 1500 to 1840 | you, in the middle of a cell: corners, coins, peppers |
@@ -70,9 +72,9 @@ beside you.
 | 3000 to 3950 | jobs that take turns |
 | 4500 to 4620 | score and lives |
 | 5000 to 5830 | a new game, building a castle, everyone to their places |
-| 6000 to 6910 | being caught, an empty castle, music |
+| 6000 to 6420 | being caught, an empty castle, the tune before one |
 | 7000 to 7200 | title and instructions |
-| 8000 to 8900 | loading, and the best score |
+| 8000 to 8950 | loading, and the best score |
 | 9000 to 9660 | the castles and all the other `DATA` |
 
 ## Fifty pictures a second
@@ -140,6 +142,11 @@ What makes the four different is only the target, `TX()` and `TY()`: lines 3030 
 Plod's footprints are 16 places in a ring. Each time a new one is written over the oldest,
 and the oldest is where he goes.
 
+An empty suit must always get home, and always heading towards the gate isn't enough: he can go round
+a block for ever. So when a castle is built, lines 5663 to 5667 put a sign in every cell, in `HM()`. They start at the
+gate, give each cell next to it a sign pointing back, then each cell next to those, until all have one.
+Following the signs is the shortest way home from anywhere.
+
 `K()` says what a knight is doing: 0 hunting, 1 afraid, 2 an empty suit, 3 waiting in the
 guardroom, and 4 to 8 the steps of going out of it and into it.
 
@@ -148,15 +155,30 @@ guardroom, and 4 to 8 the steps of going out of it and into it.
 Each end is under a tower, which is a sprite drawn in front. When you are hidden by one,
 line 1610 moves you 312 points across, under the other.
 
-## Sounds while everything moves
+## Music and effects
 
-`PLAY` waits until its note ends, and a note ends with the frame. The loop has to wait for the end of
-the frame anyway, so line 210 plays one shortest note as the wait, and costs nothing. An
-effect is a row of such notes, three letters each. If a frame has already taken too
-long, the note is left out.
+`ZXPLAY` starts a sound and carries on, and it has three voices. The music has two and the effects the
+third, so a coin never makes a hole in the tune.
 
-When a knight is caught everything stops for half a second. That is a rest for the player,
-and a chance to use `PLAY` as it is meant to be used.
+**The chase tune gets faster.** A tune that is playing can't be made quicker, and can't be stopped and picked up
+again later. So it isn't one tune but four phrases of 16 notes, in `G$()` with their bass in `H$()`. Line 988
+starts one, and works out from its length when the next is due, `TN`. All that line 210 has to do in each frame is
+look at that number. The notes have no length of their own: the strings say `L=LN;`, and line 986 sets `LN` for each
+phrase. When half the coins are gone the next phrase is quicker, and for the last 50 quicker still. The change
+always comes at the end of a phrase, which is where a band would do it.
+
+A pepper brings its own short tune, which repeats by itself (`R`). When it wears off, the
+chase goes on with the phrase that was due.
+
+**Effects have a rank.** They are numbered by how much they matter: coin, pepper, treasure, life, knight caught,
+you caught. Line 960 plays one if it matters as much as the last, or if that has ended. Coins come so quickly that
+each just replaces the one before (line 1720). An empty suit clatters only when nothing else is playing.
+
+**Coins don't change the tune.** `T`, the tempo, belongs to all the voices, but the lengths of a tune's notes are
+worked out when it starts. So an effect can use its own, as long as every string starts by setting everything it needs.
+
+**A sound waits for a frame with time left.** Eating a coin is already the busiest thing in the loop, so line 1720
+only writes down which sound it wants, in `SN`. Line 200 starts it, or leaves it for the next frame.
 
 ## How fast it is
 
@@ -165,18 +187,23 @@ late when its work took more than a fiftieth of a second.
 
 | Castle | Frames to empty it | Late, core before 3.03 | Late, core 3.03 |
 |---|---|---|---|
-| 1 | 2700 | 1.9% | 0.8% |
-| 2 | 2960 | 1.8% | 0.9% |
-| 3 | 2664 | 1.5% | 0.8% |
-| 4 | 2603 | 1.8% | 0.8% |
+| 1 | 2700 | 1.0% | 0.3% |
+| 2 | 2960 | 0.6% | 0.2% |
+| 3 | 2664 | 0.6% | 0.2% |
+| 4 | 2603 | 1.2% | 0.3% |
+
+The version for 2.0, with no music and effects made of `PLAY` notes, had 1.4 to 1.9% and 0.8 to 1.0%. `ZXPLAY` does more and
+leaves more time.
 
 A late picture stays for two fiftieths, so that is 49 or more a second. Most are when you
 eat a coin while two knights think.
 
-The game has not been measured on a real Next yet.
+Ian has played it on a KS3, and it runs well there. Late pictures have not been counted on one.
 
 ## Things to change
 
+* The chase tune is lines 9582 to 9588, a phrase a line: tune, bass, and a third voice that only the title uses.
+  A phrase is 16 notes, or 8 of the bass.
 * How hard a castle is: lines 5672 to 5682.
 * How long a push is remembered: the 12 in line 1260, in fiftieths of a second.
 * What each knight goes for: lines 3030 and 3420 to 3440. Try 0 for Vesper's 56.

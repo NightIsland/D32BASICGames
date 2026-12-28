@@ -32,41 +32,21 @@ It works, but
 * a note takes a whole frame, half the time the loop has. Eleven androids already
   need the other half. (Measured since: it ends with the frame, so it only takes what is left of one.)
 
-### What Cinder, the maze chase, would use
+### What Cinder, the maze chase, found
 
-This is one game's whole list, to try a design against. Now it has a tune before the game, and in play only the
-one-note-a-frame effects, with no music.
+It has a title tune in three voices, a chase tune and a pepper tune in two, and eight effects on the third, all
+with `ZXPLAY`. It drops fewer pictures than the version for 2.0 without music did. What it had to work round, or leave out:
 
-| Music | Voices | Length | When |
-|---|---|---|---|
-| Title | 3 | 20 to 30 s, repeats | on the title and the instructions, till fire |
-| Before a game | 3 | 2.5 s, once | the game waits for it |
-| Chase | 2 | 8 bars, repeats | in play. Faster at half the coins and again at the last 50, without starting again |
-| Pepper | 2 | 1 or 2 bars, repeats | instead of the chase, for 1.5 to 7.3 s. Then the chase goes on from where it was |
-| Castle emptied, game over | 3 | 1.5 to 2 s, once | the game waits |
-
-| Effect | Length | How often | Matters |
-|---|---|---|---|
-| Coin, two sorts in turn | 0.06 s | up to 9 a second, for seconds on end | least. A new one replaces the last |
-| An empty suit running | repeats | while there is one, up to 4 s | little |
-| Pepper eaten | 0.3 s | 4 a castle | more |
-| Treasure, extra life | 0.3 s | 2 a castle | more |
-| Knight caught | 0.5 s | up to 4 for each pepper | more. The game stops for it, the music should too |
-| You are caught | 1.5 s | | most. Everything else stops |
-
-* **The most at once:** two voices of music, a coin, a running suit, and one of the more important
-  ones: five voices. The Next's three AY chips have nine, so music could have one chip and
-  effects another, and an effect need never steal a voice from the tune.
-* **Starting a sound has to be cheap.** The loop is one frame long, and a coin comes in the frame that has the
-  most else to do. About a thirtieth of a frame, what a sprite move costs, would be all right. A long string to
-  read each time would not: sounds should be made ready once and started by number.
-* **Needed:** start by number, stop, pause and go on, change the tempo of what is playing, and an importance for each effect.
-  Asking whether a sound has ended is not needed here.
-* **Keep time by themselves,** from the interrupt, so a late loop doesn't make the tune limp.
-* **Samples** would be nice for a roar and a clank of armour, 0.3 to 0.5 s, about 4K each at 8,000 bytes a second.
-
-Notes played one a frame, as now, sound only in the part of the frame that the program has left
-over. The tone is broken up 50 times a second, more so when there is much to do.
+* **Changing the tempo of a tune that is playing.** The chase should get quicker as the coins run out. Cinder's tune is
+  four strings, and the program starts each when it is due, with the lengths of the notes in a variable. That works well,
+  but the program has to count frames, and the change waits up to four seconds for the end of a phrase.
+* **Stopping a tune and going on from the same place,** for the pepper's tune, and for pause. The same four strings help:
+  the chase goes on with the next phrase, not the same note.
+* **Only some tempos keep two voices together.** A note lasts a whole number of frames, rounded up, so eighths and quarters can drift
+  apart: at `T5` two eighths are 14 frames and a quarter is 13. Cinder uses lengths where the sums come out: 12, 10 and 8 frames.
+  Carrying the part of a frame over to the next note would let any tempo work.
+* **One voice for effects.** Coins come up to nine times a second, so while you eat, a running suit isn't heard, and
+  a coin after a pepper's sound waits for it. The third AY chip would give effects three voices of their own.
 
 ## Speed
 

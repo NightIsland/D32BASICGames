@@ -12,6 +12,7 @@ the exit status 1.
     --shot N[,N...]   save the picture at these frames in build/shots/
     --script FILE     a jnext script that presses keys and moves joysticks
     --type FILE       type this file's lines instead of RUN"NAME"
+    --sound DIR       save what it sounds like: DIR/mix.wav and a file for each chip
     --speed           also run at the speed of core 3.03 (its newer DMA)
 
 A script is made of rules like these (frame 0 is power-on; the game starts at
@@ -43,6 +44,7 @@ def main():
     p.add_argument('--shot', default='')
     p.add_argument('--script')
     p.add_argument('--type')
+    p.add_argument('--sound')
     p.add_argument('--speed', action='store_true')
     a = p.parse_args()
     folder = a.folder if os.path.isdir(a.folder) else os.path.join(ROOT, a.folder)
@@ -71,11 +73,16 @@ def main():
             rules += open(a.script).read()
         jds = os.path.join(td, 'play.jds')
         open(jds, 'w').write(rules)
-        cmd = [JNEXT, '--headless', '--silent', '--no-sdcard', '--load', os.path.join(td, 'd32.nex'),
+        cmd = [JNEXT, '--headless', '--no-sdcard', '--load', os.path.join(td, 'd32.nex'),
                '--esxdos-stub-root', td, '--esxdos-stub-writable',
                '--magic-port', '0x10EF', '--magic-port-mode', 'ascii', '--script', jds,
                '--delayed-automatic-exit-frames', str(a.frames),
                '--log-file', os.path.join(td, 'jnext.log')]
+        if a.sound:
+            os.makedirs(a.sound, exist_ok=True)
+            cmd += ['--wav-record-stems', a.sound]
+        else:
+            cmd.append('--silent')
         if a.speed:
             cmd.append('--experimental-core-30303')
         r = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=900)
