@@ -2,7 +2,7 @@
 """Make Quiver's levels, and prove that every one can be cleared.
 
     python3 arrows/make/levels.py          check arrows/QUIVER.LEV
-    python3 arrows/make/levels.py --make   make it again from shapes.txt, then check it
+    python3 arrows/make/levels.py --make   make levels 21 to 60 again, then check it
 
 QUIVER.LEV is a text file, so levels can also be changed or added by hand: check
 it afterwards. Each level is 15 lines of 14 characters: its name, then 14 rows.
@@ -17,44 +17,43 @@ off at once, past those already there. So taking them off in the opposite order
 always works. The last gaps are then filled by making tails longer, as long as
 the check still passes.
 
+Then the board is made harder: again and again, take a few arrows that are side by
+side off it, fill the space some other way, and keep the change if the level can still
+be cleared and is harder. score() says what counts as hard.
+
 How it is checked: take off any arrow that can go, again and again. Taking one
 off never blocks another, so the order makes no difference: if this clears the
 board there is no way to get stuck, and if it doesn't, nothing can clear it.
 """
-import multiprocessing, os, random, sys
+import functools, multiprocessing, os, random, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILE = os.path.join(HERE, '..', 'QUIVER.LEV')
 N = 14
 STEP = [(0, -1), (1, 0), (0, 1), (-1, 0)]       # up, right, down, left
 HEAD, BODY = '^>v<', 'URDL'
+TRIES = 5000                                    # changes to try on the last level, fewer before
 
-# name, the shape ("x by y" or one from shapes.txt), shortest arrow, longest arrow
+# Levels 1 to 20 teach the game. --make leaves them as they are in the file.
+KEEP = 20
+# From there: name, the shape ("x by y" or one from shapes.txt), shortest arrow, longest
 PLAN = [
-    ('FIRST', '3x3', 1, 1), ('SECOND', '4x4', 1, 1), ('QUARTET', '5x4', 1, 1),
-    ('SMALL BOX', '5x5', 1, 1), ('WIDE', '8x4', 1, 1),
-    ('LONGER', '4x4', 2, 3), ('TALL', '4x9', 1, 3), ('SHORTS', '6x5', 2, 2),
-    ('BENDS', '6x6', 2, 4), ('DIAMOND', 'DIAMOND', 2, 4),
-    ('CORNERS', '7x6', 3, 4), ('KEY', 'KEY', 2, 5), ('PLAIT', '8x7', 2, 5),
-    ('BOX', '7x7', 1, 3), ('HEART', 'HEART', 2, 6),
-    ('LADDER', '5x11', 2, 5), ('MOON', 'MOON', 2, 6), ('EIGHTS', '8x8', 3, 6),
-    ('CROSS', 'CROSS', 2, 6), ('FULL HOUSE', '14x14', 2, 6),
-    ('RIVER', '14x5', 3, 7), ('NINES', '9x9', 2, 7), ('HOUSE', 'HOUSE', 2, 7),
-    ('TOWER', '7x13', 3, 7), ('TREE', 'TREE', 2, 7), ('TANGLE', '10x9', 3, 8),
-    ('CUP', 'CUP', 2, 8), ('TENS', '10x10', 3, 8), ('RING', 'RING', 3, 8),
-    ('CROWN', 'CROWN', 2, 8),
-    ('BRAMBLE', '11x10', 3, 9), ('FISH', 'FISH', 2, 9), ('ELEVENS', '11x11', 3, 9),
-    ('SHELF', '14x8', 3, 9), ('SKULL', 'SKULL', 2, 9), ('THICKET', '12x11', 3, 10),
-    ('GEM', 'DIAMOND', 3, 10), ('PILLAR', '9x14', 3, 10), ('DEE', 'DEE', 3, 10),
-    ('INVADER', 'INVADER', 2, 9),
-    ('DOZENS', '12x12', 3, 11), ('VALENTINE', 'HEART', 3, 11), ('KNOTS', '13x12', 3, 11),
-    ('TREETOP', 'TREE', 3, 12), ('MAZE', '14x11', 4, 12), ('BIG CROSS', 'CROSS', 4, 12),
-    ('BRIARS', '13x13', 3, 12), ('HALO', 'RING', 4, 13), ('ROPES', '14x12', 4, 13),
-    ('CORONET', 'CROWN', 3, 12),
-    ('SNAKES', '14x13', 4, 15), ('OLD BONES', 'SKULL', 3, 14), ('EELS', '14x14', 4, 15),
-    ('BIG FISH', 'FISH', 4, 14), ('SPAGHETTI', '14x14', 5, 18), ('BIG DEE', 'DEE', 5, 16),
-    ('CROWDED', '14x14', 2, 9), ('ATTACK', 'INVADER', 3, 14), ('LAST KNOT', '14x14', 3, 22),
-    ('DRAGON', 'DRAGON', 2, 12),
+    ('RIVER', '14x6', 4, 10), ('NINES', '9x9', 4, 10), ('HOUSE', 'HOUSE', 3, 10),
+    ('TOWER', '8x13', 4, 11), ('TREE', 'TREE', 3, 10), ('TANGLE', '10x10', 4, 11),
+    ('CUP', 'CUP', 3, 11), ('TENS', '11x10', 4, 12), ('RING', 'RING', 4, 12),
+    ('CROWN', 'CROWN', 3, 12),
+    ('BRAMBLE', '12x10', 4, 13), ('FISH', 'FISH', 3, 12), ('ELEVENS', '11x11', 4, 13),
+    ('SHELF', '14x9', 4, 13), ('SKULL', 'SKULL', 3, 13), ('THICKET', '12x11', 4, 14),
+    ('GEM', 'DIAMOND', 4, 14), ('PILLAR', '10x14', 4, 14), ('DEE', 'DEE', 4, 14),
+    ('INVADER', 'INVADER', 3, 13),
+    ('DOZENS', '12x12', 4, 15), ('VALENTINE', 'HEART', 4, 14), ('KNOTS', '13x12', 4, 15),
+    ('TREETOP', 'TREE', 4, 14), ('MAZE', '14x12', 5, 16), ('BIG CROSS', 'CROSS', 4, 16),
+    ('BRIARS', '13x13', 4, 16), ('HALO', 'RING', 4, 16), ('ROPES', '14x12', 4, 17),
+    ('CORONET', 'CROWN', 4, 15),
+    ('SNAKES', '14x13', 4, 18), ('OLD BONES', 'SKULL', 4, 16), ('EELS', '14x14', 5, 18),
+    ('BIG FISH', 'FISH', 4, 16), ('SPAGHETTI', '14x14', 6, 20), ('BIG DEE', 'DEE', 4, 18),
+    ('CROWDED', '14x14', 3, 12), ('ATTACK', 'INVADER', 4, 15), ('LAST KNOT', '14x14', 5, 26),
+    ('DRAGON', 'DRAGON', 3, 14),
 ]
 
 
@@ -75,14 +74,14 @@ def shapes():
     return out
 
 
+@functools.lru_cache(None)
 def ray(cell, d):
     """The cells an arrowhead passes on its way off the board."""
-    x, y = cell
-    while True:
-        x, y = x + STEP[d][0], y + STEP[d][1]
-        if not (0 <= x < N and 0 <= y < N):
-            return
-        yield x, y
+    (x, y), (a, b), out = cell, STEP[d], []
+    while 0 <= x + a < N and 0 <= y + b < N:
+        x, y = x + a, y + b
+        out.append((x, y))
+    return tuple(out)
 
 
 def rounds(arrows):
@@ -103,12 +102,13 @@ def rounds(arrows):
 
 def build(mask, lo, hi, rnd):
     empty, full, arrows = set(mask), set(), []
+    ways = {}                                   # cells some arrow must fly over
     while empty:
         spots = [(c, d) for c in sorted(empty) for d in range(4)
                  if not any(q in full for q in ray(c, d))]
         rnd.shuffle(spots)
         # Deep inside first, or the outside closes round cells nothing can leave
-        spots.sort(key=lambda s: -len(list(ray(*s))) + rnd.random() * 5)
+        spots.sort(key=lambda s: -len(ray(*s)) + rnd.random() * 5)
         for head, d in spots:
             want, path = rnd.randint(lo, hi), [head]
             banned = set(ray(head, d))
@@ -122,7 +122,9 @@ def build(mask, lo, hi, rnd):
                     near = [c for c in near if c in empty and c not in path and c not in banned]
                     if not near:
                         break
-                    path.append(rnd.choice(near))
+                    # Wind round the others: get in their way, or keep close to them
+                    path.append(max(near, key=lambda c: rnd.random() * 3 + 2 * min(2, ways.get(c, 0))
+                                    + sum((c[0] + a, c[1] + b) in full for a, b in STEP)))
             if len(path) >= lo:
                 break
         else:
@@ -130,13 +132,18 @@ def build(mask, lo, hi, rnd):
         arrows.append((path[::-1], d))
         empty -= set(path)
         full |= set(path)
-    more = hi > 1
-    while more and empty:                       # longer tails into the gaps
+        for c in ray(head, d):
+            ways[c] = ways.get(c, 0) + 1
+    return stretch(arrows, empty, rnd)
+
+
+def stretch(arrows, empty, rnd):
+    """Make tails longer, into the gaps. Gives the arrows and how many gaps are left."""
+    empty, more = set(empty), True
+    while more and empty:
         more = False
         for i in rnd.sample(range(len(arrows)), len(arrows)):
             cells, d = arrows[i]
-            if len(cells) < 2:
-                continue
             x, y = cells[0]
             for a, b in rnd.sample(STEP, 4):
                 c = (x + a, y + b)
@@ -149,18 +156,118 @@ def build(mask, lo, hi, rnd):
     return arrows, len(empty)
 
 
+def luck(arrows):
+    """How much guessing helps: the share of the arrows left that could go, on
+    average, all the way through. Low means that the order matters."""
+    full = {c for cells, _ in arrows for c in cells}
+    left, share = list(arrows), []
+    while len(left) > 2:
+        go = [a for a in left if not any(c in full for c in ray(a[0][-1], a[1]))]
+        share.append(len(go) / len(left))
+        full -= set(go[0][0])
+        left.remove(go[0])
+    return sum(share) / max(1, len(share))
+
+
+def bends(cells):
+    way = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(cells, cells[1:])]
+    return sum(a != b for a, b in zip(way, way[1:]))
+
+
+def wrapped(arrows):
+    """How many arrows have another one going round them, on three sides or four."""
+    whose = {c: n for n, (cells, _) in enumerate(arrows) for c in cells}
+    count = 0
+    for n, (cells, _) in enumerate(arrows):
+        sides = {}
+        for x, y in cells:
+            for d, (a, b) in enumerate(STEP):
+                other = whose.get((x + a, y + b), n)
+                if other != n:
+                    sides.setdefault(other, set()).add(d)
+        count += any(len(v) > 2 for v in sides.values())
+    return count
+
+
+def waiting(arrows):
+    """The most arrows that any one arrow is in the way of."""
+    whose = {c: n for n, (cells, _) in enumerate(arrows) for c in cells}
+    count = [0] * len(arrows)
+    for cells, d in arrows:
+        for n in {whose[c] for c in ray(cells[-1], d) if c in whose}:
+            count[n] += 1
+    return max(count)
+
+
+def alike(arrows):
+    """How many cells touch another arrow of the same colour. The game numbers the
+    arrows by where their tails are, row by row, and has eight colours in turn."""
+    colour = {}
+    for n, (cells, _) in enumerate(sorted(arrows, key=lambda a: a[0][0][::-1])):
+        for c in cells:
+            colour[c] = (n + 1) % 8, n
+    return sum(1 for (x, y), (k, n) in colour.items() for a, b in ((1, 0), (0, 1))
+               if (x + a, y + b) in colour and colour[x + a, y + b][0] == k
+               and colour[x + a, y + b][1] != n)
+
+
+def score(arrows, gaps):
+    """How good a level is. High: it is full, the order matters, and the arrows
+    go round each other, stand in the way of many, and have plenty of bends."""
+    r, n = rounds(arrows), len(arrows)
+    return (-6 * gaps + 4 * len(r) - 250 * luck(arrows) - 3 * r[0] + 60 * wrapped(arrows) / n
+            + 2 * waiting(arrows) + 5 * sum(bends(c) for c, _ in arrows) / n - alike(arrows))
+
+
+def change(arrows, mask, lo, hi, rnd):
+    """Take out an arrow and one or two beside it, and fill the space another way."""
+    whose = {c: n for n, (cells, _) in enumerate(arrows) for c in cells}
+    first = rnd.randrange(len(arrows))
+    near = sorted({whose[x + a, y + b] for x, y in arrows[first][0] for a, b in STEP
+                   if (x + a, y + b) in whose} - {first})
+    out = {first} | set(rnd.sample(near, min(len(near), rnd.randint(1, 2))))
+    arrows = [a for n, a in enumerate(arrows) if n not in out]
+    empty = set(mask) - {c for cells, _ in arrows for c in cells}
+    for _ in range(12):
+        if len(empty) < lo:
+            break
+        head, d, want = rnd.choice(sorted(empty)), rnd.randrange(4), rnd.randint(lo, hi)
+        way = ray(head, d)
+        path = [head, (head[0] - STEP[d][0], head[1] - STEP[d][1])]
+        if path[1] not in empty:
+            continue
+        while len(path) < want:
+            x, y = path[-1]
+            free = [(x + a, y + b) for a, b in STEP]
+            free = [c for c in free if c in empty and c not in path and c not in way]
+            if not free:
+                break
+            path.append(rnd.choice(free))
+        if len(path) >= lo and rounds(arrows + [(path[::-1], d)]):
+            arrows.append((path[::-1], d))
+            empty -= set(path)
+    return stretch(arrows, empty, rnd)
+
+
 def one(job):
-    """One level's 15 lines: the best of 150 tries."""
+    """One level's 15 lines: the best of 40 boards, then made harder."""
     n, name, mask, lo, hi = job
+    rnd = random.Random(n)
     best = None
-    for seed in range(150):
-        arrows, gaps = build(mask, lo, hi, random.Random(n * 1000 + seed))
-        r = rounds(arrows)
-        # Good: no gaps, a long chain, few that can go at the start, all four ways
-        score = (-6 * gaps + 3 * len(r) - 20 * r[0] / len(arrows)
-                 + 4 * len({d for _, d in arrows}))
-        if best is None or score > best[0]:
-            best = (score, arrows)
+    for _ in range(40):
+        arrows, gaps = build(mask, lo, hi, rnd)
+        s = score(arrows, gaps)
+        if best is None or s > best[0]:
+            best = s, arrows
+    now = best
+    tries = TRIES * (n - KEEP) // len(PLAN)
+    for i in range(tries):
+        arrows, gaps = change(now[1], mask, lo, hi, rnd)
+        s = score(arrows, gaps)
+        # Now and then take a slightly worse one, so as not to get stuck
+        if s > now[0] - 4 * (1 - i / tries) * rnd.random():
+            now = s, arrows
+            best = max(best, now, key=lambda b: b[0])
     rows = [['.'] * N for _ in range(N)]
     for cells, d in best[1]:
         for a, b in zip(cells, cells[1:]):
@@ -171,7 +278,7 @@ def one(job):
 
 def make():
     pics, jobs = shapes(), []
-    for n, (name, shape, lo, hi) in enumerate(PLAN):
+    for n, (name, shape, lo, hi) in enumerate(PLAN, KEEP + 1):
         if shape in pics:
             mask = pics[shape]
         else:
@@ -181,7 +288,8 @@ def make():
         jobs.append((n, name, mask, lo, hi))
     with multiprocessing.Pool() as pool:
         levels = pool.map(one, jobs, chunksize=1)
-    open(FILE, 'w', newline='').write(''.join(l + '\r\n' for level in levels for l in level))
+    old = open(FILE, newline='').read()[:KEEP * (N + 1) * (N + 2)]
+    open(FILE, 'w', newline='').write(old + ''.join(l + '\r\n' for level in levels for l in level))
 
 
 # ---- checking: from the file alone ----
@@ -218,7 +326,7 @@ def check():
     assert lines.pop() == '' and len(lines) % (N + 1) == 0, 'not 15 lines a level'
     assert all(len(l) == N for l in lines), 'a line is not 14 characters'
     total = 0
-    print(' n name           arrows longest gone-in free-at-start')
+    print(' n name           arrows average longest bends wrapped waiting gone-in free luck')
     for i in range(0, len(lines), N + 1):
         n = i // (N + 1) + 1
         try:
@@ -229,8 +337,10 @@ def check():
             assert len(arrows) <= 200, 'too many arrows'
         except AssertionError as e:
             sys.exit('LEVEL %d: %s' % (n, e))
-        print('%2d %s %6d %7d %7d %d' % (n, lines[i], len(arrows),
-                                         max(len(c) for c, _ in arrows), len(r), r[0]))
+        print('%2d %s %6d %7.1f %7d %5.1f %7d %7d %7d %4d %3d%%' % (
+            n, lines[i], len(arrows), sum(len(c) for c, _ in arrows) / len(arrows),
+            max(len(c) for c, _ in arrows), sum(bends(c) for c, _ in arrows) / len(arrows),
+            wrapped(arrows), waiting(arrows), len(r), r[0], 100 * luck(arrows)))
         total += 1
     print('All %d levels can be cleared.' % total)
 
