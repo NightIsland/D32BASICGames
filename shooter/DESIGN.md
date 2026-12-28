@@ -177,7 +177,7 @@ one more.
 | 2 | 1862 | 19.3% | 2.7% |
 | 3 | 1862 | 9.3% | 2.4% |
 | 4 | 1862 | 5.4% | 1.8% |
-| 5 | 2341 | 2.8% | 1.5% |
+| 5 | 2341 | 3.2% | 1.6% |
 | all five in one go | 9315 | 8.5% | 1.6% |
 
 On an older core the picture behind moves half as often, to save time. (The single stages count part of

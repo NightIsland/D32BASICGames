@@ -10,7 +10,7 @@ The games, in order. Each is built in turn from a short brief.
 3. **Match-3.** Swap neighbours to make rows of three. It shares the arrows game's
    grid, mouse and keys. It is called Trinket. [Design](../match3/DESIGN.md)
 4. **Maze chase.** In the manner of Pac-Man, under its own name and with its own art:
-   tile maps, four chasers, music under effects.
+   tile maps, four chasers, music under effects. It is [Cinder](../maze/DESIGN.md).
 5. **Scrolling shooter.** In the manner of Scramble: land that scrolls without
    stopping, and the Copper for depth. It is [Hollow Moon](../shooter/DESIGN.md).
 6. **Runner.** In the manner of the Dragon's Ninja Warrior: run, jump and strike
