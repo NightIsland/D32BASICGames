@@ -27,7 +27,7 @@ A match-3 puzzle with its own name, art and levels: you are sorting a dragon's h
   from 5,000 points and seven from 20,000.
 * If there is no move left, the board shuffles itself.
 * Stars and the endless game's best score are kept on the SD card in `TRINKET.SAV`; delete it to
-  start afresh.
+  start afresh. A new best is written every 1,000 points or so, and when you start again or leave.
 
 ## Controls
 
@@ -54,6 +54,7 @@ A match-3 puzzle with its own name, art and levels: you are sorting a dragon's h
 | `make/art.py` | draws the three pictures |
 | `test/run.py`, `test/autoplay.txt` | plays every level in the emulator |
 | `test/rules.py`, `test/rules.txt` | tries each rule on a board set up for it |
+| `test/best.txt` | shows when the endless game's best score is kept: `tools/play.py match3 --type` it |
 | `test/inputs.py` | plays by mouse, by dragging, by joystick and by keys |
 
 ## The parts of the program
@@ -73,7 +74,7 @@ A match-3 puzzle with its own name, art and levels: you are sorting a dragon's h
 | 2000-2198 | clear rows, again and again |
 | 2200-2380 | find the rows |
 | 2400-2480 | what special trinkets do |
-| 2500-2550 | is the level over? |
+| 2500-2580 | is the level over? Keep a new best score |
 | 2600-2670 | work out the fall |
 | 2700-2960 | level won, level lost, and their message box |
 | 3000-3530 | read a level, set it out and fill it |
