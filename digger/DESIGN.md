@@ -121,7 +121,7 @@ score on it. Short or missing rows are filled with earth.
 | 2000-2160 | beetles and weasels |
 | 2500-2870 | small jobs: lamp, score, sparks, keys, words |
 | 2900-2990 | the box for messages, wait for fire |
-| 3000-3980 | read a level and set it out |
+| 3000-3980 | read a level, set it out, and keep a copy for another try |
 | 4000-4590 | the menu |
 | 4600-4980 | how to play |
 | 5000-5730 | your own levels: menu, read, write |
@@ -210,6 +210,22 @@ rule for "what is under me is itself moving" is: wait and see (line 1720).
 As soon as something is given its next cell, the map says so. So the order in which the list is read can never
 put two things in one place.
 
+## Trying again at once
+
+You lose often in a game like this, so the next try mustn't keep you waiting. Setting out a level means turning 234 letters into
+numbers and drawing every cell that isn't earth, and that takes over a second. So when it has been done once, the program
+keeps a copy: the map in `MC()` and `KC()`, the things that may fall in `WC()`, the creatures in `EK()`, and the picture on screen 4
+(line 3600). Another try copies all that back (line 3650).
+
+| Frames until you can move | Core before 3.03 | Core 3.03 |
+|---|---|---|
+| set out from the letters | 71 to 90 | 56 to 69 |
+| again, after losing | 6 to 7 | 4 to 5 |
+| again, by R | about 30 | about 25 |
+
+After losing it is quickest because the map is put back while you read the box. By R there is no box to hide behind,
+but the picture is there at once. A new level, and TRY IT in the editor, always go through line 3200, which makes a new copy.
+
 ## Beetles and weasels
 
 The beetle has the oldest trick for a maze: keep a hand on the wall. Turn left if you can, else go straight on, else turn
@@ -260,6 +276,7 @@ normal speed in two dozen steps. It stays right, only slow. No more than 48 thin
 | | |
 |---|---|
 | `WAY1` to `WAY20` | each level is played to its door, and has to take just the steps and make just the points that `solve.cpp` says |
+| `RETRY3`, `8`, `12`, `17` | begin again by R, then after losing, then play to the door. Map, lists, creatures and picture have to be the same at each start |
 | `RULES1` to `RULES8` | maps full of everything at random, and random moves. The whole map has to be the same in the game and in `solve.cpp` every tenth step |
 | `EDIT`, `MOUSE` | draw a level, try it, save it, leave, and play it from the card. The file has to say what was drawn |
 | `FRIEND` | levels typed on another machine |
