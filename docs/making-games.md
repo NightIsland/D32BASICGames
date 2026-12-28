@@ -1,0 +1,83 @@
+# Making games
+
+## Each game
+
+* Has a folder of its own with everything it needs to run, so it can be copied to
+  an SD card as it is: the program (`NAME.BAS`, plain text, CR LF or LF line ends)
+  and its data files. Sources of the art and `DESIGN.md` live there too.
+* Is for D32BASIC 2.0 as released. If something can't be done well in 2.0, do
+  the best that can be done and add it to [wanted](wanted.md), with what the game
+  needs it for.
+* Is written to be read: a `REM` before each part, one idea a line, the main loop
+  short and near the top, and a table of the parts in `DESIGN.md`.
+* Comes with a how-it-works page (in `DESIGN.md`) for someone who knows a little
+  BASIC and has never written a game.
+* Plays with a joystick and with keys.
+* Has our own graphics, sounds and words, or ones we have permission to pass on.
+  List those in `CREDITS.md` with who made them and their terms.
+* Is finished when it has been played on a real Next.
+
+## Things to watch in the language
+
+* Only the first two letters of a variable's name count, and a name can't have a
+  keyword in it (`TO`, `ON`, `OR`, `IF`, `FN` and so on).
+* A program line can be 250 characters. A string can be 255.
+* `CLEAR` more string space at the start. It is only 200 bytes otherwise.
+* Colours 1 to 8 are the Dragon's in PMODE 5 and 6. Leave them out of pictures.
+* `INKEY$` waits before repeating. Use `ZXKEY` for held keys.
+* Fire buttons are `JOYSTK(7)`. `JOYSTK(0)` and `(1)` only give 0, 31 or 63.
+
+## How fast it is
+
+How many of each statement fit in one frame, a fiftieth of a second, in the jnext
+1.5.46 emulator ([tools/speed](../tools/speed/SPEED.BAS), which also runs on a
+Next). A real KS3 Next gave the same numbers as the core 3.03 column in the ten lines
+checked so far, but for two within one of it (18 for the 32x32 see-through copy, and
+1 for `PCOPY`), so the emulator is a good guide to speed.
+
+| Statement | Core before 3.03 | Core 3.03 |
+|---|---|---|
+| X=X+Y | 250 | 333 |
+| X(A)=X(A)+Y | 53 | 67 |
+| IF X=Y THEN | 500 | 1000 |
+| MOVE A SPRITE | 33 | 42 |
+| ZXHIT | 13 | 16 |
+| ZXMAP | 42 | 53 |
+| ZXTILE ONE CELL | 37 | 48 |
+| JOYSTK | 83 | 100 |
+| ZXKEY | 45 | 59 |
+| ZXCOPY 16X16 SEE-THROUGH | 11 | 20 |
+| ZXCOPY 32X32 SEE-THROUGH | 7 | 19 |
+| ZXCOPY 32X32 SOLID | 7 | 20 |
+| ZXPRINT 8 LETTERS | 3 | 3 |
+| SHORTEST PLAY | 1 | 1 |
+| PCOPY PMODE 6 | 1 | 2 |
+| ZXPALETTE | 32 | 40 |
+| GOSUB AND RETURN | 500 | 1000 |
+
+What that means:
+
+* Aim for 25 pictures a second, two frames each. `TIMER` keeps the time:
+  `100 IF TIMER<T THEN 100 ELSE T=TIMER+2`.
+* The `ZX` statements cost much more than sums. A sprite move costs about as
+  much as 8 to 15 sums, so only move what has moved.
+* `ZXHIT` is dear. Compare positions with sums, or ask it about few sprites.
+* Software sprites (`ZXCOPY`) work: about 10 small ones in two frames on an older
+  core besides the rest of the game, and 20 or more on 3.03. Size matters
+  little there. Copying the whole background back with `PCOPY` takes a frame,
+  so copy back only the parts that changed.
+* `PLAY "T255L255..."` is the shortest sound, one frame, and the program waits
+  for it. A game with a frame to spare can play one of these in place of its wait,
+  so that an effect is a row of them, one each time round the loop.
+
+## Testing
+
+    sh tools/setup.sh                                  # once
+    python3 tools/play.py android --shot 500,1500      # run it, take pictures
+    python3 tools/play.py android --script moves.jds   # with a joystick
+    python3 tools/play.py android --speed              # as core 3.03
+
+`play.py` prints what BASIC prints and fails if there was an error. Look at the
+pictures: a program can run without errors and still look wrong. Run both with
+and without `--speed`. The emulator can't tell you how it sounds or feels, so a
+game's last check is on a real Next.
