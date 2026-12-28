@@ -32,6 +32,16 @@ It works, but
 * a note takes a whole frame, half the time the loop has. Eleven androids already
   need the other half.
 
+`ZXPLAY` and `ZXSAMPLE`, which came after 2.0, do nearly all of this. What
+[Brock](../digger/DESIGN.md) found with them:
+
+* **One voice for effects:** the tune has two of the three voices, so all effects share the third, and the
+  program has to say which effect matters more (lines 900-920). `ZXBUSY(3)` makes that easy. Six voices, as the
+  Next's three AY chips allow, would leave room for a full tune.
+* **One sample at a time:** a thud cuts off a grunt. The game starts a thud only if nothing is playing.
+* **A dotted pause, `P4.`, is `?FC ERROR`,** though a dotted length `L4.` is fine. The documentation
+  doesn't say. The game writes `P4P8`.
+
 ## Speed
 
 Measured with [tools/speed](../tools/speed/SPEED.BAS), see
@@ -49,6 +59,9 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   `ZXCOPY`s and about 20 array sums) takes nearly a frame with the rest of the loop, and
   four take 2.3 to 3.2. `DIM` for whole numbers only, quicker to reach, would help
   every game that keeps its things in arrays.
+* **Many sprites from arrays:** with 20 boulders falling, Brock spends over a frame on every picture just giving them to
+  `ZXSPRITE` one by one, and so shows fewer pictures. One statement for "sprites 1 to n are at `X()`, `Y()`, with pictures
+  `P()`", or one that moves a sprite by itself for some frames, is what this game would gain most from.
 * **Searching arrays:** looking for rows of three in Trinket's 56 cells takes about two frames, after
   every fall. The same whole-number arrays would help here.
 * **Many copies at once:** 14 trinkets vanishing are 14 `ZXCOPY`s for each picture, 1 frame on 3.03
@@ -81,6 +94,10 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   `LOF`. A plain "is there a file?" would be easier to read and to teach.
 * `ERROR GOTO` clears the `GOSUB` stack, so a subroutine can't handle its own errors
   and return. A full or protected SD card stops the game when it saves.
+* There is no way for a program to list the files on the card. Brock's editor has ten places with fixed names for that
+  reason, and tries to open each at the start. Opening one that isn't there, or asking its `LOF`, is error 160.
+* Because of that `GOSUB` stack, Brock's editor and menu are written with `GOTO`, and a number says which part was
+  running when an error came. That is the least readable thing in its listing.
 
 ## Sprites and tiles
 
@@ -90,6 +107,8 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   for it instead.
 * **`ZXTILE (x,y),a$` has no colour.** With `ZXTILE`'s b after the string, one set of letters
   would do for every colour.
+* **Another set of colours for a sprite:** Brock's four parts of the hill change the picture's colours, not the
+  creatures'. The Next can shift the colours of each sprite by a number, so one picture could serve for several kinds of creature.
 
 The rest are read from the documentation. No game has needed them yet.
 
