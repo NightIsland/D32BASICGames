@@ -83,6 +83,11 @@ What that means:
   little to decide in most frames, plain variables for what happens every time (`X1` is
   about five times as quick as `X(1)`), and small jobs that take turns. Its
   [how-it-works page](../maze/DESIGN.md#fifty-pictures-a-second) shows how.
+* Music with `ZXPLAY`, in D32BASIC newer than 2.0, as [Cinder](../maze/DESIGN.md#music-and-effects) does it:
+  * A tune that must change speed, or be picked up again, is best cut into short phrases. Start each when it is due.
+  * A note lasts a whole number of frames, rounded up, so at some tempos two voices drift apart. Choose lengths
+    that come out even: with `T1`, `L22`, `L26` and `L32` are 12, 10 and 8 frames, and half of each is twice as long.
+  * Start an effect only when the frame has time left, else in the next one. Nobody hears the difference.
 
 ## Testing
 
