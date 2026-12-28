@@ -9,6 +9,7 @@ of both cores:
                bombing all the time. Land, fuel and heart count. Enemies are let past,
                but the times they touch the ship are counted
   THROUGH      all five in one go from one tank of fuel, and on to the second moon
+  GIANT1 to 5  the same on the second moon and those after it, where the enemies are giants
   FAIR1 to 5   each stage with everything able to hit the ship. The pilot has a simple
                eye for enemies. Each time it is hit it starts again and dodges the other
                way, and looks further or less far ahead, up to 40 times
@@ -54,13 +55,13 @@ def counts(text):
 SAY = '"LATE";LA;"OF";L;"LOWEST FUEL";MF;"TOUCHED";HT;"SCORE";SC'
 
 
-def pilot(first, last, safe):
+def pilot(first, last, safe, moon=1):
     """The game with the way through it from stage first to stage last in place of the stick."""
     path = check.way()
     path += [path[-1]] * (5 * 240 + 200 - len(path))
     ways = [''.join(chr(48 + y // 4) for y in path[i:i + 200]) for i in range(0, 1200, 200)]
     text = counts(game()).replace('50 CLEAR 9000:', '50 CLEAR 12000:DIM W$(6):')
-    text = change(text, 60, '60 GOSUB 5000:J=%d:GOSUB 5400' % first)              # no title
+    text = change(text, 60, '60 GOSUB 5000:J=%d:RN=%d:GOSUB 5400' % (first, moon))              # no title
     text = change(text, 5510, re.search(r'^5510 .*$', text, re.M)[0].replace('Y=70', 'Z=J*240-240:W=INT(Z*.005):Y=ASC(MID$(W$(W),Z-W*200+1,1))*4-190'))
     text = change(text, 1510, '1510 B=3:U=0:Z=INT(L*.125)+(J0-1)*240+1:W=INT(Z*.005):IF W>5 THEN W=5:Z=1199')
     text = change(text, 1520, '1520 Z=ASC(MID$(W$(W),Z-W*200+1,1))*4-190:V=(Z<Y-1)-(Z>Y+1)')
@@ -157,8 +158,10 @@ def main():
         end = 'FAST' if fast else ''
         shots = lambda *n: ','.join(map(str, n)) if a.shot else ''
         for s in range(1, 6):
-            jobs.append(('STAGE%d%s' % (s, end), pilot(s, s, True), 3600, END, fast,
+            jobs.append(('STAGE%d%s' % (s, end), pilot(s, s, True), 4200, END, fast,
                          shots(*range(1000, 2800, 300)), 'HEART OUT' if s == 5 else 'FLOWN'))
+            jobs.append(('GIANT%d%s' % (s, end), pilot(s, s, True, 1 + s), 4200, END, fast,
+                         shots(*range(1000, 2800, 200)), 'HEART OUT' if s == 5 else 'FLOWN'))
         jobs.append(('THROUGH' + end, pilot(1, 5, True), 15000, END, fast, '', r'(?s)HEART OUT.*SECOND MOON'))
         for s in range(1, 6):
             jobs.append(('FAIR%d%s' % (s, end), pilot(s, s, False), 40000, END, fast, '', 'HEART OUT' if s == 5 else 'FLOWN'))

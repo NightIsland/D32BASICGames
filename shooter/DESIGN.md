@@ -15,7 +15,8 @@ It needs a D32BASIC newer than 2.0, one with `ZXPLAY`.
   stage again with a full tank.
 * The heart stands in a hall at the end of the fifth. It takes three hits. Miss it, and the hall comes
   round again. Put it out for 5,000 and 10 for each point of fuel left. Then there is
-  another moon, where the rockets, saucers and guns are quicker and rockets that stood still now fly.
+  another moon, where the machines are giants, twice or four times the size, and quicker, and rockets that
+  stood still now fly.
 * You start with four ships, and get another for every 10,000 points. The best score is kept
   on the SD card, in `HOLLOW.DAT`.
 
@@ -124,6 +125,15 @@ of it, so line 2510 knows where the rest is, and puts a blast in its place.
 A rocket becomes a sprite only when it takes off. Each one, as it is drawn, joins the end of a queue (line 1350). They reach you in the
 same order, so only the first in the queue has to be looked at.
 
+## The giants
+
+They began as a mistake. A sprite keeps its flags, and the blasts that end the first moon were drawn at twice and four times the size, so
+the next moon's rockets and saucers were too. The first player loved them, so they stayed.
+
+`X` and `Y` are still those of a small enemy, in the middle of the giant, and lines 161 to 164 draw it `OA` or `OB` points further
+up and left. So nothing else had to change but how near is a hit (line 5446). A shot counts anywhere on a giant, but only its
+middle hurts you.
+
 ## Slopes
 
 A cell with a slope is half rock and half sky. `Z1` and `Z2` (line 1870) are how far across the cell and how
@@ -163,12 +173,12 @@ one more.
 
 | Stage | Frames | Late, core before 3.03 | Late, core 3.03 |
 |---|---|---|---|
-| 1 | 1862 | 11.4% | 2.3% |
-| 2 | 1862 | 15.7% | 2.5% |
-| 3 | 1862 | 7.7% | 2.0% |
-| 4 | 1862 | 4.4% | 1.7% |
+| 1 | 1862 | 13.3% | 2.3% |
+| 2 | 1862 | 19.3% | 2.7% |
+| 3 | 1862 | 9.3% | 2.4% |
+| 4 | 1862 | 5.4% | 1.8% |
 | 5 | 2341 | 2.8% | 1.5% |
-| all five in one go | 9315 | 7.1% | 1.4% |
+| all five in one go | 9315 | 8.5% | 1.6% |
 
 On an older core the picture behind moves half as often, to save time. (The single stages count part of
 the change to the next one, and their pilot's own work differs a little.)
