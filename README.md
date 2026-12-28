@@ -9,6 +9,7 @@ by anyone who wants to make their own, and to find out what it still needs.
 |---|---|---|
 | Talking Android Attack | [android](android/DESIGN.md) | design and art |
 | Quiver, an arrows puzzle | [arrows](arrows/DESIGN.md) | ready to try on a Next |
+| Trinket, a match-3 puzzle | [match3](match3/DESIGN.md) | ready to try on a Next |
 
 The [plan](docs/plan.md) has the games to come.
 

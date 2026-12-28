@@ -61,6 +61,10 @@ What that means:
   `100 IF TIMER<T THEN 100 ELSE T=TIMER+2`.
 * The `ZX` statements cost much more than sums. A sprite move costs about as
   much as 8 to 15 sums, so only move what has moved.
+* When many things move together, copy them as one block. One `ZXCOPY` of a whole
+  256x224 board takes half a frame on 3.03 and 1.3 on an older core; its 56 pieces one by
+  one take 4.2 and 9. Put what mustn't move behind the picture, as tiles
+  (`ZXTILE ON,0`): [Trinket](../match3/DESIGN.md#falling-quickly) does this.
 * `ZXHIT` is dear. Compare positions with sums, or ask it about few sprites.
 * Software sprites (`ZXCOPY`) work: about 10 small ones in two frames on an older
   core besides the rest of the game, and 20 or more on 3.03. Size matters
