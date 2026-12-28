@@ -145,6 +145,25 @@ def whole(_, fast, name, shots):
     return 'ERROR' not in out and 'NO PICTURE' not in out, 'no errors' if 'ERROR' not in out else out
 
 
+def title(_, fast, name, shots):
+    """The title stays while it waits for fire, and the editor stays when the card can't be written."""
+    import run
+    from PIL import Image
+    text = run.game()
+    text = text.replace('5710 OPEN "O",#-1,FO$', '5710 OPEN "O",#-1,"NONE/X.TXT"')
+    h = start()
+    h.shots.append(1100)
+    h.push(DOWN, 3).push(FIRE).wait(400).key('v', 60).shot()
+    out, _ = run.play(name, text, h.t + 60, h.text, fast, ','.join(map(str, h.shots)))
+    plain = []
+    for n in h.shots:
+        p = os.path.join(run.ROOT, 'build', 'shots', '%s-%d.png' % (name.lower(), n))
+        im = Image.open(p).convert('RGB')
+        plain.append(len(im.getcolors(1 << 20)) < 6)
+    plain.append(im.crop((0, 482, 640, 512)).convert('L').getextrema()[1] < 200)     # the message at the bottom
+    return 'ERROR' not in out and not any(plain), 'both pictures are there' if not any(plain) else 'a text screen: %s' % plain + out
+
+
 def old(_, fast, name, shots):
     import run
     nex = os.environ.get('D32_OLD')
@@ -154,4 +173,4 @@ def old(_, fast, name, shots):
     return 'NEEDS A NEWER' in out, 'says so' if 'NEEDS A NEWER' in out else out
 
 
-TESTS = {'EDIT': edit, 'MOUSE': mouse, 'FRIEND': friend, 'WHOLE': whole, 'OLD': old}
+TESTS = {'EDIT': edit, 'MOUSE': mouse, 'FRIEND': friend, 'WHOLE': whole, 'TITLE': title, 'OLD': old}

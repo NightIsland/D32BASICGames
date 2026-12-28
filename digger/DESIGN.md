@@ -128,7 +128,7 @@ score on it. Short or missing rows are filled with earth.
 | 6000-6930 | the editor |
 | 7000-7420 | shared: [pointer](../shared/README.md#pointerbas-lines-7000-to-7420) |
 | 8000-8110 | shared: [save](../shared/README.md#savebas-lines-8000-to-8110) |
-| 9000-9520 | set-up |
+| 9000-9520 | set-up. It looks for your own levels (9064) before it shows the title |
 | 9900-9950 | errors |
 
 The main variables:
@@ -264,6 +264,7 @@ normal speed in two dozen steps. It stays right, only slow. No more than 48 thin
 | `EDIT`, `MOUSE` | draw a level, try it, save it, leave, and play it from the card. The file has to say what was drawn |
 | `FRIEND` | levels typed on another machine |
 | `WHOLE` | title, how to play, a level lost, and out again |
+| `TITLE` | the title stays while it waits for fire, and the editor when the card can't be written |
 | `OLD` | on D32BASIC 2.0 it says that it is too old |
 
 Each runs at the speed of both cores. What an emulator can't tell is how it sounds, how the stick feels, and if it is too hard.

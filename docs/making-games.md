@@ -25,6 +25,8 @@
 * `RND(n)` drops the fraction of n: `RND(3.5)` gives 1 to 3.
 * `CLEAR` more string space at the start. It is only 200 bytes otherwise.
 * Colours 1 to 8 are the Dragon's in PMODE 5 and 6. Leave them out of pictures.
+* Any error, even one that `ERROR GOTO` catches, brings back the text screen and turns tiles and sprites off.
+  Put them back with `SCREEN 1` and `ZXTILE ON`.
 * `INKEY$` waits before repeating. Use `ZXKEY` for held keys.
 * Fire buttons are `JOYSTK(7)`. `JOYSTK(0)` and `(1)` only give 0, 31 or 63.
 

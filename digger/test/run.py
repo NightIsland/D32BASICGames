@@ -14,6 +14,7 @@ At the speed of both cores:
   MOUSE        the same with the mouse
   FRIEND       levels typed on another machine: short lines, LF line ends, small letters
   WHOLE        the title, how to play, a level lost, and out again
+  TITLE        the title stays while it waits for fire, and the editor when the card can't be written
   OLD          D32BASIC 2.0 is told that it is too old (needs D32_OLD=<path of a 2.0 test build>)
 Needs build/solve, which make/levels.py makes.
 """
