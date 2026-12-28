@@ -228,7 +228,7 @@ when its work took more than a fiftieth of a second.
 | 7 | 2327 | 1.8% | 1.0% |
 | 8 | 2381 | 2.6% | 1.3% |
 
-A late picture stays for two fiftieths of a second. Ian has played it to the end on a KS3 Next.
+A late picture stays for two fiftieths of a second. It has been played to the end on a KS3 Next.
 
 ## Things to change
 
@@ -240,7 +240,7 @@ A late picture stays for two fiftieths of a second. Ian has played it to the end
 
 ## A challenge: make it hard
 
-Wren is easy on purpose. Ian finished it on the first run. Its dangers come one at a time, and the best runners don't let you off so
+Wren is easy on purpose. Its first player finished it on the first run. Its dangers come one at a time, and the best runners don't let you off so
 lightly: you get over a fire, smash a stacked rock and duck a crow all at once, and have to choose
 when to jump, when to strike, and when to hang back or press on. Can you make it do that?
 
