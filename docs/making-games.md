@@ -63,6 +63,10 @@ What that means:
   level: it goes back to 0 after 65535, about 22 minutes, and the line would wait for ever.
 * The `ZX` statements cost much more than sums. A sprite move costs about as
   much as 8 to 15 sums, so only move what has moved.
+* When many things move together, copy them as one block. One `ZXCOPY` of a whole
+  256x224 board takes half a frame on 3.03 and 1.3 on an older core; its 56 pieces one by
+  one take 4.2 and 9. Put what mustn't move behind the picture, as tiles
+  (`ZXTILE ON,0`): [Trinket](../match3/DESIGN.md#falling-quickly) does this.
 * `ZXHIT` is dear, but one costs less than comparing a sprite with ten others. Ask it
   once, and compare positions only when it finds something.
 * For words and scores that change during play, make tiles of the letters and

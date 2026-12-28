@@ -8,7 +8,7 @@ The games, in order. Each is built in turn from a short brief.
 2. **Arrows.** A grid of arrows. Choose one and it flies off the way it points, if
    nothing is in its way. Clear the grid. It is called Quiver. [Design](../arrows/DESIGN.md)
 3. **Match-3.** Swap neighbours to make rows of three. It shares the arrows game's
-   grid, mouse and keys.
+   grid, mouse and keys. It is called Trinket. [Design](../match3/DESIGN.md)
 4. **Maze chase.** In the manner of Pac-Man, under its own name and with its own art:
    tile maps, four chasers, music under effects. It is [Cinder](../maze/DESIGN.md).
 5. **Scrolling shooter.** In the manner of Scramble: land that scrolls without
