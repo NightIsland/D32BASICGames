@@ -44,6 +44,8 @@ def rolling(rnd, floor, roof, gap, still, start):
             b = max(roof[0], c[-1] - 1)
             if 29 - a - b < gap:
                 a = f[-1] - 1
+        if b == c[-1]:                      # as far as it goes: level for a while
+            dc = 0
         f.append(a)
         c.append(b)
     return f, c
@@ -86,10 +88,10 @@ def stages():
     out = []
     # 1 The ridge: hills under the stars. Rockets to begin with, saucers later
     f, c = rolling(rnd, (3, 13), (0, 0), 14, .3, (4, 0))
-    out.append((f, c, things(rnd, f, 'FrFRDFRrF', (5, 9), 'Ss', range(120, 230, 18))))
+    out.append((f, c, things(rnd, f, 'FrFRFDFRF', (4, 7), 'Ss', range(120, 230, 18))))
     # 2 The caverns: a roof as well, and saucers all the way
     f, c = rolling(rnd, (3, 11), (2, 9), 12, .35, (4, 2))
-    out.append((f, c, things(rnd, f, 'FRFrDFRFr', (5, 9), 'SsS', range(24, 230, 15))))
+    out.append((f, c, things(rnd, f, 'FRFrFDFRF', (4, 8), 'SsS', range(24, 230, 15))))
     # 3 The works: towers, with guns on them
     f, c = blocks(rnd, (3, 17), (1, 3), 10, (5, 9), (4, 1))
     out.append((f, c, things(rnd, f, 'FGFRFDFG', (6, 9), 'S', range(70, 230, 34))))
@@ -98,10 +100,11 @@ def stages():
     out.append((f, c, things(rnd, f, 'FFDFrFR', (6, 10), 'MmmM', range(26, 230, 17))))
     # 5 The heart: a tunnel cut in steps, then a hall with the heart in it
     f, c = blocks(rnd, (3, 17), (3, 17), 9, (8, 12), (5, 4), 6)
-    f[150:], c[150:] = [4] * 91, [3] * 91
+    k = next(i for i in range(150, 0, -1) if f[i] != f[i - 1])  # from the start of a block
+    f[k:], c[k:] = [4] * (N + 1 - k), [3] * (N + 1 - k)
     for i, h in ((156, 7), (168, 5), (180, 9), (192, 6)):   # this part comes round again
         f[i:i + 9] = [h] * 9
-    t = things(rnd, f, 'FFrFGFR', (7, 11), 'S', (160, 178))
+    t = things(rnd, f, 'FFrFGFFR', (5, 9), 'S', (160, 178))
     for i in range(204, N):
         t[i] = '.'
     t[214] = 'H'

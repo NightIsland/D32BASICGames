@@ -9,9 +9,10 @@ of both cores:
                bombing all the time. Land, fuel and heart count. Enemies are let past,
                but the times they touch the ship are counted
   THROUGH      all five in one go from one tank of fuel, and on to the second moon
-  FAIR         all five with everything able to hit the ship. The pilot has a simple
-               eye for enemies, and as many ships as it needs. Stages take a few tries
-  STICK        the real joystick and keys, one button and two
+  FAIR1 to 5   each stage with everything able to hit the ship. The pilot has a simple
+               eye for enemies. Each time it is hit it starts again and dodges the other
+               way, and looks further or less far ahead, up to 40 times
+  PUSHES       the real joystick and keys, one button and two
   WHOLE        the game as it is, from the title to the end of a game
 A copy also counts late pictures, the ones that took more than a frame.
 """
@@ -45,8 +46,8 @@ def game():
 
 
 def counts(text):
-    text = change(text, 290, '290 IF TIMER>T THEN LA=LA+1')
-    return add(text, ['291 T=TIMER+1:GOTO 110', '1465 IF FU<MF THEN MF=FU', '55 MF=160'])
+    text = change(text, 235, '235 IF TIMER>=T THEN LA=LA+1:T=TIMER+1:GOTO 280')
+    return add(text, ['1462 IF FU<MF THEN MF=FU', '55 MF=160'])
 
 
 SAY = '"LATE";LA;"OF";L;"LOWEST FUEL";MF;"TOUCHED";HT;"SCORE";SC'
@@ -67,15 +68,15 @@ def pilot(first, last, safe):
             text = change(text, n, re.search(r'^%d .*$' % n, text, re.M)[0].replace('DE=1', 'HT=HT+1'))
         text = change(text, 600, '600 PRINT "CRASH";J;WC;"X";C;R;Q;"FUEL";FU:END')
     else:
-        # Up or down out of the way of the nearest thing that comes, if there is room there
-        text = add(text, ['1521 E=0:FOR I=1 TO 4:IF KK(I)=0 THEN 1524',
-                          '1522 Z1=XX(I)-X-8:Z2=YY(I)-Y:IF Z1>-20 THEN IF Z1<90 THEN IF ABS(Z2+VV(I)*Z1/4)<22 THEN E=I',
-                          '1524 NEXT:IF E=0 THEN 1530',
-                          '1525 Z=2:IF YY(E)+VV(E)*12>Y THEN Z=-2',
-                          '1526 C=(X+34+SX)/8:IF C>=40 THEN C=C-40',
-                          '1527 IF ZXMAP(C,(Y+8+Z*13)/8) THEN Z=0', '1528 V=Z/2'])
-        text = change(text, 600, '600 PRINT "LOST ON";JS;L:TRY=TRY+1:IF TRY>40 THEN PRINT "GIVES UP":END ELSE J=JS:J0=J:GOSUB 5400:GOTO 110')
-        text = add(text, ['1519 REM'])
+        # Up or down out of the way of what comes nearest, if there is room there
+        text = add(text, ['1521 E=0:ZA=60+((TR*21) AND 63):ZB=17+((TR*5) AND 7)'] + ['%d IF K%d THEN IF K%d<5 THEN Z=X%d-X-8:IF Z>-22 THEN IF Z<ZA THEN Z1=Y%d+V%d*Z*.3-Y:IF ABS(Z1)<ZB THEN E=1:E3=Z1'
+                          % (1521 + i, i, i, i, i, i) for i in range(1, 5)] +
+                   ['1526 IF E=0 THEN 1530 ELSE V=1:IF E3>0 THEN V=-1',
+                    '1527 V=V*(1-2*(TR AND 1)):GOSUB 8901:IF Q THEN V=-V:GOSUB 8901:IF Q THEN V=0',
+                    '1528 GOTO 1530',
+                    '8901 R=INT((Y+8+V*13)*.125):Q=1:IF Y<14 AND V<0 THEN RETURN ELSE FOR Z=0 TO 4:C=INT((X+SX)*.125)+Z:C=C+40*(C>39)',
+                    '8902 Q=ZXMAP(C,R):IF Q THEN RETURN ELSE NEXT:RETURN'])
+        text = change(text, 600, '600 PRINT "LOST ON";JS;L:TR=TR+1:IF TR>40 THEN PRINT "GIVES UP":END ELSE J=JS:J0=J:FD=0:GOSUB 5400:GOTO 110')
     goal = '700 PRINT "HEART OUT";%s:END' % SAY if last == 5 and first > 1 else None
     if goal:
         text = change(text, 700, goal)
@@ -86,6 +87,33 @@ def pilot(first, last, safe):
         text = add(text, ['225 IF JS>%d THEN PRINT "FLOWN";%s:END' % (last, SAY)])
     return add(text, ['51 J0=%d' % first] + ['%d W$(%d)="%s' % (52 + i, i, w) for i, w in enumerate(ways) if i < 3] +
                ['%d W$(%d)="%s' % (56 + i, i + 3, w) for i, w in enumerate(ways[3:])])
+
+
+# Stick and keys, at these moments of stage 1. Up, right, down with a key, left with an arrow.
+# Then fire, which bombs too until the second button is used; the second button; and fire again
+MOVES = [(10, 'joystick 1 8'), (20, 'joystick 1 0'), (30, 'joystick 1 1'), (40, 'joystick 1 0'),
+         (50, 'press "a"'), (60, 'release "a"'), (70, 'press "ext:left"'), (80, 'release "ext:left"'),
+         (90, 'joystick 1 16'), (94, 'joystick 1 0'), (170, 'joystick 1 32'), (174, 'joystick 1 0'),
+         (250, 'joystick 1 16'), (254, 'joystick 1 0')]
+# Where the ship is after each push, then how many shots and bombs are out
+WENT = r'(?s)AT 64 50.*AT 84 50.*AT 84 70.*AT 64 70.*OUT 1 1.*OUT 0 1.*OUT 1 0'
+
+
+def controls():
+    """The game with the real stick and keys. It prints # and a letter when it is time for a move."""
+    text = change(game(), 60, '60 GOSUB 5000:GOSUB 5400')
+    for n in range(1710, 1750, 10):
+        text = change(text, n, '%d REM' % n)
+    lines = ['222 IF L=%d THEN PRINT "#%c"' % (at, 97 + i) for i, (at, _) in enumerate(MOVES)]
+    lines = ['%d%s' % (221 + i, l[3:]) for i, l in enumerate(lines[:8])] + ['%d%s' % (291 + i, l[3:]) for i, l in enumerate(lines[8:])]
+    text = change(text, 290, '290 T=TIMER+1')
+    lines += ['300 IF L=26 OR L=46 OR L=66 OR L=86 THEN PRINT "AT";X;Y', '301 IF L=100 OR L=180 OR L=260 THEN PRINT "OUT";P1+P2;Q1+Q2',
+              '302 IF L<270 THEN 110 ELSE END']
+    text = add(change(text, 220, '220 IF DE OR WI THEN END'), lines)
+    script = 'var last = 0\non io_write 0x10EF do\n'
+    for i, (_, do) in enumerate(MOVES):
+        script += '    if last == 35 and VALUE == %d then\n        %s\n    end\n' % (97 + i, do)
+    return text, script + '    set last = VALUE\nend\n' + END
 
 
 # The game as it is: past the title, to the end of a game with the stick left alone
@@ -124,15 +152,19 @@ def main():
         for s in range(1, 6):
             jobs.append(('STAGE%d%s' % (s, end), pilot(s, s, True), 3600, END, fast,
                          shots(*range(1000, 2800, 300)), 'HEART OUT' if s == 5 else 'FLOWN'))
-        jobs.append(('THROUGH' + end, pilot(1, 5, True), 13000, END, fast, '', r'(?s)HEART OUT.*SECOND MOON'))
+        jobs.append(('THROUGH' + end, pilot(1, 5, True), 15000, END, fast, '', r'(?s)HEART OUT.*SECOND MOON'))
+        for s in range(1, 6):
+            jobs.append(('FAIR%d%s' % (s, end), pilot(s, s, False), 40000, END, fast, '', 'HEART OUT' if s == 5 else 'FLOWN'))
+        text, script = controls()
+        jobs.append(('PUSHES' + end, text, 1800, script, fast, '', WENT))
         jobs.append(('WHOLE' + end, game(), 6000, WHOLE, fast, shots(700, 860, 1300, 1700, 5900), ''))
     jobs = [j for j in jobs if a.only in j[0]]
     ok = True
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
         done = {pool.submit(play, *j[:6]): j for j in jobs}
         for f in concurrent.futures.as_completed(done):
-            j, out = done[f], f.result()
-            said = [l for l in out.splitlines() if re.search(r'FLOWN|HEART|MOON|CRASH|LOST|GIVES|ERROR|NO PICTURE', l)]
+            j, out = done[f], re.sub(r'\s+', ' ', re.sub(r'#[a-z]\s*', '', f.result()).replace('\n', ' / '))
+            said = [l for l in out.split(' / ') if re.search(r'FLOWN|HEART|MOON|CRASH|AT |OUT |LOST|GIVES|ERROR|NO PICTURE', l)]
             good = not re.search(r'ERROR|CRASH|GIVES|NO PICTURE', out) and bool(re.search(j[6], out))
             ok &= good
             print('%-4s %-13s %s' % ('ok' if good else 'BAD', j[0], '; '.join(said) or 'no errors' if good else out), flush=True)

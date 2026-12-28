@@ -32,6 +32,21 @@ It works, but
 * a note takes a whole frame, half the time the loop has. Eleven androids already
   need the other half.
 
+### What Hollow Moon, the scrolling shooter, uses and would use
+
+It uses `ZXPLAY`: a tune of two voices for each stage and the title, and all effects on the third voice.
+Starting an effect was quick enough for a loop of one frame. What it would still use:
+
+| Need | For |
+|---|---|
+| Effects on a chip of their own, two or three at once | a shot cuts off the end of a blast, and there is a shot every quarter of a second |
+| An importance for each effect | the program keeps it now, with `ZXBUSY(3)` |
+| An engine: a quiet noise that goes on, whose pitch follows the ship | climbing and falling. It needs a voice, and a way to change a note that is playing |
+| Sounds made ready once and started by number | the string is read each time, in the frames with most to do |
+| Pause and go on | H starts the tune from the beginning |
+| Change the tempo of what is playing | when fuel is low |
+| Samples: a blast, a crash, about 0.5 s each | not tried yet; `ZXSAMPLE` can do it |
+
 ## Speed
 
 Measured with [tools/speed](../tools/speed/SPEED.BAS), see
@@ -71,6 +86,24 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   `LOF`. A plain "is there a file?" would be easier to read and to teach.
 * `ERROR GOTO` clears the `GOSUB` stack, so a subroutine can't handle its own errors
   and return. A full or protected SD card stops the game when it saves.
+
+## Scrolling
+
+From Hollow Moon, which scrolls land and three bands of picture at 50 pictures a second.
+
+* **Scrolling that goes on by itself.** One statement to move the tiles, or a band of the picture, so many points a frame from
+  the interrupt. A loop that is late would no longer make the land stand still, which is the only
+  thing that is ever uneven in this game, and it would save a tenth of each frame.
+* **Several Copper changes at once.** Each `ZXSCROLL` and `ZXCOPPER` makes the whole Copper program again. A way to give two or three and
+  make it once would halve the cost.
+* **A tile map wider than the screen,** or a way to hide the points at the sides. The game covers 8 points at each side with 16 sprites,
+  and a new column can only be drawn while it is under them. `ZXREG` can set the hardware's clip window,
+  but every `ZXSCROLL` sets it back.
+* **A column of tiles from a string,** as `ZXTILE (x,y),a$` does for a row.
+* **`ZXPALETTE` for many colours** at once, from a string or an array. While the Copper runs each one waits a frame, so a
+  fade of 48 colours takes 48 frames.
+* **Fractions in `ZXSPRITE` and `ZXMAP`** cost about .08 of a frame for each number. Converting them quickly, or converting these statements to
+  code as sums are, would help every game more than anything else here.
 
 ## Sprites and tiles
 
