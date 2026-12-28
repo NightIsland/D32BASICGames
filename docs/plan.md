@@ -6,7 +6,7 @@ The games, in order. Each is built in turn from a short brief.
    Berzerk, with new graphics and sound. It comes first because it says most
    about the sound D32BASIC needs. [Design](../android/DESIGN.md)
 2. **Arrows.** A grid of arrows. Choose one and it flies off the way it points, if
-   nothing is in its way. Clear the grid.
+   nothing is in its way. Clear the grid. It is called Quiver. [Design](../arrows/DESIGN.md)
 3. **Match-3.** Swap neighbours to make rows of three. It shares the arrows game's
    grid, mouse and keys.
 4. **Maze chase.** In the manner of Pac-Man, under its own name and with its own art:

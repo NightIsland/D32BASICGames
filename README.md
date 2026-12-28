@@ -7,6 +7,7 @@ by anyone who wants to make their own, and to find out what it still needs.
 
 | Game | Folder | State |
 |---|---|---|
+| Quiver, an arrows puzzle | [arrows](arrows/DESIGN.md) | ready to try on a Next |
 | Talking Android Attack | [android](android/DESIGN.md) | ready to try on a Next |
 | Cinder, a maze chase | [maze](maze/DESIGN.md) | ready to try on a Next |
 
@@ -25,6 +26,8 @@ D32BASIC 2.0 and type `RUN "NAME"`.
 
 `sh tools/setup.sh` gets the [jnext](https://github.com/jorgegv/jnext) emulator
 on Linux, and `python3 tools/play.py FOLDER` runs a game in it.
+
+Parts that several games use are in [shared](shared/README.md).
 
 ## Licence
 

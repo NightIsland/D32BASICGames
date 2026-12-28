@@ -10,7 +10,7 @@ The games need sound that goes on while the program runs.
 
 | Need | For | Now |
 |---|---|---|
-| Start an effect and carry on at once | every game | `PLAY` and `SOUND` wait until the sound ends |
+| Start an effect and carry on at once | every game | `PLAY` and `SOUND` wait until the sound ends. Quiver plays one shortest note each time round its loop, so a second sound cuts off the first, there is one voice, and no music |
 | Music that repeats by itself, with effects over it | maze game, shooter, runner | none |
 | Samples, for speech over the effects | Talking Android Attack | none |
 | Stop one sound, or all | losing a life, leaving a room | none |
@@ -83,6 +83,33 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
 * **Arrays** are about five times as slow as plain variables. Cinder has four lines that differ
   only in a number, one for each knight, to keep out of arrays. Quicker arrays of whole
   numbers would let that be one line in a loop, and better to read.
+
+* **Moving things in arrays:** in Quiver one flying arrow (a sprite move, one or two
+  `ZXCOPY`s and about 20 array sums) takes nearly a frame with the rest of the loop, and
+  four take 2.3 to 3.2. `DIM` for whole numbers only, quicker to reach, would help
+  every game that keeps its things in arrays.
+
+## Input
+
+* **The mouse as a pointer:** Quiver moves a sprite to `JOYSTK(4),JOYSTK(5)` each time
+  round, so the pointer is only as smooth as the loop, and it stops during a bump. A
+  sprite that follows the mouse by itself would fix that for every mouse game.
+* **Presses:** `JOYSTK(6)` and `(7)` only say what is down now, so a quick click during a
+  long statement is lost. One that remembers a press until it is asked would do.
+* **Mouse wheel:** not read.
+
+## Drawing
+
+* `ZXCOPY` and `PCOPY` can name their screens. `ZXPRINT`, `LINE` and `PPOINT` can't, so
+  Quiver changes `PMODE 6,2` and back to keep its hidden picture up to date.
+* `ZXPRINT` has one size of letter. Quiver's title is a picture for that reason.
+
+## Files
+
+* Quiver finds out if its save file is there by writing nothing to it and asking its
+  `LOF`. A plain "is there a file?" would be easier to read and to teach.
+* `ERROR GOTO` clears the `GOSUB` stack, so a subroutine can't handle its own errors
+  and return. A full or protected SD card stops the game when it saves.
 
 ## Sprites and tiles
 
