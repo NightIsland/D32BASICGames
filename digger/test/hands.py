@@ -64,8 +64,8 @@ class Hands:
 
 
 def start():
-    """Past the title. The menu needs a second or two."""
-    return Hands(1150).key('space', 220)
+    """Past the title, and past how to play, which comes by itself while there are no scores."""
+    return Hands(1150).key('space', 200).key('space', 220)
 
 
 def play(run, name, h, fast, shots, files=None, text=None):
@@ -138,9 +138,9 @@ def whole(_, fast, name, shots):
     """How to play, level 2 lost under a boulder, tried again, left; hold and music on and off."""
     import run
     h = start().push(DOWN, 4).push(RIGHT, 4).shot().push(FIRE).wait(200).shot().push(FIRE).wait(260)
-    h.push(RIGHT).push(FIRE).wait(300).shot()
+    h.push(RIGHT).push(FIRE).wait(300).shot().push(FIRE).wait(60).shot()     # what is new in level 2, then play
     h.hold(DOWN, 4).wait(20).key('h', 40).shot().key('h', 30).key('s', 20).key('s', 20)
-    h.hold(RIGHT, 24).wait(100).shot().key('r', 260).shot().key('m', 260).shot()
+    h.hold(RIGHT, 24).wait(100).shot().key('r', 260).shot().key('m', 260).shot().key('e', 300).shot()
     out, _ = play(run, name, h, fast, shots)
     return 'ERROR' not in out and 'NO PICTURE' not in out, 'no errors' if 'ERROR' not in out else out
 
@@ -151,9 +151,7 @@ def title(_, fast, name, shots):
     from PIL import Image
     text = run.game()
     text = text.replace('5710 OPEN "O",#-1,FO$', '5710 OPEN "O",#-1,"NONE/X.TXT"')
-    h = start()
-    h.shots.append(1100)
-    h.push(DOWN, 3).push(FIRE).wait(400).key('v', 60).shot()
+    h = Hands(1100).shot().wait(40).key('e', 400).key('v', 60).shot()
     out, _ = run.play(name, text, h.t + 60, h.text, fast, ','.join(map(str, h.shots)))
     plain = []
     for n in h.shots:

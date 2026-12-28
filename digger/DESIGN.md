@@ -42,11 +42,13 @@ Each level's best score is kept in `BROCK.SAV`; delete it to start afresh.
 | Start the level again, leave it, hold | | R, M, H |
 | Music on or off | | S |
 
-The mouse works in the menu and the editor.
+The mouse works in the menu and the editor. On the title and in the menu, H tells you how to play and E goes to the
+level editor. How to play comes by itself until you have a score, and a level that brings something new says what it does
+until you have finished it once.
 
 ## The level editor
 
-Choose one of the ten places for your own levels in the menu. If there is a level in it, choose EDIT.
+Press E on the title or in the menu for a new level. To change one you have made, choose its number under YOUR OWN LEVELS, then EDIT.
 
 * Point at a cell and press to draw. Hold and move to draw a line. The right mouse button draws
   tunnel.
@@ -122,13 +124,14 @@ score on it. Short or missing rows are filled with earth.
 | 2500-2870 | small jobs: lamp, score, sparks, keys, words |
 | 2900-2990 | the box for messages, wait for fire |
 | 3000-3980 | read a level, set it out, and keep a copy for another try |
-| 4000-4590 | the menu |
+| 3700-3730 | what is new in this level |
+| 4000-4510 | the menu |
 | 4600-4980 | how to play |
 | 5000-5730 | your own levels: menu, read, write |
 | 6000-6930 | the editor |
 | 7000-7420 | shared: [pointer](../shared/README.md#pointerbas-lines-7000-to-7420) |
 | 8000-8110 | shared: [save](../shared/README.md#savebas-lines-8000-to-8110) |
-| 9000-9520 | set-up. It looks for your own levels (9064) before it shows the title |
+| 9000-9600 | set-up. It looks for your own levels (9064) before it shows the title |
 | 9900-9950 | errors |
 
 The main variables:

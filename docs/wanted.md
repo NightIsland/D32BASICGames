@@ -99,7 +99,7 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   and return. A full or protected SD card stops the game when it saves.
 * There is no way for a program to list the files on the card. Brock's editor has ten places with fixed names for that
   reason, and tries to open each at the start. Opening one that isn't there, or asking its `LOF`, is error 160.
-* An error that `ERROR GOTO` catches still brings back the text screen and turns off tiles and sprites, so Brock's title vanished when it
+* An error that `ERROR GOTO` catches still prints an empty line, brings back the text screen and turns off tiles and sprites, so Brock's title vanished when it
   looked for level files that weren't there. It now looks before it shows the title, and after other errors it puts the
   screen back. An error that is caught could leave the screen alone.
 * Because of that `GOSUB` stack, Brock's editor and menu are written with `GOTO`, and a number says which part was

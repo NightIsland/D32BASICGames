@@ -54,13 +54,14 @@ def line(text, n):
 
 def pilot(level, moves, sums):
     """The game with moves in place of the stick, starting at once with one level."""
-    text = game().replace('60 CLEAR 9000:', '60 CLEAR 14000:DIM W$(12):')
+    text = game().replace('60 CLEAR 10000:', '60 CLEAR 14000:DIM W$(12):')
     parts = [moves[i:i + 200] for i in range(0, len(moves), 200)]
     text = add(text, ['%d W$(%d)="%s"' % (61 + i, i, p) for i, p in enumerate(parts)])
     text = text.replace('DIM W$(12):GOTO 9000', 'DIM W$(12)')
     text = change(text, 80, 'GOTO 9000') if re.search('^80 ', text, re.M) else add(text, ['80 GOTO 9000'])
-    text = change(text, 9390, 'T=TIMER')
-    text = change(text, 9410, 'LV=%d:SL=0:GOTO 3000' % level)
+    text = change(text, 9390, 'O$="":GOTO 9400')
+    text = change(text, 3207, 'GOTO 3220')
+    text = change(text, 9410, 'HI=1:LV=%d:SL=0:GOTO 3000' % level)
     text = change(text, 3270, 'TIMER=0')
     text = change(text, 3280, 'GOTO 3300')
     text = change(text, 1010, 'Z=TK-1:I=INT(Z/200):Z=Z-I*200+1:G=-1:IF I<13 THEN IF Z<=LEN(W$(I)) THEN G=INSTR(1,"RDLU",MID$(W$(I),Z,1))-1')
