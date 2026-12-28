@@ -14,6 +14,7 @@ of both cores:
                eye for enemies. Each time it is hit it starts again and dodges the other
                way, and looks further or less far ahead, up to 40 times
   PUSHES1, 2   the real joystick and keys, set to one button and to two
+  BOMBS        bombs dropped from many heights and moments: none goes through a tank
   CHOICE1, 2   choosing that on the title
   WHOLE        the game as it is, from the title to the end of a game
 A copy also counts late pictures, the ones that took more than a frame.
@@ -120,6 +121,18 @@ def controls(two):
 
 
 # The choice itself: past the title, with one push to the right or none
+def bombs():
+    """Line 2450 alone, with one tank on level land and bombs that fall past or on it. A bomb that is
+    seen well over a tank, 7 points or less to one side, must set it off."""
+    text = change(game(), 60, '60 GOSUB 5000:GOSUB 5400:SX=0:ZXTILE (0,0)-(39,28),0:ZXTILE (0,26)-(39,28),97:BB=0:BM=0')
+    return add(text, ['61 FOR HY=20 TO 180 STEP 20:FOR SH=0 TO 3:FOR XX=0 TO 60 STEP 4:ZXTILE (0,24)-(39,25),0:ZXTILE (20,24),152:ZXTILE (21,24),153:ZXTILE (20,25),154:ZXTILE (21,25),155',
+                      '62 G=160-XX:H=HY:VE=.6:TT=SH:SX=0:SE=0:I=12:FU=100:BT=0:BH=0',
+                      '63 G=G+1:SX=SX+1:H=H+VE:VE=VE+.09:TT=TT+1:IF ABS(G+SX-160)<7 THEN IF H>183 THEN SE=1',
+                      '64 IF (TT AND 3) THEN 63 ELSE GG=G:HH=H:VV=VE:GOSUB 2450:IF Q=0 THEN IF VE>3.4 THEN VE=3.4:GOTO 63 ELSE GOTO 63',
+                      '65 IF SE THEN BB=BB+1:IF BT=0 THEN BM=BM+1',
+                      '66 NEXT XX,SH,HY:PRINT "BOMBS ON A TAN";BB;"THROUGH IT";BM:END'])
+
+
 RIGHT = 'on frame 1250 do\n    joystick 1 1\nend\non frame 1260 do\n    joystick 1 0\nend\n'
 CHOSEN = 'on frame 1760 do\n    press "space"\nend\non frame 1770 do\n    release "space"\nend\n'
 
@@ -165,6 +178,7 @@ def main():
         jobs.append(('THROUGH' + end, pilot(1, 5, True), 15000, END, fast, '', r'(?s)HEART OUT.*SECOND MOON'))
         for s in range(1, 6):
             jobs.append(('FAIR%d%s' % (s, end), pilot(s, s, False), 40000, END, fast, '', 'HEART OUT' if s == 5 else 'FLOWN'))
+        jobs.append(('BOMBS' + end, bombs(), 9000, END, fast, '', 'ON A TAN [1-9][0-9]+ THROUGH IT 0'))
         for two in (0, 1):
             text, script = controls(two)
             jobs.append(('PUSHES%d%s' % (two + 1, end), text, 1800, script, fast, '', WENT[two]))
@@ -178,7 +192,7 @@ def main():
         done = {pool.submit(play, *j[:6]): j for j in jobs}
         for f in concurrent.futures.as_completed(done):
             j, out = done[f], re.sub(r'\s+', ' ', re.sub(r'#[a-z]\s*', '', f.result()).replace('\n', ' / '))
-            said = [l for l in out.split(' / ') if re.search(r'CHOICE|FLOWN|HEART|MOON|CRASH|AT |OUT |LOST|GIVES|ERROR|NO PICTURE', l)]
+            said = [l for l in out.split(' / ') if re.search(r'BOMBS|BOMBS|CHOICE|FLOWN|HEART|MOON|CRASH|AT |OUT |LOST|GIVES|ERROR|NO PICTURE', l)]
             good = not re.search(r'ERROR|CRASH|GIVES|NO PICTURE', out) and bool(re.search(j[6], out))
             ok &= good
             print('%-4s %-13s %s' % ('ok' if good else 'BAD', j[0], '; '.join(said) or 'no errors' if good else out), flush=True)

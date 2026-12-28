@@ -580,8 +580,8 @@ def title():
     flame(1)(pen)
     S = keep
     big = big.rotate(-14, Image.BICUBIC, expand=True)
-    for i in range(5):                      # its trail
-        d.line([((14 - i) * k, (69 + i * 2) * k), ((44 + i * 2) * k, (78 + i) * k)], fill=tuple(map(int, mix(ORANGE, GOLD, i / 4))), width=k)
+    for i in range(5):                      # its trail, on from the flame and in line with the ship
+        d.line([((3 + abs(i - 2) * 5) * k, (77 + i * 2.4) * k), (42 * k, (89.5 + i * .8) * k)], fill=tuple(map(int, mix(ORANGE, GOLD, i / 4))), width=k)
     im.paste(big, (34 * k, 64 * k), big)
     im = im.resize((w, h), Image.LANCZOS)
     font = ImageFont.truetype(FONT, 37)

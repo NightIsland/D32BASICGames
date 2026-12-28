@@ -67,7 +67,7 @@ beside you.
 | 1500 to 1660 | stick, keys, shooting |
 | 1700 to 1897 | is anything touching you? |
 | 2000 to 2190 | enemies think |
-| 2200 to 2620 | what shots and bombs hit |
+| 2200 to 2652 | what shots and bombs hit |
 | 3000 to 3550 | from one stage into the next |
 | 4500 to 4720 | score, ships, fuel bar |
 | 5000 to 5540 | a new game, the start of a stage |
@@ -101,6 +101,9 @@ eight, and `ON (L AND 7)+1 GOSUB` in line 150 does one of them in each frame.
 
 Shots, the stick, bombs and the land take turns too (line 210), in frames of four. Something that moves 7 points a frame and is
 looked at every second frame has moved 14, and no target is narrower than 16, so nothing slips through.
+
+Bombs did slip through at first. Each is looked at every fourth frame, and after a long fall it moved 20 points in that time. Now it
+stops getting quicker at 3.4 points a frame. And one that lands beside a thing sets it off too (line 2640), as you would expect of a bomb.
 
 ## Depth
 
@@ -173,12 +176,12 @@ one more.
 
 | Stage | Frames | Late, core before 3.03 | Late, core 3.03 |
 |---|---|---|---|
-| 1 | 1862 | 13.3% | 2.3% |
-| 2 | 1862 | 19.3% | 2.7% |
-| 3 | 1862 | 9.3% | 2.4% |
-| 4 | 1862 | 5.4% | 1.8% |
-| 5 | 2341 | 3.2% | 1.6% |
-| all five in one go | 9315 | 8.5% | 1.6% |
+| 1 | 1862 | 15.7% | 2.8% |
+| 2 | 1862 | 21.9% | 3.5% |
+| 3 | 1862 | 10.5% | 2.5% |
+| 4 | 1862 | 7.1% | 2.1% |
+| 5 | 2339 | 4.5% | 1.9% |
+| all five in one go | 10017 | 10.2% | 1.9% |
 
 On an older core the picture behind moves half as often, to save time. (The single stages count part of
 the change to the next one, and their pilot's own work differs a little.)
