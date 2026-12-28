@@ -75,6 +75,21 @@ What that means:
   for it. A game with a frame to spare can play one of these in place of its wait,
   so that an effect is a row of them, one each time round the loop.
 
+Big figures: one of 32x48, moved and with a new picture, takes this much of a frame
+([runner/test/FIGURE.BAS](../runner/test/FIGURE.BAS)):
+
+| | Core before 3.03 | Core 3.03 |
+|---|---|---|
+| Six sprites side by side | .31 | .26 |
+| `ZXCOPY`: put the background back, then the figure | .38 | .16 |
+
+So with core 3.03 software sprites are quicker for big figures, and have room for many more pictures. Use them where the
+background keeps still. Over a picture that scrolls, above all one that the Copper scrolls in bands, use sprites:
+[Wren](../runner/DESIGN.md) says why. `ZXSPRITE p,(x,y),GET` manages only about 3 a frame, so pictures can't be changed during play.
+
+A trap in a loop with jobs that take turns: don't choose the job by the frame number if something else that comes
+round regularly can take its place, or some jobs may never get their turn. Count the jobs instead.
+
 ## Testing
 
     sh tools/setup.sh                                  # once

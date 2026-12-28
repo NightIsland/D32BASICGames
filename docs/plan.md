@@ -14,7 +14,7 @@ The games, in order. Each is built in turn from a short brief.
 5. **Scrolling shooter.** In the manner of Scramble: land that scrolls without
    stopping, and the Copper for depth.
 6. **Runner.** In the manner of the Dragon's Ninja Warrior: run, jump and strike
-   past what comes at you.
+   past what comes at you. It is [Wren](../runner/DESIGN.md).
 7. **Digger.** In the manner of Boulder Dash, Dig Dug and Mr Do!, with a level editor.
 8. **Isometric adventure.** A few rooms, a few people and one quest. An early
    experiment comes first: painted backgrounds under see-through tiles that mark

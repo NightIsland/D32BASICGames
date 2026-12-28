@@ -9,6 +9,7 @@ by anyone who wants to make their own, and to find out what it still needs.
 |---|---|---|
 | Quiver, an arrows puzzle | [arrows](arrows/DESIGN.md) | ready to try on a Next |
 | Talking Android Attack | [android](android/DESIGN.md) | ready to try on a Next |
+| Wren, a runner. Needs D32BASIC newer than 2.0 | [runner](runner/DESIGN.md) | ready to try on a Next |
 
 The [plan](docs/plan.md) has the games to come.
 
