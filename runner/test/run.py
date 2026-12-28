@@ -23,7 +23,7 @@ ROOT = os.path.dirname(GAME)
 END = 'var before = 0\non io_write 0x10EF do\n    if before == 79 and VALUE == 75 then\n        exit 0\n    end\n    set before = VALUE\nend\n'      # OK
 
 # In place of the stick. Bots decide from the same numbers that the game uses
-STRIKER = '''1010 JN=0:FB=0:H=0:D=OX-W-X:IF OT<3 THEN IF D<50 THEN IF ST=0 THEN FB=1
+STRIKER = '''1010 JN=0:FB=0:H=0:D=OX-W-X+V+V:IF OT<3 THEN IF D<50 THEN IF ST=0 THEN FB=1
 1012 IF OT=3 THEN IF D<14+V*6 THEN IF D>0 THEN JN=1
 1014 IF OT=4 THEN IF D<14 THEN IF D>-20 THEN JN=1
 1016 IF MS=1 OR MS=2 THEN IF MX-X<50 THEN IF ST=0 THEN FB=1

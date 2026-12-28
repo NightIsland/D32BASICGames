@@ -77,6 +77,7 @@ On the title left and right choose the scene, once you have reached a second one
 * [make/figures.py](make/figures.py): Wren and the King's men, as jointed figures.
 * [make/art.py](make/art.py): makes every `.SL2` file. It needs Python's Pillow and NumPy.
 * [test/run.py](test/run.py): plays the game by itself in jnext.
+* [test/tear.py](test/tear.py): looks for pictures whose view is cut in the wrong place.
 * [test/FIGURE.BAS](test/FIGURE.BAS): times a figure made of sprites against one made with `ZXCOPY`.
 
 Art, words, tunes and effects were all made for this game.
@@ -110,7 +111,7 @@ beside you.
 ## The land runs, Wren doesn't
 
 Wren stays near the left of the screen, and the land goes by. `W` says how far it has gone. It is all
-`ZXTILE` tiles: one `ZXSCROLL (W,0),1` moves everything on the ground at once, rocks, fires and
+`ZXTILE` tiles: one `ZXCOPPER 0,ZXSCROLL (W,0),1` moves everything on the ground at once, rocks, fires and
 all, however many there are.
 
 The tile map is just as wide as the screen, so the column that leaves on the left is the one that
@@ -128,6 +129,15 @@ Far things seem to move slowly. The view behind is one picture in three parts, o
 `ZXCOPPER` gives each part its own scrolling: a sixteenth of the land's speed for the sky, about a fifth for the
 middle and three eighths for what is near. Wherever two parts meet, the picture is one plain colour of mist
 right across, or you would see the cut. The score stays still in the same way, from line 240 down.
+
+The top part and the land are the Copper's work too, from line 0. A plain `ZXSCROLL` acts at once, wherever the screen
+has got to, and sets the scrolling of the picture as well as the tiles. The first Wren used it. Most of the time it
+happened above the view, but whenever a frame ran late it came part-way down, and the windmills jumped to where the
+sky was for one picture. The Copper only ever changes things at the line you name.
+
+It has a price: the land is seen two frames after `W` moves. So line 170 adds `V+V`, two frames of running, to how
+far away things are, and what hits Wren is what you see hit her. [test/tear.py](test/tear.py) goes
+through hundreds of pictures and checks that each part has moved as one piece.
 
 ## A big figure from small sprites
 

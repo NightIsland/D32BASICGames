@@ -106,6 +106,10 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
 
 * **Copper scrolling:** each `ZXCOPPER y,ZXSCROLL` is a twentieth of a frame, as the whole Copper list is made again. Wren moves one of its
   three bands a frame. Changing only the value would let every band move every frame.
+* **`ZXSCROLL` while the Copper is scrolling** acts at once, and `ZXSCROLL (x,y),1` sets the picture's scrolling again too, not only
+  the tiles'. If the screen is part-way down, a band jumps for one picture. It showed on the KS3 as a flicker every few seconds in
+  Wren. `ZXCOPPER 0,ZXSCROLL (x,y),1` avoids it, two frames later. It would be better if `ZXSCROLL` waited for the frame, or left
+  the other layer alone, and the documentation should say so.
 
 ## Sprites and tiles
 
