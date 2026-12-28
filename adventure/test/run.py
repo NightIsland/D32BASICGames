@@ -174,7 +174,7 @@ def run(name, core, shots):
             open(os.path.join(td, 'TANSY' + name + '.BAS'), 'w').write(pilot(*((BEGIN[name][5], BEGIN[name][0], BEGIN[name][1:3]) if name in BEGIN else (TESTS[name],))).replace('7000 IF WN', '7000 IF WZ=0 THEN WZ=1:TIMER=65440:T=TIMER\r\n7001 IF WN' if name == 'WRAP' else '7000 IF WN'))
             if name in BEGIN:
                 n, x, y, d, on, _ = BEGIN[name]
-                open(os.path.join(td, 'TANSY.SAV'), 'w').write('T%02d%03d%03d%d' % (n, x, y, d) + ''.join(str(int(i in [FLAGS[f] for f in on])) for i in range(1, 61)))
+                open(os.path.join(td, 'TANSY.SAV'), 'w').write('U%02d%03d%03d%d' % (n, x, y, d) + ''.join(str(int(i in [FLAGS[f] for f in on])) for i in range(1, 61)))
             open(os.path.join(td, 'k'), 'w').write('on io_write 0x10EF do\n    if VALUE == 75 then\n        exit 0\n    end\nend\n'); cmd += ['--script', os.path.join(td, 'k')]
         if shots: cmd += ['--shot', shots]
         if core == 'new': cmd.append('--speed')
