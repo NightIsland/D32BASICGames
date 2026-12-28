@@ -75,9 +75,13 @@ What that means:
   core besides the rest of the game, and about 20 on 3.03. Size matters
   little there. Copying the whole background back with `PCOPY` takes a frame,
   so copy back only the parts that changed.
-* `PLAY "T255L255..."` is the shortest sound, one frame, and the program waits
-  for it. On D32BASIC 2.0 a game with a frame to spare can play one of these in place of
-  its wait. Newer ones have something better, below.
+* `PLAY "T255L255..."` is the shortest sound. It ends with the frame, so it takes what is
+  left of this frame and no more. On D32BASIC 2.0 a game can play one of these in place of
+  its wait, even in a loop of one frame. Newer ones have something better, below.
+* 50 pictures a second, one frame each, can be done with five characters. Cinder does it with
+  little to decide in most frames, plain variables for what happens every time (`X1` is
+  about five times as quick as `X(1)`), and small jobs that take turns. Its
+  [how-it-works page](../maze/DESIGN.md#fifty-pictures-a-second) shows how.
 
 ## Sound
 
@@ -108,6 +112,13 @@ For D32BASIC newer than 2.0. `ZXPLAY` and `ZXSAMPLE` play while the program carr
   whatever came before it.
 * **Look after music that `R` repeats** by asking `ZXBUSY(1)` now and then, and start it if it
   has stopped. A tune that plays once can then use the voice first.
+* **Cut a tune into phrases** if it must change speed, or be picked up again later. Start each phrase
+  when it is due, at the speed of the moment. [Cinder](../maze/DESIGN.md#music-and-effects) does.
+* **Choose tempos at which two voices stay together.** A note lasts a whole number of frames,
+  rounded up, so at `T5` two eighths take 14 frames and a quarter 13. With `T1`, notes of `L22`, `L26` and
+  `L32` take 12, 10 and 8 frames, and notes of half those numbers exactly twice as long.
+* **Start an effect only when the frame has time left,** else in the next one:
+  `200 IF SN>0 THEN IF TIMER<T THEN ZXPLAY ,,S$(SN):SN=0`.
 * **Speech and memory:** 8,000 samples a second is clear enough and takes 8K a second. Each sound
   takes whole 8K pages, so one of 8,100 bytes takes 8K and one of 8,300 takes 16K. Android
   Attack's eight phrases are 7.5 seconds and take 72K. The pool is about 220K on a Next with
