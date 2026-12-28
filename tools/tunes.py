@@ -5,7 +5,8 @@
 
 It loads the game, sets it up (GOSUB 5000) and plays each tune U$(n) without its R, waiting for
 each voice to end. The voices of a tune must end in the same frame, or they would
-drift apart as it goes round. It also tries every effect. --sound saves what each
+drift apart as it goes round. It also tries every effect, and starts
+the levels' tune while the winning and losing ones still play. --sound saves what each
 game's tunes sound like, as play.py does. Exit status 1 if anything is wrong.
 """
 import os, re, subprocess, sys, tempfile
@@ -21,7 +22,9 @@ TYPED = """LOAD"%s"
 120 PRINT "TUNE";N;"FRAMES";E(0);E(1);E(2):NEXT
 130 FOR Z=1 TO %d:EQ=0:ZXPLAY ,,"":GOSUB 8440:T1=TIMER:GOSUB 8300
 140 IF ZXBUSY(3) THEN 140
-150 PRINT "EFFECT";Z;"FRAMES";TIMER-T1:NEXT:PRINT "ALL PLAYED":END
+150 PRINT "EFFECT";Z;"FRAMES";TIMER-T1:NEXT
+160 FOR N=2 TO 3:TN=1:GOSUB 8500:GOSUB 8570:J=5:GOSUB 8470:GOSUB 8500:J=120:GOSUB 8470
+170 IF ZXBUSY(1) THEN NEXT:PRINT "ALL PLAYED":END ELSE PRINT "NO TUNE AFTER";N:END
 RUN
 """
 
