@@ -28,7 +28,17 @@ Still missing, most useful first:
   blasts are made with `ZXPLAY`.
 * **Notes that fade or slide.** A falling shot is a row of short notes, and a dying blast a row of
   volumes. An envelope in the string would make them shorter, smoother and quicker to start.
-* **More voices for effects.** Music on two voices leaves one. The third AY chip is free.
+* **More voices for effects.** Music on two voices leaves one. In Cinder coins come up to nine
+  times a second, so while you eat, an empty suit running isn't heard. The third AY chip is free.
+* **Changing the tempo of a tune that is playing.** Cinder's chase gets quicker as the coins run
+  out. Its tune is four strings, and the program starts each when it is due, with the lengths of the notes
+  in a variable. That works well, but the program has to count frames, and the change waits up to four
+  seconds for the end of a phrase.
+* **Stopping a tune and going on from the same place,** for Cinder's pepper tune and for pause. The
+  same four strings help: the chase goes on with the next phrase, not the same note.
+* **Any tempo with two voices.** A note lasts a whole number of frames, rounded up, so eighths and quarters
+  can drift apart. Carrying the part of a frame over to the next note would stop that. Cinder keeps
+  to lengths where the sums come out.
 
 ### What Wren, the runner, uses and would use
 
@@ -66,6 +76,9 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   a range of sprites would do for most games. Talking Android Attack asks `ZXHIT`
   first and compares positions only when it says yes. But it gives only the
   lowest sprite, so the program still has to go through them all then.
+* **Arrays** are about five times as slow as plain variables. Cinder has four lines that differ
+  only in a number, one for each knight, to keep out of arrays. Quicker arrays of whole
+  numbers would let that be one line in a loop, and better to read.
 
 * **Moving things in arrays:** in Quiver one flying arrow (a sprite move, one or two
   `ZXCOPY`s and about 20 array sums) takes nearly a frame with the rest of the loop, and
@@ -133,6 +146,11 @@ The rest are read from the documentation. No game has needed them yet.
 * Sprites that move or animate by themselves.
 * Loading the Next's own sprite, tile and map files.
 * Tile maps bigger than the screen's 40x32, for the scrolling games.
+
+* **Sprites in other colours.** Cinder's knights are four sets of six pictures that differ mostly in
+  colour. The hardware can move a sprite's colours by 16, 32 and so on, but `ZXSPRITE` can't ask for it, as `ZXTILE`
+  can. With that, 24 of its 60 pictures could be 6, plus the crests.
+* **Order of sprites:** a higher number is in front, which the documentation doesn't say. Cinder's gate towers depend on it.
 
 ## Small things
 
