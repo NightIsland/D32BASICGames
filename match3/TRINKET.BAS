@@ -212,6 +212,7 @@
 3030 REM EACH LEVEL IS A LINE WITH ITS NAME, ONE WITH ITS MOVES, SCORE AND KINDS OF
 3040 REM TRINKET, AND THE PLATES: 7 LINES OF 8
 3050 FLREAD LV$,FROM (L-1)*102;LN$:FLREAD LV$;A$:MV=VAL(MID$(A$,1,3)):TG=VAL(MID$(A$,4,6)):NK=VAL(MID$(A$,10,2)):MT=MV
+3055 IF RIGHT$(LN$,1)=" " THEN LN$=LEFT$(LN$,LEN(LN$)-1):GOTO 3055
 3060 FOR Y=0 TO 6:FLREAD LV$;A$:FOR X=0 TO 7:C=21+Y*10+X:K=VAL(MID$(A$,X+1,1)):MA(C)=K:PL=PL+K:NEXT X,Y
 3070 REM THE TILES BEHIND THE PICTURE, THE PANEL, AND WHAT THERE IS TO DO
 3080 FOR J=0 TO 55:C=CE(J):GOSUB 3500:NEXT:ZXTILE ON,0
@@ -230,11 +231,12 @@
 3205 IF L>0 AND L<6 THEN COLOR 9:LINE(16,192)-(255,231),PSET,BF:RESTORE:FOR I=1 TO L:READ A$,B$:NEXT:ZXPRINT (24,200),A$,186:ZXPRINT (24,216),B$,186
 3210 GX=8:GY=24:GW=32:GL=0:GT=0:GR=8:GB=6:BO=0:BF=8:GOSUB 7050:A$="PRESS FIRE":GOSUB 2800:CX=3:CY=3:IF EN=2 THEN RETURN
 3220 GOSUB 3300:GOSUB 3400:GOSUB 2020:GOTO 7050
+3225 REM THE TIPS. 28 LETTERS A LINE IS ALL THAT FITS
 3230 DATA "Choose one, then a neighbour","to make three in a row."
 3235 DATA "Clear trinkets that are on","gold to lift the plates."
-3240 DATA "Four in a row makes one that","blazes, and takes all round it."
-3245 DATA "Two rows that cross make one","that takes its row and column."
-3250 DATA "Five in a row: a dragon's eye.","Swap it to take a whole kind."
+3240 DATA "Four in a row make a blazing","one. It takes all round it."
+3245 DATA "Two rows that cross make one","that takes its row & column."
+3250 DATA "Five in a row: dragon's eye!","Swap it to clear one kind."
 3300 REM ---- NEW TRINKETS IN EVERY CELL, WITH NO ROWS OF THREE
 3310 FOR I=0 TO 55:KI(CE(I))=0:NEXT
 3320 FOR I=0 TO 55:C=CE(I)
