@@ -81,6 +81,8 @@ def main():
         if a.sound:
             os.makedirs(a.sound, exist_ok=True)
             cmd += ['--wav-record-stems', a.sound]
+        else:
+            cmd.append('--silent')
         if a.speed:
             cmd.append('--experimental-core-30303')
         r = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=900)

@@ -6,43 +6,46 @@ say what, which game, and what you did instead.
 
 ## Sound
 
-The games need sound that goes on while the program runs.
+The games asked for sound that goes on while the program runs. The D32BASIC after 2.0 has it,
+and Talking Android Attack was the first to use it.
 
 | Need | For | Now |
 |---|---|---|
-| Start an effect and carry on at once | every game | `PLAY` and `SOUND` wait until the sound ends. `ZXPLAY`, newer than 2.0, doesn't |
-| Music that repeats by itself, with effects over it | maze game, shooter, runner | none |
-| Samples, for speech over the effects | Talking Android Attack | none |
-| Stop one sound, or all | losing a life, leaving a room | none |
-| Ask if a sound is still playing | not cutting off speech | none |
-| Let an important sound replace a lesser one | explosions over footsteps | none |
-| Samples and tunes loaded from the SD card | all | none |
+| Start an effect and carry on at once | every game | `ZXPLAY`. On 2.0, Quiver and Trinket play one shortest note each time round the loop, so a second sound cuts off the first |
+| Music that repeats by itself, with effects over it | maze game, shooter, runner | `ZXPLAY` with `R`, and a voice left over |
+| Noise, for shots and blasts | every game | `S` in a `ZXPLAY` string |
+| Samples, for speech over the effects | Talking Android Attack | `ZXSAMPLE` |
+| Stop one sound, or all | losing a life, leaving a room | `ZXPLAY ,""` with an empty string for the voice, `ZXSAMPLE OFF` |
+| Ask if a sound is still playing | not cutting off speech | `ZXBUSY` |
+| Let an important sound replace a lesser one | explosions over footsteps | two lines of BASIC, see [making games](making-games.md#sound) |
+| Tunes loaded from the SD card | all | strings in the program only |
 
-Talking Android Attack's phrases are one to two seconds each. At 8,000 bytes a
-second, eight of them take about 100K, so samples need to be in the Next's
-extra memory, not in the program's.
+Still missing, most useful first:
 
-What Talking Android Attack does instead: each effect is a string of the shortest
-notes, and the main loop plays one a loop in place of its wait, if there is time left.
-It works, but
+* **A volume for `ZXSAMPLE`.** The balance between speech and effects can only be set by
+  making the files again.
+* **Two samples at once.** Speech and a recorded explosion can't overlap, so Android Attack's
+  blasts are made with `ZXPLAY`.
+* **Notes that fade or slide.** A falling shot is a row of short notes, and a dying blast a row of
+  volumes. An envelope in the string would make them shorter, smoother and quicker to start.
+* **More voices for effects.** Music on two voices leaves one. In Cinder coins come up to nine
+  times a second, so while you eat, an empty suit running isn't heard. The third AY chip is free.
+* **Changing the tempo of a tune that is playing.** Cinder's chase gets quicker as the coins run
+  out. Its tune is four strings, and the program starts each when it is due, with the lengths of the notes
+  in a variable. That works well, but the program has to count frames, and the change waits up to four
+  seconds for the end of a phrase.
+* **Stopping a tune and going on from the same place,** for Cinder's pepper tune and for pause. The
+  same four strings help: the chase goes on with the next phrase, not the same note.
+* **Any tempo with two voices.** A note lasts a whole number of frames, rounded up, so eighths and quarters
+  can drift apart. Carrying the part of a frame over to the next note would stop that. Cinder keeps
+  to lengths where the sums come out.
 
-* every effect is a warble at 25 notes a second, with no noise for shots and
-  blasts, though the AY chip has it. `PLAY` has no way to ask for noise.
-* only one sound can go on at a time, so a shot cuts off what an android is saying.
-* a note takes a whole frame, half the time the loop has. Eleven androids already
-  need the other half.
+From Quiver and Trinket, which have a tune and effects and still run on 2.0, without the tune:
 
-### What Quiver and Trinket use and would use
-
-Both have a tune in `ZXPLAY`'s voices 1 and 2 and effects in voice 3, and still run on 2.0, without the tune. No game here has needed
-a sample. What they would still use:
-
-* **Which D32BASIC is this?** The games find out if there is `ZXPLAY` with a trick, see [SOUND.BAS](../shared/README.md#soundbas-lines-8200-to-8630).
-  A version number to `PEEK` or a function would be plain to read, and let a game use what is new and still run on what is old.
-* **Notes that fade.** Every note is as loud at its end as at its start, like an organ. A slow, quiet tune is where that is heard most. A
-  volume that falls by itself, as the AY chip's envelope does, would make plucked strings and bells.
-* **More voices for effects.** When a blazing trinket goes off, it cuts off the chain's notes.
-* **Pause and go on.** T turns the tune off, and starts it again from the beginning.
+* **Which D32BASIC is this?** They find out if there is `ZXPLAY` with a trick, see [SOUND.BAS](../shared/README.md#soundbas-lines-8200-to-8630).
+  A version number would be plain to read, and let a game use what is new and still run on what is old.
+* **Notes that fade,** as above, for music too. Every note is as loud at its end as at its start, like an organ, and a slow, quiet
+  tune is where that is heard most.
 
 ## Speed
 
@@ -56,6 +59,9 @@ Measured with [tools/speed](../tools/speed/SPEED.BAS), see
   a range of sprites would do for most games. Talking Android Attack asks `ZXHIT`
   first and compares positions only when it says yes. But it gives only the
   lowest sprite, so the program still has to go through them all then.
+* **Arrays** are about five times as slow as plain variables. Cinder has four lines that differ
+  only in a number, one for each knight, to keep out of arrays. Quicker arrays of whole
+  numbers would let that be one line in a loop, and better to read.
 
 * **Moving things in arrays:** in Quiver one flying arrow (a sprite move, one or two
   `ZXCOPY`s and about 20 array sums) takes nearly a frame with the rest of the loop, and
@@ -111,6 +117,11 @@ The rest are read from the documentation. No game has needed them yet.
 * Sprites that move or animate by themselves.
 * Loading the Next's own sprite, tile and map files.
 * Tile maps bigger than the screen's 40x32, for the scrolling games.
+
+* **Sprites in other colours.** Cinder's knights are four sets of six pictures that differ mostly in
+  colour. The hardware can move a sprite's colours by 16, 32 and so on, but `ZXSPRITE` can't ask for it, as `ZXTILE`
+  can. With that, 24 of its 60 pictures could be 6, plus the crests.
+* **Order of sprites:** a higher number is in front, which the documentation doesn't say. Cinder's gate towers depend on it.
 
 ## Small things
 

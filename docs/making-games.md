@@ -5,7 +5,7 @@
 * Has a folder of its own with everything it needs to run, so it can be copied to
   an SD card as it is: the program (`NAME.BAS`, plain text, CR LF or LF line ends)
   and its data files. Sources of the art and `DESIGN.md` live there too.
-* Is for D32BASIC 2.0 as released. If something can't be done well in 2.0, do
+* Says which D32BASIC it needs. Most are for 2.0 as released. If something can't be done well, do
   the best that can be done and add it to [wanted](wanted.md), with what the game
   needs it for.
 * Is written to be read: a `REM` before each part, one idea a line, the main loop
@@ -75,9 +75,62 @@ What that means:
   core besides the rest of the game, and about 20 on 3.03. Size matters
   little there. Copying the whole background back with `PCOPY` takes a frame,
   so copy back only the parts that changed.
-* `PLAY "T255L255..."` is the shortest sound, one frame, and the program waits
-  for it. A game with a frame to spare can play one of these in place of its wait,
-  so that an effect is a row of them, one each time round the loop.
+* `PLAY "T255L255..."` is the shortest sound. It ends with the frame, so it takes what is
+  left of this frame and no more. On D32BASIC 2.0 a game can play one of these in place of
+  its wait, even in a loop of one frame. Newer ones have something better, below.
+* 50 pictures a second, one frame each, can be done with five characters. Cinder does it with
+  little to decide in most frames, plain variables for what happens every time (`X1` is
+  about five times as quick as `X(1)`), and small jobs that take turns. Its
+  [how-it-works page](../maze/DESIGN.md#fifty-pictures-a-second) shows how.
+
+## Sound
+
+For D32BASIC newer than 2.0. `ZXPLAY` and `ZXSAMPLE` play while the program carries on.
+[Talking Android Attack](../android/ANDROID.BAS) uses all of this.
+
+| Statement | Frames, core before 3.03 | Core 3.03 |
+|---|---|---|
+| `ZXPLAY` with 1 note | 0.03 | 0.02 |
+| 4 notes | 0.06 | 0.05 to 0.06 |
+| 15 notes | 0.16 to 0.20 | 0.14 to 0.16 |
+| `ZXSAMPLE n` | 0.04 | 0.03 |
+| `ZXBUSY(n)` | 0.02 | 0.02 |
+
+* **Speech costs little.** A sound at 8,000 samples a second slows sums by 5 to 7%. In
+  Android Attack's fullest room 2.6% of the loops were late with nobody speaking and
+  3.0% with speech all the time.
+* **Keep effects short.** Eight notes are plenty, and a long string costs more to start.
+* **Give each voice a job.** Two voices of music leave one for effects. Android Attack has a
+  heartbeat on one, shots on another and the rest on the third.
+* **Rank the effects that share a voice.** Number them by how much they matter, and
+
+      970 IF Z>=EQ OR ZXBUSY(3)=0 THEN EQ=Z:ZXPLAY ,,S$(Z)
+
+  A higher one cuts off a lower one, a lower one is left out while a higher one plays.
+* **Start every effect with `S`, `T`, `L`, `V` and `O`.** They are kept from one `ZXPLAY`
+  to the next, `T` for all the voices, so an effect that leaves one out changes with
+  whatever came before it.
+* **Look after music that `R` repeats** by asking `ZXBUSY(1)` now and then, and start it if it
+  has stopped. A tune that plays once can then use the voice first.
+* **Cut a tune into phrases** if it must change speed, or be picked up again later. Start each phrase
+  when it is due, at the speed of the moment. [Cinder](../maze/DESIGN.md#music-and-effects) does.
+* **Choose tempos at which two voices stay together.** A note lasts a whole number of frames,
+  rounded up, so at `T5` two eighths take 14 frames and a quarter 13. With `T1`, notes of `L22`, `L26` and
+  `L32` take 12, 10 and 8 frames, and notes of half those numbers exactly twice as long.
+* **Start an effect only when the frame has time left,** else in the next one:
+  `200 IF SN>0 THEN IF TIMER<T THEN ZXPLAY ,,S$(SN):SN=0`.
+* **Speech and memory:** 8,000 samples a second is clear enough and takes 8K a second. Each sound
+  takes whole 8K pages, so one of 8,100 bytes takes 8K and one of 8,300 takes 16K. Android
+  Attack's eight phrases are 7.5 seconds and take 72K. The pool is about 220K on a Next with
+  1 MB and 1,200K with 2 MB, less the program, big arrays, and 48K or 80K each for screens 3
+  and 4. So allow about 15 to 20 seconds of speech if the game should run on 1 MB.
+* **One recording, several voices:** play it at another rate, `ZXSAMPLE 1,7000` to 9000.
+* **Load every sound before play starts,** as speech pauses while the card is read.
+* On 2.0 the first `ZXPLAY` is `?SN ERROR`. Say why instead:
+  `10 ERROR GOTO 900:ZXPLAY OFF:ERROR GOTO 0`.
+
+`python3 tools/play.py FOLDER --sound DIR` saves what a game sounds like as `.WAV` files, the whole
+mix and each chip by itself.
 
 ## Testing
 
