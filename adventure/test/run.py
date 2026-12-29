@@ -9,6 +9,7 @@ At the speed of both cores:
   GLIM    the same with a glim, then light the lamp and pass it safely
   GRUMM   the same with a grumm, then go round the end of its line
   DOOR    press right up against the door in the hill: the key still works, and then the door lets you in
+  HINT    mend the bridge and wake Wil without the key: Bram still says where it is
   EARLY   try the door in the hill without the key
   WRAP    the same as GRUMM, while TIMER goes from 65535 back to 0, as it does every 22 minutes
   SAVED   leave for the title twice, and carry on in the same place with the same things
@@ -149,11 +150,12 @@ TESTS = {
     'STORY': ALL,
     'HUNO': TO_WOOD + ['go 240 124', 'caught', 'go 180 188'],
     'SAVED': TO_WOOD + KEY + ['exit 0', 'title'] + ['exit 1', 'title', 'go 152 116'],
-    'GLIM': None, 'GRUMM': None, 'DOOR': None, 'WRAP': None, 'EARLY': None,
+    'GLIM': None, 'GRUMM': None, 'DOOR': None, 'WRAP': None, 'EARLY': None, 'HINT': None,
 }
-WANT = {'EARLY': 'An old door(?s:.*)ENDED IN 3 .*FLAGS *\n', 'WRAP': 'ENDED IN 9(?s:.*)CAUGHT 1', 'DOOR': 'The key turns(?s:.*)ENDED IN 8 ', 'STORY': 'THE END.*(?s:.*)CAUGHT 0', 'SAVED': 'ENDED IN 5 .*(?s:.*)CAUGHT 0', 'HUNO': 'CAUGHT 1', 'GLIM': 'ENDED IN 7(?s:.*)CAUGHT 1', 'GRUMM': 'ENDED IN 9(?s:.*)CAUGHT 1'}
+WANT = {'HINT': 'The brook is running', 'EARLY': 'An old door(?s:.*)ENDED IN 3 .*FLAGS *\n', 'WRAP': 'ENDED IN 9(?s:.*)CAUGHT 1', 'DOOR': 'The key turns(?s:.*)ENDED IN 8 ', 'STORY': 'THE END.*(?s:.*)CAUGHT 0', 'SAVED': 'ENDED IN 5 .*(?s:.*)CAUGHT 0', 'HUNO': 'CAUGHT 1', 'GLIM': 'ENDED IN 7(?s:.*)CAUGHT 1', 'GRUMM': 'ENDED IN 9(?s:.*)CAUGHT 1'}
 # these two begin in the room, with a saved place
-BEGIN = {'EARLY': (3, 180, 156, 4, [], ['go 172 100', 'talk', 'push 0 -1', 'push 1 -1']),
+BEGIN = {'HINT': (2, 72, 114, 1, ['met-gran', 'met-bram', 'bridge', 'awake'], ['go 180 188', 'talk']),
+         'EARLY': (3, 180, 156, 4, [], ['go 172 100', 'talk', 'push 0 -1', 'push 1 -1']),
          'DOOR': (3, 180, 156, 4, ['key', 'key-found'], ['go 172 100', 'push 0 -1', 'push 1 -1', 'talk', 'flag door-open', 'go 180 116', 'go 172 100', 'push 0 -1']),
          'GLIM': (7, 160, 184, 4, ['bridge'], ['go 104 160', 'caught', 'go 232 168', 'talk', 'go 104 160']),
          'GRUMM': (9, 212, 172, 3, ['door-open'], ['go 176 140', 'caught', 'go 140 188', 'go 72 168', 'go 72 124', 'go 72 168', 'go 140 188'])}

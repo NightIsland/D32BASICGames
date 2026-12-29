@@ -150,5 +150,5 @@ The Dragon was made in Wales, so there is a little Welsh, and what it means is a
 | nos da | good night |
 | Suo Gân | lullaby: the song that all the music comes from |
 | diolch | thank you |
+| Botymau Euraid | golden buttons: the tansy, the flower. So Tansy has them on her shirt |
 
-Golden buttons, on Tansy's shirt, are what the flower of the same name is called in Welsh.

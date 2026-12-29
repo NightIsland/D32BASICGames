@@ -31,7 +31,7 @@ room 1 | The cottage
     needs wil-found unless picked : Asleep across the path? He needs my wake-up tea. Bring me a redcap. They grow in the glade past the standing stones.
     unless met-gran sets met-gran : Cloch has stopped. That's the old bell under the hill. It has rung for a thousand years, and it keeps the wood awake.
       + Now the birds are asleep, and the brook, and soon I will be too. Somebody has to go and see.
-      + Do up your golden buttons, child. They are for the tansy, the flower you are named after, and it never sleeps in. Now, take the door behind me.
+      + Do up your golden buttons, child. Botymau Euraid: that is the tansy, the flower you are named after. Now, take the door behind me.
     : Go through the wood, dear, and over the brook. Old Bram has... has the... zzz.
 
 room 2 | The wood
@@ -79,6 +79,7 @@ room 2 | The wood
   huno 200 124 to 280 124
 
   spot 156 164 208 196 bubble 172 124
+    needs bridge unless key-found : The brook is running again, I can hear it! But you'll need the key to the door in the hill. It is by the big rock, up there. Mind the huno!
     needs door-open : The door is open? Then I heard right! I would come with you, but... (yawn)
     needs awake : Did you hear? A blackbird! The first in a week. You're doing it, girl.
     needs bridge : The brook is running again. I can hear it from here. On you go, over the bridge.

@@ -1,5 +1,5 @@
 The wood
-090402020801
+090402020901
 ########################################
 ########################################
 ########################################
@@ -41,8 +41,9 @@ The wood
 310016208011010209108
 040300926
 010961167
-15616420819601721240107
-22409625211219999990808
+15616420819601721240108
+22409625211219999990909
+2700420000000The brook is running again, I can    hear it! But you'll need the key to  the door in the hill. It is by the   big rock, up there. Mind the huno!
 2300000000000The door is open? Then I heard right!I would come with you, but... (yawn)
 3100000000000Did you hear? A blackbird! The first in a week. You're doing it, girl.
 2700000000000The brook is running again. I can    hear it from here. On you go, over   the bridge.

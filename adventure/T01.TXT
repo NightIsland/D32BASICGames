@@ -44,6 +44,6 @@ The cottage
 2900300000000Asleep across the path? He needs my  wake-up tea. Bring me a redcap. They grow in the glade past the standing  stones.
 0000200000001Cloch has stopped. That's the old    bell under the hill. It has rung for a thousand years, and it keeps the   wood awake.
 9900000000001Now the birds are asleep, and the    brook, and soon I will be too.       Somebody has to go and see.
-9900002000000Do up your golden buttons, child.    They are for the tansy, the flower   you are named after, and it never    sleeps in. Now, take the door behind me.
+9900002000000Do up your golden buttons, child.    Botymau Euraid: that is the tansy,   the flower you are named after. Now, take the door behind me.
 0000000000000Go through the wood, dear, and over  the brook. Old Bram has... has the...zzz.
 1361624
