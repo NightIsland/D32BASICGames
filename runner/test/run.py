@@ -72,7 +72,7 @@ def stick():
                ''.join('%d IF L=%d THEN PRINT "#%c"\n' % (111 + i, at, 97 + 9 + i) for i, (at, _) in enumerate(STICK[9:])) +
                '3210 K$="0000":RETURN\n141 IF GR=0 THEN IF Y<TY THEN TY=Y\n1310 GR=1:Y=160:VY=0:CU=0:RT=0:PRINT "JUMP";TY:TY=999:RETURN\n' +
                '1505 IF ST=1 THEN PRINT "STRIKE"\n122 IF L=172 OR L=203 THEN PRINT "X";X\n' +
-               '5405 TY=999\n3905 PRINT "PAUSED":PRINT "#u"\n3915 PRINT "#v"\n3925 PRINT "#w"\n3945 PRINT "GO ON"\n3940 REM\n3950 T=TIMER+1:RETURN\n219 IF L>290 THEN END')
+               '5405 TY=999\n3905 PRINT "PAUSED":PRINT "#u"\n3915 PRINT "#v"\n3925 PRINT "#w"\n3945 PRINT "GO ON"\n3940 REM\n3950 TIMER=0:T=1:RETURN\n219 IF L>290 THEN END')
     script = 'var last = 0\non io_write 0x10EF do\n'
     for i, (_, do) in enumerate(STICK):
         script += '    if last == 35 and VALUE == %d then\n        %s\n    end\n' % (97 + i, do)
