@@ -38,7 +38,7 @@ It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY` and
 | 6100-6290 | the end, and ringing the bell |
 | 6300-6430 | which tune to play |
 | 6000, 8000-8110 | keep your place ([shared](../shared/README.md)) |
-| 8200-8686 | sound (shared), with quiet while a room loads |
+| 8200-8686 | sound (shared). 8640-8686, for older D32BASICs, are not used here |
 | 9000-9120 | set up |
 | 9130-9250 | the tunes |
 
@@ -67,18 +67,18 @@ So all the story is in the rooms' files, and there is none in the program.
 in when the flag is set (line 5600).
 
 **Music.** All of it comes from one song, *Suo Gân*, an old Welsh lullaby. It was first printed around 1800, and nobody knows who made
-it. The sleeping wood has only bits of it, with rests between. When the brook runs again there is a harp under it. When old Wil
+it. The sleeping wood has only bits of it, with a slow, soft harp between them: real rests sounded as if the music had broken. When the brook runs again there is a harp under it. When old Wil
 wakes, it is a dance. Under the hill it is low and in a minor key. The ringers' tune, which calms the grumm, is the song itself on a
 flute. At the end all three voices play it. Each tune is made of phrases, `P$`, that `X` plays, so the same notes are written only once.
 
-**Quiet while loading.** While a file is read, notes don't change, so the last one would hang. Line 8640 fades the tune out in a third of a
-second (`ZF$`, one voice whose volume falls) and works out how many phrases have been played; line 8660 waits until the fade is over. If the next room has the same tune, line 8670 goes on from there: each phrase is seven letters
-of the string, such as `XP$(1);`, so it only has to cut the string at the right place.
+**Music while loading.** The tune plays on through a change of room. This needs a D32BASIC with
+[PR 37](https://github.com/NightIsland/D32BASIC/pull/37): on one without it, a note hangs while a file is read. The shared sound lines have
+a way round that (8640 fades the tune, 8660 waits, 8670 goes on from the same phrase), which Tansy used before.
 
-**A pause that is meant.** A sudden silence and a still picture look like a crash. So the dark closes in from the edges while the tune fades
+**A pause that is meant.** A sudden silence and a still picture look like a crash. So the dark closes in from the edges
 (5430), the new room's name comes up, and Tansy walks on the spot. Nothing can move during a read, so line 5480 gives her one step
 between two reads. `FLREAD` opens the file again for every line, up to 94 times a room, so the lines are now few and as long as a string can be:
-14 to 20 a room. The tune starts again as soon as the last file is closed, before the room has been drawn.
+14 to 20 a room.
 
 **The bell** is `CLOCH.WAV`. `make/cloch.py` makes it from eleven plain tones, each fading at its own speed. It is in G, like the
 tunes. It takes 32K, and if there is no room for it the game goes on without it (line 34). On screen the bell has three pictures: hanging straight, which is
