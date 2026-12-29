@@ -153,6 +153,7 @@ The Dragon was made in Wales, so there is a little Welsh, and what it means is a
 | | |
 |---|---|
 | cloch | bell. Cloch is the name of the one under the hill |
+| Cloch dan y bryn | the bell under the hill, as in the title |
 | huno | to sleep, in a slightly poetic way |
 | Mam-gu | Gran, as they say in the south |
 | bore da | good morning |

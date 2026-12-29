@@ -29,7 +29,7 @@ room 1 | The cottage
     needs mushroom sets tea clears mushroom : A redcap! Give it here. Hot water, a pinch of pepper...
       + There. Wake-up tea. One sip would raise a stone. Mind, it is hot.
     needs wil-found unless picked : Asleep across the path? He needs my wake-up tea. Bring me a redcap. They grow in the glade past the standing stones.
-    unless met-gran sets met-gran : Cloch has stopped. That's the old bell under the hill. It has rung for a thousand years, and it keeps the wood awake.
+    unless met-gran sets met-gran : Cloch has stopped. Cloch dan y bryn, the old bell under the hill. It has rung for a thousand years, and it keeps the wood awake.
       + Now the birds are asleep, and the brook, and soon I will be too. Somebody has to go and see.
       + Do up your golden buttons, child. Botymau Euraid: that is the tansy, the flower you are named after. Now, take the door behind me.
     : Go through the wood, dear, and over the brook. Old Bram has... has the... zzz.
