@@ -7,8 +7,8 @@ by anyone who wants to make their own, and to find out what it still needs.
 
 | Game | Folder | State |
 |---|---|---|
-| Quiver, an arrows puzzle | [arrows](arrows/DESIGN.md) | played on a KS3 Next. The new music is not heard on one yet, and needs D32BASIC newer than 2.0 |
-| Trinket, a match-3 puzzle | [match3](match3/DESIGN.md) | played on a KS3 Next. The new music is not heard on one yet, and needs D32BASIC newer than 2.0 |
+| Quiver, an arrows puzzle | [arrows](arrows/DESIGN.md) | played on a KS3 Next. The music needs D32BASIC newer than 2.0 |
+| Trinket, a match-3 puzzle | [match3](match3/DESIGN.md) | played on a KS3 Next. The music needs D32BASIC newer than 2.0 |
 | Talking Android Attack | [android](android/DESIGN.md) | played on a Next. Needs D32BASIC newer than 2.0, for the speech |
 | Wren, a runner | [runner](runner/DESIGN.md) | played on a Next. Needs D32BASIC newer than 2.0, for the music |
 | Cinder, a maze chase | [maze](maze/DESIGN.md) | played on a Next. Needs D32BASIC newer than 2.0, for the music |

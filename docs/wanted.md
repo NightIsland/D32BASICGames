@@ -1,226 +1,134 @@
 # What D32BASIC needs
 
-What the games have found missing in D32BASIC 2.0. This is the list to build the
-"Game Creator" edition from. Add to it whenever a game has to work round something:
-say what, which game, and what you did instead.
+What eight games found missing in D32BASIC, most useful first. It is the list to build the "Game Creator" edition from.
 
-## Sound
+Checked on 29 December 2026 against D32BASIC's main (`eb6f8fc`), which is to be version 2.1. What can be tried in a line or two was tried in jnext. The rest comes from the games
+and the documentation. Times are for core 3.03, which is a KS3's speed. 2.1 has much of the first list: see [what is done](#done-since-20).
 
-The games asked for sound that goes on while the program runs. The D32BASIC after 2.0 has it,
-and Talking Android Attack was the first to use it.
+Where a line of BASIC is given for something new, it only shows what a game would like to write. The real
+statement may be better in another shape. As always, it should be something a Dragon refuses.
 
-| Need | For | Now |
+Found something else? Add it here: what is missing, which game, and what you did instead.
+
+## The list
+
+| | Wanted | Who would gain |
 |---|---|---|
-| Start an effect and carry on at once | every game | `ZXPLAY`. On 2.0, Quiver and Trinket play one shortest note each time round the loop, so a second sound cuts off the first |
-| Music that repeats by itself, with effects over it | maze game, shooter, runner | `ZXPLAY` with `R`, and a voice left over |
-| Noise, for shots and blasts | every game | `S` in a `ZXPLAY` string |
-| Samples, for speech over the effects | Talking Android Attack | `ZXSAMPLE` |
-| Stop one sound, or all | losing a life, leaving a room | `ZXPLAY ,""` with an empty string for the voice, `ZXSAMPLE OFF` |
-| Ask if a sound is still playing | not cutting off speech | `ZXBUSY` |
-| Let an important sound replace a lesser one | explosions over footsteps | two lines of BASIC, see [making games](making-games.md#sound) |
-| Tunes loaded from the SD card | all | strings in the program only |
+| [1](#1-more-voices-for-effects) | More voices for effects | Cinder, Brock, Wren, Hollow Moon |
+| [2](#2-tunes-that-pause-fade-and-change-speed) | Tunes that pause, fade and change speed | Cinder, Hollow Moon, Tansy, Quiver, Trinket |
+| [3](#3-recorded-sound) | Recorded sound: volume, and two at once | Talking Android Attack, Brock |
+| [4](#4-scrolling-that-runs-by-itself) | Scrolling that runs by itself | Hollow Moon, Wren |
+| [5](#5-groups-of-sprites-and-more-pictures) | Groups of sprites, and more pictures | Wren, Tansy, Brock |
+| [6](#6-the-mouse) | A mouse pointer that moves by itself, and clicks that aren't lost | Quiver, Trinket |
+| [7](#7-files) | Listing the files, and reading many lines | Brock, Tansy |
+| [8](#8-speed) | Many things in one statement, and arrays of whole numbers | Quiver, Trinket, Brock, Cinder |
 
-Still missing, most useful first:
+There are also [small things](#small-things), each worth a line or two in several games.
 
-* **A volume for `ZXSAMPLE`.** The balance between speech and effects can only be set by
-  making the files again.
-* **Two samples at once.** Speech and a recorded explosion can't overlap, so Android Attack's
-  blasts are made with `ZXPLAY`. In Brock a thud would cut off a burst, so it is left out if anything is playing.
-* **Music that keeps playing while a file is read or written.** Interrupts are off for each call to the card, so most frames go
-  uncounted, and the note that is sounding hangs until the file is done. Ian heard it in Tansy, Quiver and Trinket. Stopping the sound
-  dead is no cure: with a still picture it seems like a crash. So each game has to end its tune gently, and show that it is loading.
-  [D32BASIC PR 37](https://github.com/NightIsland/D32BASIC/pull/37) does it: after each call to the card the notes get the frames they missed.
-  `TIMER` still stands still meanwhile, and `ZXSAMPLE` pauses.
-* **Notes that fade or slide.** A falling shot is a row of short notes, and a dying blast a row of
-  volumes. An envelope in the string would make them shorter, smoother and quicker to start.
-* **More voices for effects.** Music on two voices leaves one. In Cinder coins come up to nine
-  times a second, so while you eat, an empty suit running isn't heard. Brock has eight effects on that one voice. The third AY chip is free.
-* **Changing the tempo of a tune that is playing.** Cinder's chase gets quicker as the coins run
-  out. Its tune is four strings, and the program starts each when it is due, with the lengths of the notes
-  in a variable. That works well, but the program has to count frames, and the change waits up to four
-  seconds for the end of a phrase.
-* **Stopping a tune and going on from the same place,** for Cinder's pepper tune and for pause. The
-  same four strings help: the chase goes on with the next phrase, not the same note.
-* **Any tempo with two voices.** A note lasts a whole number of frames, rounded up, so eighths and quarters
-  can drift apart. Carrying the part of a frame over to the next note would stop that. Cinder keeps
-  to lengths where the sums come out.
-* **A dotted pause, `P4.`,** is `?FC ERROR`, though a dotted length `L4.` is fine. The documentation
-  doesn't say. [Brock](../digger/DESIGN.md)'s tune has `P4P8`.
+## 1. More voices for effects
 
-### What Wren, the runner, uses and would use
+Music on two voices leaves one for all the effects. The third AY chip is free.
 
-Wren is written for the new `ZXPLAY`: a tune in voices 1 and 2 that repeats, and effects in voice 3, some of them
-noise. That covers most of what it needs, and sounds right on a real Next.
+* **Cinder:** coins come up to nine times a second, so while you eat, an empty suit running can't be heard.
+* **Hollow Moon:** there is a shot every quarter of a second, and each cuts off the end of a blast. It would also like an engine: a
+  quiet noise that goes on, whose pitch follows the ship.
+* **Wren:** a hit cuts off the swing that made it. Footsteps were left out, as they would always be cutting off something else.
+* **Brock** has eight effects on the one voice.
 
-| Music | Voices | Length | When |
-|---|---|---|---|
-| Title | 3 | 8 s, repeats | till fire |
-| One for each of four places | 2 | 8 bars, repeats | in play |
-| Beacon, game over, the end | 3 | 2 to 8 s, once | the game waits |
+Three more voices would be right. Two things would go well with them. They are conveniences, as BASIC can do both today:
 
-| Effect | How often | Matters |
-|---|---|---|
-| Footsteps, one sort for grass, snow and stone | 4 or 5 a second, all the time | least. Left out: they would always be cutting off or losing to the others |
-| Jump, swing of the staff | up to 2 a second | little |
-| Rock breaking, arrow or foe struck | every second or two | more |
-| Hurt, falling | now and then | most |
+* **How much an effect matters,** so that a lesser one doesn't cut it off. Each game now does this in
+  [two lines](making-games.md#sound) with `ZXBUSY(3)`.
+* **Effects made ready once** and started by number. Now the string is read each time, in just the frames that have most to do.
 
-* **More voices for effects.** A swing and what it hits come within a few frames of each other, and the hit cuts off the swing.
-  With footsteps, three voices of effects would be right beside two of music.
-* **Priority:** the game keeps its own note of how much the sound now playing matters, with `ZXBUSY(3)`. It is one line, so this is only a convenience.
-* **Samples:** shouts for Wren and for each sort of foe, a blow on wood, stone breaking: 0.2 to 0.5 s each, about 25K in all at
-  8,000 bytes a second. Not made yet. One sample at a time is enough.
+## 2. Tunes that pause, fade and change speed
 
-From Quiver and Trinket, which have a tune and effects and still run on 2.0, without the tune:
+* **Pause and go on.** After a pause, Hollow Moon's tune starts from its beginning. Cinder goes on with the next phrase, and Quiver and Trinket
+  work out from `TIMER` where they were. "Hold the music" and "go on" would replace all of that.
+* **Notes that fade.** Every note is as loud at its end as at its start, like an organ. It is heard most in slow, quiet tunes such as Tansy's. In effects, a dying blast is a row of
+  notes with falling volumes. A letter in the string that makes each note die away would do for both.
+* **Notes that slide.** A falling shot is now a row of short notes.
+* **A tempo that can change** while a tune plays. Cinder's chase gets quicker as the coins run out. It has to start each phrase itself, and
+  the change waits up to four seconds.
 
-* **Which D32BASIC is this?** They find out if there is `ZXPLAY` with a trick, see [SOUND.BAS](../shared/README.md#soundbas-lines-8200-to-8686).
-  A version number would be plain to read, and let a game use what is new and still run on what is old.
-* **Notes that fade,** as above, for music too. Every note is as loud at its end as at its start, like an organ, and a slow, quiet
-  tune is where that is heard most.
+## 3. Recorded sound
 
-### What Hollow Moon, the scrolling shooter, uses and would use
+* **A volume for `ZXSAMPLE`.** The balance between speech and effects can only be set by making the files again.
+* **Two at once.** Speech and a recorded explosion can't overlap, so Android Attack's blasts are made with `ZXPLAY`. In Brock a thud would cut off a burst, so
+  it is left out if anything is playing.
+* **Going on while the card is busy,** as `ZXPLAY` now does. A sound pauses until the file is done.
 
-It uses `ZXPLAY`: a tune of two voices for each stage and the title, and all effects on the third voice.
-Starting an effect was quick enough for a loop of one frame. What it would still use:
+## 4. Scrolling that runs by itself
 
-| Need | For |
-|---|---|
-| Effects on a chip of their own, two or three at once | a shot cuts off the end of a blast, and there is a shot every quarter of a second |
-| An importance for each effect | the program keeps it now, with `ZXBUSY(3)` |
-| An engine: a quiet noise that goes on, whose pitch follows the ship | climbing and falling. It needs a voice, and a way to change a note that is playing |
-| Sounds made ready once and started by number | the string is read each time, in the frames with most to do |
-| Pause and go on | H starts the tune from the beginning |
-| Change the tempo of what is playing | when fuel is low |
-| Samples: a blast, a crash, about 0.5 s each | not tried yet; `ZXSAMPLE` can do it |
+* **So many points a frame, from the interrupt,** for the tiles or for a band of the picture. If Hollow Moon's loop is late, the land stands still for a moment. That is the
+  only thing ever uneven in that game. It is rarer on 2.1: 10 to 17 late frames in a stage of 1,862.
+* **A tile map wider than the screen.** On 2.1 a clip window can hide the edges where new tiles are drawn, so this matters less than it did.
 
-* **A file that stays open.** `FLREAD` opens and closes the file for every line, which is slow for many lines. `OPEN "I"` and `LINE INPUT #-1`
-  open it once, but then `ZXLOAD` gives `?AO ERROR` until `CLOSE`, so a picture can't be loaded halfway through.
+## 5. Groups of sprites, and more pictures
 
-## Speed
+* **Groups.** Wren is six sprites, eight with her staff, and a foe is seven. Moving a figure as one would be one statement in place of
+  six or more. Since 2.1 that is for the sake of the listing, more than for speed.
+* **More pictures.** Wren uses 61 of the 64, and `GET` took a third of a frame when we measured it, so new ones can't be fetched during play. Sprites
+  of 16 colours would make room for 128.
+* **Sprites that move by themselves** for some frames, so far each time: falling rocks, arrows and shots.
 
-Measured with [tools/speed](../tools/speed/SPEED.BAS), see
-[making games](making-games.md#how-fast-it-is).
+## 6. The mouse
 
-* **`ZX` statements are slow beside sums:** a frame has room for about 33 sprite
-  moves, against 250 sums. Converting them, as sums already are, or moving many
-  sprites with one statement from arrays, would help every game.
-* **`ZXHIT`** manages about 13 a frame. One statement that checks a sprite against
-  a range of sprites would do for most games. Talking Android Attack asks `ZXHIT`
-  first and compares positions only when it says yes. But it gives only the
-  lowest sprite, so the program still has to go through them all then.
-* **Arrays** are about five times as slow as plain variables. Cinder has four lines that differ
-  only in a number, one for each knight, to keep out of arrays. Quicker arrays of whole
-  numbers would let that be one line in a loop, and better to read.
+* **A pointer that follows the mouse by itself.** Quiver moves a sprite to `JOYSTK(4),JOYSTK(5)` each time round, so the pointer is only as
+  smooth as the loop, and it stops while an arrow bumps.
+* **Clicks that wait to be asked for.** `JOYSTK(6)` and `(7)` only say what is down now. In Trinket a quick click while things fall is lost.
+* **The wheel.** No game needs it yet.
 
-* **Moving things in arrays:** in Quiver one flying arrow (a sprite move, one or two
-  `ZXCOPY`s and about 20 array sums) takes nearly a frame with the rest of the loop, and
-  four take 2.3 to 3.2. `DIM` for whole numbers only, quicker to reach, would help
-  every game that keeps its things in arrays.
-* **Many sprites from arrays:** with 20 boulders falling, Brock spends over a frame on every picture just giving them to
-  `ZXSPRITE` one by one, and so shows fewer pictures. One statement for "sprites 1 to n are at `X()`, `Y()`, with pictures
-  `P()`", or one that moves a sprite by itself for some frames, is what this game would gain most from.
-* **Searching arrays:** looking for rows of three in Trinket's 56 cells takes about two frames, after
-  every fall. The same whole-number arrays would help here.
-* **Many copies at once:** 14 trinkets vanishing are 14 `ZXCOPY`s for each picture, 1 frame on 3.03
-  and over 2 before. One statement that copies a list of boxes from arrays would do it.
-* **Wait for the frame:** games wait with `IF TIMER=T THEN` that line again. A statement that waits
-  for the next frame, or for a line of the picture, would be easier to read. It would also let
-  Trinket keep its copies clear of the line the TV is drawing: now and then a falling
-  column shows a tear for one frame.
+## 7. Files
 
-## Input
+`ZXERROR ON` in 2.1 deals with missing files and full cards, and `LOF` then says whether a file is there. What is left:
 
-* **The mouse as a pointer:** Quiver moves a sprite to `JOYSTK(4),JOYSTK(5)` each time
-  round, so the pointer is only as smooth as the loop, and it stops during a bump. A
-  sprite that follows the mouse by itself would fix that for every mouse game.
-* **Presses:** `JOYSTK(6)` and `(7)` only say what is down now, so a quick click during a
-  long statement is lost. One that remembers a press until it is asked would do. In Trinket, a
-  click while things fall is lost.
-* **Mouse wheel:** not read.
+* **Which files are there?** A program can't find out. Brock's editor has ten places with fixed names for that reason.
+* **Reading many lines.** `FLREAD` opens and closes the file for every line. `OPEN "I"` opens it once, but then `ZXLOAD` is `?AO ERROR` until `CLOSE`, so
+  a picture can't be loaded part-way through. Tansy packs each room into a few very long lines instead.
 
-## Drawing
+## 8. Speed
 
-* `ZXCOPY` and `PCOPY` can name their screens. `ZXPRINT`, `LINE` and `PPOINT` can't, so
-  Quiver changes `PMODE 6,2` and back to keep its hidden picture up to date.
-* `ZXPRINT` has one size of letter. Quiver's title is a picture for that reason, and
-  Trinket's big numbers are copied from its sheet.
+2.1 made the `ZX` statements two to five times as fast, so these matter much less than they did:
 
-## Files
-
-* Quiver finds out if its save file is there by writing nothing to it and asking its
-  `LOF`. A plain "is there a file?" would be easier to read and to teach.
-* `ERROR GOTO` clears the `GOSUB` stack, so a subroutine can't handle its own errors
-  and return. A full or protected SD card stops the game when it saves.
-* There is no way for a program to list the files on the card. Brock's editor has ten places with fixed names for that
-  reason, and tries to open each at the start. Opening one that isn't there, or asking its `LOF`, is error 160.
-* An error that `ERROR GOTO` catches still prints an empty line, brings back the text screen and turns off tiles and sprites, so Brock's title vanished when it
-  looked for level files that weren't there. It now looks before it shows the title, and after other errors it puts the
-  screen back. An error that is caught could leave the screen alone.
-* Because of that `GOSUB` stack, Brock's editor and menu are written with `GOTO`, and a number says which part was
-  running when an error came. That is the least readable thing in its listing.
-
-## Scrolling
-
-From Hollow Moon, which scrolls land and three bands of picture at 50 pictures a second.
-
-* **Scrolling that goes on by itself.** One statement to move the tiles, or a band of the picture, so many points a frame from
-  the interrupt. A loop that is late would no longer make the land stand still, which is the only
-  thing that is ever uneven in this game, and it would save a tenth of each frame.
-* **Several Copper changes at once.** Each `ZXSCROLL` and `ZXCOPPER` makes the whole Copper program again. A way to give two or three and
-  make it once would halve the cost.
-* **A tile map wider than the screen,** or a way to hide the points at the sides. The game covers 8 points at each side with 16 sprites,
-  and a new column can only be drawn while it is under them. `ZXREG` can set the hardware's clip window,
-  but every `ZXSCROLL` sets it back.
-* **A column of tiles from a string,** as `ZXTILE (x,y),a$` does for a row.
-* **`ZXPALETTE` for many colours** at once, from a string or an array. While the Copper runs each one waits a frame, so a
-  fade of 48 colours takes 48 frames.
-* **Fractions in `ZXSPRITE` and `ZXMAP`** cost about .08 of a frame for each number. Converting them quickly, or converting these statements to
-  code as sums are, would help every game more than anything else here.
-* **Copper scrolling:** each `ZXCOPPER y,ZXSCROLL` is a twentieth of a frame, as the whole Copper list is made again. Wren moves one of its
-  three bands a frame. Changing only the value would let every band move every frame.
-* **`ZXSCROLL` while the Copper is scrolling** acts at once, and `ZXSCROLL (x,y),1` sets the picture's scrolling again too, not only
-  the tiles'. If the screen is part-way down, a band jumps for one picture. It showed on the KS3 as a flicker every few seconds in
-  Wren. `ZXCOPPER 0,ZXSCROLL (x,y),1` avoids it, two frames later. It would be better if `ZXSCROLL` waited for the frame, or left
-  the other layer alone, and the documentation should say so.
-
-## Sprites and tiles
-
-* **Big figures:** Wren is six sprites, eight with her staff, and a foe seven. Moving one as a group would be one
-  statement in place of six, for the two dearest lines in the game.
-* **More pictures:** the runner uses 61 of the 64. New ones can't be fetched during play, as `GET` takes a third of a frame.
-  Sprites of 16 colours would give 128.
-
-* **`ZXCOPPER` with `ZXPALETTE` changes only the picture's colours,** not those of
-  tiles or sprites, and the documentation doesn't say so. Talking Android Attack wanted
-  the words below the room in another colour, and has a second set of letter tiles
-  for it instead.
-* **`ZXTILE (x,y),a$` has no colour.** With `ZXTILE`'s b after the string, one set of letters
-  would do for every colour.
-* **Another set of colours for a sprite:** Brock's four parts of the hill change the picture's colours, not the
-  creatures'. The Next can shift the colours of each sprite by a number, so one picture could serve for several kinds of creature.
-
-The rest are read from the documentation. No game has needed them yet.
-
-* Groups of sprites that move as one. A 32x32 character is four sprites now.
-* More than 64 sprite pictures. A 32x32 character uses four for each frame of its
-  animation, so 16 frames fill them.
-* Sprites that move or animate by themselves.
-* Loading the Next's own sprite, tile and map files.
-* Tile maps bigger than the screen's 40x32, for the scrolling games.
-
-* **Sprites in other colours.** Cinder's knights are four sets of six pictures that differ mostly in
-  colour. The hardware can move a sprite's colours by 16, 32 and so on, but `ZXSPRITE` can't ask for it, as `ZXTILE`
-  can. With that, 24 of its 60 pictures could be 6, plus the crests.
-* **Order of sprites:** a higher number is in front, which the documentation doesn't say. Cinder's gate towers depend on it.
-
-## Pictures and files
-
-* **`ZXCOPY` that cuts at the edges.** A box that is partly off its own screen is `?FC ERROR`, so Tansy cuts every
-  box itself, in six lines for each figure.
-* **`ZXCOPY` with a third picture,** or a list of copies: Tansy puts each figure together from three or four, and reading the statements costs more than the copying.
-* **Several `ZXMAP` cells at once,** such as "is any of these # ", would make walking and sliding one question in place of four.
+* **Many sprites from arrays,** in one statement: "sprites 1 to n are at `X()`, `Y()`, with pictures `P()`". Brock would use it for twenty falling boulders.
+* **A list of copies** from arrays, for Trinket's vanishing trinkets and Tansy's figures.
+* **Arrays of whole numbers,** quicker to reach. `X(A)=X(A)+Y` is still a third as quick as `X=X+Y`: 111 a frame against 333. Quiver moves its arrows, and Trinket looks for rows of three, in arrays.
+* **`ZXHIT` for a range:** does sprite s touch any of sprites a to b, and which? A frame has room for 34 `ZXHIT`s, and each gives only the lowest sprite it touches.
 
 ## Small things
 
-* `PLAY` with a string of nothing but spaces is `?FC ERROR`. The game uses a short pause, `P99`.
-  It may be what a Dragon does too; not checked.
+* **`ZXPRINT`, `LINE` and `PPOINT` on a named screen,** as `ZXCOPY` has. Quiver changes `PMODE 6,2` and back to draw out of sight.
+* **Bigger letters in `ZXPRINT`.** Titles and big numbers are pictures now.
+* **`TIMER` that a wait can trust.** `100 IF TIMER<T THEN 100` stops for ever if `TIMER` goes back to 0 meanwhile, as it does after 22 minutes. Four games did that after a long
+  pause. `WAIT 20` waits for the next frame, but a loop also has to know when it is late.
+* **Waiting for a line of the picture,** to cure a tear that Trinket sometimes shows in a falling column. `ZXREG(31)` can be asked for the line, which may do: not tried.
+* **A string of spaces** in `PLAY` or `ZXPLAY` is `?FC ERROR`. An empty one is fine. A Dragon may do the same with `PLAY`: not checked.
+
+## For later
+
+No game has needed these yet: loading the Next's own sprite, tile and map files, and sprites that change their pictures by themselves.
+
+## Done since 2.0
+
+The games asked for all of these. The first five are in use. The rest came with 2.1, and no game uses them yet.
+
+| Wanted | Now |
+|---|---|
+| Effects and music while the program runs, that repeat | `ZXPLAY`, with `R` |
+| Noise, for shots and blasts | `S` in a `ZXPLAY` string |
+| Speech and other recorded sound | `ZXSAMPLE` |
+| Stopping one sound, or asking if it has ended | an empty string, `ZXSAMPLE OFF`, `ZXBUSY` |
+| Music that goes on while files are read or written | `ZXPLAY` does. On a KS3 there are very small hiccups while a picture is saved. `TIMER` still stands still while the card is busy |
+| Quicker `ZX` statements | in a frame, 200 sprite moves (42 before), 250 `ZXMAP`s (53), 200 `ZXTILE`s (48), 71 small `ZXCOPY`s (20) and 34 `ZXHIT`s (16) |
+| Quicker arrays | 111 sums a frame (67 before) |
+| Errors that keep the picture and the `GOSUB`s, and "is there a file?" | `ZXERROR ON`, then `ZXERROR(0)`, for errors with files |
+| Which D32BASIC is this? | `ZXVER` is 2.1. In 2.0 it reads as 0 |
+| Sprites in other colours | `ZXSPRITE s,(x,y),p,f,b` |
+| Copies from boxes partly off the screen | `ZXCOPY` cuts them |
+| Voices in step at any tempo, and dotted rests | `ZXPLAY` does both |
+| Colours for a string of tiles, and columns of tiles | `ZXTILE (x,y),a$,f,b` and `ZXTILE (x1,y1)-(x2,y2),a$` |
+| Many colours in one statement | `ZXPALETTE c,a$` |
+| Quicker Copper changes | a new value for something already set is changed in place |
+| `ZXSCROLL` that leaves the rest alone, and hidden edges | it does. The documentation gives the `ZXREG` line for a clip window |
+| Facts missing from the documentation | all four are there |

@@ -41,28 +41,32 @@ emulator, and the second a real KS3 Next. jnext's `--speed` gives the KS3's numb
 for the three it puts a little higher: 19, 20 and 1.7 for the 32x32 copies and
 `PCOPY`. So it is a good guide to speed.
 
-| Statement | Core before 3.03 (jnext) | Core 3.03 (KS3) |
-|---|---|---|
-| X=X+Y | 250 | 333 |
-| X(A)=X(A)+Y | 53 | 67 |
-| IF X=Y THEN | 500 | 1000 |
-| MOVE A SPRITE | 33 | 42 |
-| ZXHIT | 13 | 16 |
-| ZXMAP | 42 | 53 |
-| ZXTILE ONE CELL | 37 | 48 |
-| JOYSTK | 83 | 100 |
-| ZXKEY | 45 | 59 |
-| ZXCOPY 16X16 SEE-THROUGH | 11 | 20 |
-| ZXCOPY 32X32 SEE-THROUGH | 7 | 18 |
-| ZXCOPY 32X32 SOLID | 7 | 19 |
-| ZXPRINT 8 LETTERS | 2.7 | 3.3 |
-| SHORTEST PLAY | 1 | 1 |
-| PCOPY PMODE 6 | 0.6 | 1.3 |
-| ZXPALETTE | 32 | 40 |
-| GOSUB AND RETURN | 500 | 1000 |
+| Statement | Core before 3.03 (jnext) | Core 3.03 (KS3) | D32BASIC 2.1, core 3.03 (jnext) |
+|---|---|---|---|
+| X=X+Y | 250 | 333 | 333 |
+| X(A)=X(A)+Y | 53 | 67 | 111 |
+| IF X=Y THEN | 500 | 1000 | 500 |
+| MOVE A SPRITE | 33 | 42 | 200 |
+| ZXHIT | 13 | 16 | 34 |
+| ZXMAP | 42 | 53 | 250 |
+| ZXTILE ONE CELL | 37 | 48 | 200 |
+| JOYSTK | 83 | 100 | 200 |
+| ZXKEY | 45 | 59 | 59 |
+| ZXCOPY 16X16 SEE-THROUGH | 11 | 20 | 71 |
+| ZXCOPY 32X32 SEE-THROUGH | 7 | 18 | 50 |
+| ZXCOPY 32X32 SOLID | 7 | 19 | 56 |
+| ZXPRINT 8 LETTERS | 2.7 | 3.3 | 3.3 |
+| SHORTEST PLAY | 1 | 1 | 1 |
+| PCOPY PMODE 6 | 0.6 | 1.3 | 1.7 |
+| ZXPALETTE | 32 | 40 | 48 |
+| GOSUB AND RETURN | 500 | 1000 | 500 |
 
-What that means:
+The first two columns are from D32BASIC before 2.1. `IF` and `GOSUB` are too quick to measure well: 500 and 1000 are one step apart.
 
+What that means (the figures below were measured before 2.1, which leaves more room):
+
+* **Never count on the loop taking a certain time.** Tansy's creatures took at least one step each time round, and ran much too fast when 2.1 made the loop quicker.
+  Go by `TIMER`, and if it is too early for a step, take none.
 * Aim for 25 pictures a second, two frames each. `TIMER` keeps the time:
   `100 IF TIMER<T THEN 100 ELSE T=TIMER+2`. Put `TIMER=0:T=2` at the start of each
   level: it goes back to 0 after 65535, about 22 minutes, and the line would wait for ever.
@@ -122,15 +126,14 @@ For D32BASIC newer than 2.0. `ZXPLAY` and `ZXSAMPLE` play while the program carr
 * **Start every effect with `S`, `T`, `L`, `V` and `O`.** They are kept from one `ZXPLAY`
   to the next, `T` for all the voices, so an effect that leaves one out changes with
   whatever came before it.
-* **End the music before you use the card.** While a file is read or written the notes don't change, so
-  the one that is sounding hangs until it is done. Before `ZXLOAD`, `FLREAD`, `FWRITE` or `OPEN`, let a short tune end
-  (`855 IF ZXBUSY(3) THEN 855`), or end a long one with a chord that dies away, as line 980 of [Wren](../runner/WREN.BAS) does.
-  Sound that just stops over a still picture seems like a crash, so put up a sign as well if it takes long enough to notice.
+* **Music while the card is busy.** On D32BASIC after 2.0 the tune plays on while a file is read or written, since the end of December 2026.
+  Builds a day older hold the last note until the file is done, so there a game has to end its tune first, as line 980 of [Wren](../runner/WREN.BAS) does.
+  If a load takes long enough to notice, put up a sign, or it seems like a crash.
 * **Look after music that `R` repeats** by asking `ZXBUSY(1)` now and then, and start it if it
   has stopped. A tune that plays once can then use the voice first.
 * **Cut a tune into phrases** if it must change speed, or be picked up again later. Start each phrase
   when it is due, at the speed of the moment. [Cinder](../maze/DESIGN.md#music-and-effects) does.
-* **Choose tempos at which two voices stay together.** A note lasts a whole number of frames,
+* **Choose tempos at which two voices stay together,** if the game should sound right before 2.1, which keeps them in step at any tempo. There a note lasts a whole number of frames,
   rounded up, so at `T5` two eighths take 14 frames and a quarter 13. With `T1`, notes of `L22`, `L26` and
   `L32` take 12, 10 and 8 frames, and notes of half those numbers exactly twice as long.
 * **Start an effect only when the frame has time left,** else in the next one:
