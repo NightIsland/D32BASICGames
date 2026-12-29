@@ -90,7 +90,7 @@ sounds it always had. The program finds out by itself.
 | 6000-6220 | shared: [grid](../shared/README.md#gridbas-lines-6000-to-6220) |
 | 7000-7420 | shared: [pointer](../shared/README.md#pointerbas-lines-7000-to-7420) |
 | 8000-8110 | shared: [save](../shared/README.md#savebas-lines-8000-to-8110) |
-| 8200-8630 | shared: [sound](../shared/README.md#soundbas-lines-8200-to-8630), and the wait for the next frame |
+| 8200-8686 | shared: [sound](../shared/README.md#soundbas-lines-8200-to-8686), and the wait for the next frame |
 
 The main variables:
 

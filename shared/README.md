@@ -60,7 +60,7 @@ up to 255 characters.
 | `GOSUB 8000` | `FL$` the file's name, `SZ` the string's length | gives `SV$`, or `""` if there is no file yet, or it is shorter |
 | `GOSUB 8100` | the same, and `SV$` | writes it |
 
-## SOUND.BAS, lines 8200 to 8630
+## SOUND.BAS, lines 8200 to 8686
 
 Music that goes on under the effects, with `ZXPLAY`. On D32BASIC 2.0, which has no `ZXPLAY`, there is no music, and an
 effect is a row of short notes played one a frame. All the game's sound starts here, so nothing else has to know
@@ -75,6 +75,8 @@ which it is.
 | `GOSUB 8470` | `J` | waits `J` frames |
 | `GOSUB 8500` | `TN` | plays tune `TN` round and round. If it is playing already it just goes on |
 | `GOSUB 8540` | | stops the tune |
+| `GOSUB 8640` | | silences everything. Call it before reading or writing the card, when the notes stand still and one would hang |
+| `GOSUB 8670` | `TN` | call it after. The same tune goes on from the nearest phrase; another one starts from its beginning |
 | `GOSUB 8570` | `N` | plays tune `N` once, with all three voices, in place of the other one |
 | `GOSUB 8600` | `A$`, from `INKEY$` | S turns all sound on or off, T the tune |
 
@@ -85,6 +87,11 @@ After the first call, make the strings:
 | `S$(z)` | effect `z`. 1 matters least. Start each with `S`, `T`, `L`, `V` and `O` | notes of three letters each, `O3CO3E`, or empty for none |
 | `U$(n,0)` and `U$(n,1)` | the two voices of tune `n`, the same length, ending in `R` | |
 | `U$(n,0)` to `U$(n,2)` | three voices to play once, without `R` | the same, for `PLAY` |
+| `ZL(n)` | the frames that one phrase of tune `n` takes | |
+
+For 8670, make each tune only of phrases, equally long in both voices, each written with 7 letters, such as `XP$(1);`, and nothing
+else after the first but the `R`. Each phrase sets its own `O` and `L`. What 8670 plays has no `R`, so call `GOSUB 8500` in the main loop: when it ends,
+the whole tune starts. Start an effect after 8640 and 8670, not before, or it is cut off.
 
 `python3 tools/tunes.py` plays them all to the end, and says if the voices of a tune are not the same length.
 
@@ -92,4 +99,4 @@ How does it find out if there is `ZXPLAY`? To D32BASIC 2.0, `ZXBUSY(3)` is an ar
 letters count, so it is `ZX(3)`. Put a 1 there and look: 2.0 gives back the 1. A newer one says that voice 3 is not
 playing, 0. `ERROR GOTO` would do too, but an error clears the screen and forgets every `GOSUB`.
 
-It uses `A$`, `EQ`, `HS`, `J`, `MU`, `N`, `SO`, `SP`, `SQ$`, `T`, `TN`, `TP`, `Z` and `ZX()`.
+It uses `A$`, `EQ`, `HS`, `J`, `MU`, `N`, `SO`, `SP`, `SQ$`, `T`, `TN`, `TP`, `Z`, `ZA`, `ZB`, `ZE`, `ZK`, `ZL()`, `ZN`, `ZS`, `ZT` and `ZX()`, and `B$`.

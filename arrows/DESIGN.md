@@ -70,7 +70,7 @@ You can choose the next arrow while others are still flying, up to eight at once
 | 6000-6220 | shared: [grid](../shared/README.md#gridbas-lines-6000-to-6220) |
 | 7000-7420 | shared: [pointer](../shared/README.md#pointerbas-lines-7000-to-7420) |
 | 8000-8110 | shared: [save](../shared/README.md#savebas-lines-8000-to-8110) |
-| 8200-8630 | shared: [sound](../shared/README.md#soundbas-lines-8200-to-8630), and the wait for the next frame |
+| 8200-8686 | shared: [sound](../shared/README.md#soundbas-lines-8200-to-8686), and the wait for the next frame |
 
 The main variables:
 
@@ -141,13 +141,17 @@ for it on purpose.
 `ZXPLAY` starts a sound and carries straight on, and it has three voices. The tune has voices 1 and 2,
 and the effects have voice 3, so an arrow never makes a hole in the tune.
 
-A tune is built like a song. `P$(5)` is 8 bars, `P$(6)` the same changed a little, and `P$(7)` 8 bars of
-something else. `X` in a string plays another string, so line 5440 only has to say 5, 6, 7, 6. `R` at the end
+A tune is built like a song, from phrases of 4 bars. `Q$(1)` and `Q$(2)` are the first part, `Q$(3)` and `Q$(4)` the same changed a
+little, and `Q$(5)` and `Q$(6)` something else. `X` in a string plays another string, so line 5440 only has to say which comes when. `R` at the end
 means round and round. The second voice does the same with its own phrases, the chords. Each voice repeats by itself, so
 the two must be exactly as long as each other: `python3 tools/tunes.py` plays them to the end and says.
 
 There are two tunes. The title and the page of levels have a jig, and it goes on from one to the other. The levels' own
 is slow and quiet, as you may be thinking for a long time.
+
+While the SD card is read, everything else stands still, the tune too, and the note that is playing would hang until it's done. So the
+game goes quiet before it reads a level (line 3018). When you start a level again, the tune then goes on from the phrase
+it had come to. The phrases are all as long as each other, so the time says which one that is.
 
 Effects are numbered by how much they matter, from an arrow being drawn (1) to the last star (11). A new one
 doesn't cut off one with a higher number.

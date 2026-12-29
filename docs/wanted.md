@@ -68,7 +68,7 @@ noise. That covers most of what it needs, and sounds right on a real Next.
 
 From Quiver and Trinket, which have a tune and effects and still run on 2.0, without the tune:
 
-* **Which D32BASIC is this?** They find out if there is `ZXPLAY` with a trick, see [SOUND.BAS](../shared/README.md#soundbas-lines-8200-to-8630).
+* **Which D32BASIC is this?** They find out if there is `ZXPLAY` with a trick, see [SOUND.BAS](../shared/README.md#soundbas-lines-8200-to-8686).
   A version number would be plain to read, and let a game use what is new and still run on what is old.
 * **Notes that fade,** as above, for music too. Every note is as loud at its end as at its start, like an organ, and a slow, quiet
   tune is where that is heard most.
