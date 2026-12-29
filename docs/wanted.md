@@ -26,6 +26,10 @@ Still missing, most useful first:
   making the files again.
 * **Two samples at once.** Speech and a recorded explosion can't overlap, so Android Attack's
   blasts are made with `ZXPLAY`. In Brock a thud would cut off a burst, so it is left out if anything is playing.
+* **Silence while a file is read or written.** Interrupts are off for each call to the card, so the note that is sounding
+  hangs until the file is done. Ian heard it in Tansy, Quiver and Trinket as rooms and levels load. Every game has to stop its music
+  first. If D32BASIC turned the volumes down when a file is started and up again after it, and the tune
+  went on from there, no program would need to think of it.
 * **Notes that fade or slide.** A falling shot is a row of short notes, and a dying blast a row of
   volumes. An envelope in the string would make them shorter, smoother and quicker to start.
 * **More voices for effects.** Music on two voices leaves one. In Cinder coins come up to nine
