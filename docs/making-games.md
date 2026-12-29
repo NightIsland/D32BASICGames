@@ -29,6 +29,8 @@
 * Any error, even one that `ERROR GOTO` catches, brings back the text screen and turns tiles and sprites off.
   Put them back with `SCREEN 1` and `ZXTILE ON`.
 * `INKEY$` waits before repeating. Use `ZXKEY` for held keys.
+* `TIMER` goes back to 0 after 65535, which is 22 minutes. `IF TIMER<T` can then wait for ever, so put it to 0
+  at the start of each level and after a pause.
 * Fire buttons are `JOYSTK(7)`. `JOYSTK(0)` and `(1)` only give 0, 31 or 63.
 
 ## How fast it is
@@ -120,6 +122,10 @@ For D32BASIC newer than 2.0. `ZXPLAY` and `ZXSAMPLE` play while the program carr
 * **Start every effect with `S`, `T`, `L`, `V` and `O`.** They are kept from one `ZXPLAY`
   to the next, `T` for all the voices, so an effect that leaves one out changes with
   whatever came before it.
+* **End the music before you use the card.** While a file is read or written the notes don't change, so
+  the one that is sounding hangs until it is done. Before `ZXLOAD`, `FLREAD`, `FWRITE` or `OPEN`, let a short tune end
+  (`855 IF ZXBUSY(3) THEN 855`), or end a long one with a chord that dies away, as line 980 of [Wren](../runner/WREN.BAS) does.
+  Sound that just stops over a still picture seems like a crash, so put up a sign as well if it takes long enough to notice.
 * **Look after music that `R` repeats** by asking `ZXBUSY(1)` now and then, and start it if it
   has stopped. A tune that plays once can then use the voice first.
 * **Cut a tune into phrases** if it must change speed, or be picked up again later. Start each phrase
@@ -187,6 +193,7 @@ Another, when the Copper scrolls a picture in bands: use `ZXCOPPER 0,ZXSCROLL` f
     python3 tools/play.py android --shot 500,1500      # run it, take pictures
     python3 tools/play.py android --script moves.jds   # with a joystick
     python3 tools/play.py android --speed              # as core 3.03
+    python3 tools/tunes.py                             # every tune of Quiver and Trinket, to its end
 
 `play.py` prints what BASIC prints and fails if there was an error. Look at the
 pictures: a program can run without errors and still look wrong. Run both with

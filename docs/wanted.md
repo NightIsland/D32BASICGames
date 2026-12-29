@@ -11,7 +11,7 @@ and Talking Android Attack was the first to use it.
 
 | Need | For | Now |
 |---|---|---|
-| Start an effect and carry on at once | every game | `ZXPLAY`. On 2.0, Quiver plays one shortest note each time round its loop, and Trinket does while trinkets fall, so a second sound cuts off the first |
+| Start an effect and carry on at once | every game | `ZXPLAY`. On 2.0, Quiver and Trinket play one shortest note each time round the loop, so a second sound cuts off the first |
 | Music that repeats by itself, with effects over it | maze game, shooter, runner | `ZXPLAY` with `R`, and a voice left over |
 | Noise, for shots and blasts | every game | `S` in a `ZXPLAY` string |
 | Samples, for speech over the effects | Talking Android Attack | `ZXSAMPLE` |
@@ -26,6 +26,11 @@ Still missing, most useful first:
   making the files again.
 * **Two samples at once.** Speech and a recorded explosion can't overlap, so Android Attack's
   blasts are made with `ZXPLAY`. In Brock a thud would cut off a burst, so it is left out if anything is playing.
+* **Music that keeps playing while a file is read or written.** Interrupts are off for each call to the card, so most frames go
+  uncounted, and the note that is sounding hangs until the file is done. Ian heard it in Tansy, Quiver and Trinket. Stopping the sound
+  dead is no cure: with a still picture it seems like a crash. So each game has to end its tune gently, and show that it is loading.
+  [D32BASIC PR 37](https://github.com/NightIsland/D32BASIC/pull/37) does it: after each call to the card the notes get the frames they missed.
+  `TIMER` still stands still meanwhile, and `ZXSAMPLE` pauses.
 * **Notes that fade or slide.** A falling shot is a row of short notes, and a dying blast a row of
   volumes. An envelope in the string would make them shorter, smoother and quicker to start.
 * **More voices for effects.** Music on two voices leaves one. In Cinder coins come up to nine
@@ -65,6 +70,13 @@ noise. That covers most of what it needs, and sounds right on a real Next.
 * **Priority:** the game keeps its own note of how much the sound now playing matters, with `ZXBUSY(3)`. It is one line, so this is only a convenience.
 * **Samples:** shouts for Wren and for each sort of foe, a blow on wood, stone breaking: 0.2 to 0.5 s each, about 25K in all at
   8,000 bytes a second. Not made yet. One sample at a time is enough.
+
+From Quiver and Trinket, which have a tune and effects and still run on 2.0, without the tune:
+
+* **Which D32BASIC is this?** They find out if there is `ZXPLAY` with a trick, see [SOUND.BAS](../shared/README.md#soundbas-lines-8200-to-8686).
+  A version number would be plain to read, and let a game use what is new and still run on what is old.
+* **Notes that fade,** as above, for music too. Every note is as loud at its end as at its start, like an organ, and a slow, quiet
+  tune is where that is heard most.
 
 ### What Hollow Moon, the scrolling shooter, uses and would use
 
