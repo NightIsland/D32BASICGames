@@ -122,10 +122,9 @@ For D32BASIC newer than 2.0. `ZXPLAY` and `ZXSAMPLE` play while the program carr
 * **Start every effect with `S`, `T`, `L`, `V` and `O`.** They are kept from one `ZXPLAY`
   to the next, `T` for all the voices, so an effect that leaves one out changes with
   whatever came before it.
-* **End the music before you use the card.** While a file is read or written the notes don't change, so
-  the one that is sounding hangs until it is done. Before `ZXLOAD`, `FLREAD`, `FWRITE` or `OPEN`, let a short tune end
-  (`855 IF ZXBUSY(3) THEN 855`), or end a long one with a chord that dies away, as line 980 of [Wren](../runner/WREN.BAS) does.
-  Sound that just stops over a still picture seems like a crash, so put up a sign as well if it takes long enough to notice.
+* **Music while the card is busy.** On D32BASIC after 2.0 the tune plays on while a file is read or written, since the end of December 2026.
+  Builds a day older hold the last note until the file is done, so there a game has to end its tune first, as line 980 of [Wren](../runner/WREN.BAS) does.
+  If a load takes long enough to notice, put up a sign, or it seems like a crash.
 * **Look after music that `R` repeats** by asking `ZXBUSY(1)` now and then, and start it if it
   has stopped. A tune that plays once can then use the voice first.
 * **Cut a tune into phrases** if it must change speed, or be picked up again later. Start each phrase
