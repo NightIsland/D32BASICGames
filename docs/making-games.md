@@ -25,7 +25,11 @@
 * `RND(n)` drops the fraction of n: `RND(3.5)` gives 1 to 3.
 * `CLEAR` more string space at the start. It is only 200 bytes otherwise.
 * Colours 1 to 8 are the Dragon's in PMODE 5 and 6. Leave them out of pictures.
+* Any error, even one that `ERROR GOTO` catches, brings back the text screen and turns tiles and sprites off.
+  Put them back with `SCREEN 1` and `ZXTILE ON`.
 * `INKEY$` waits before repeating. Use `ZXKEY` for held keys.
+* `TIMER` goes back to 0 after 65535, which is 22 minutes. `IF TIMER<T` can then wait for ever, so put it to 0
+  at the start of each level and after a pause.
 * Fire buttons are `JOYSTK(7)`. `JOYSTK(0)` and `(1)` only give 0, 31 or 63.
 
 ## How fast it is
@@ -67,6 +71,13 @@ What that means:
   256x224 board takes half a frame on 3.03 and 1.3 on an older core; its 56 pieces one by
   one take 4.2 and 9. Put what mustn't move behind the picture, as tiles
   (`ZXTILE ON,0`): [Trinket](../match3/DESIGN.md#falling-quickly) does this.
+* Don't look at everything on a map in each step. A thing at rest stays so until something next to it changes, so
+  put only the neighbours of a change on a list, and look at the list. In [Brock](../digger/DESIGN.md#many-falling-rocks) that is 0.13 of a
+  frame in place of 5.35.
+* Work that takes longer than a frame can be done while the pictures of the last step are shown: keep each list twice,
+  one to show and one to write, and change them over ([how](../digger/DESIGN.md#think-while-it-moves)).
+* A sprite whose place comes from arrays takes twice as long as one from plain variables, and sums inside the
+  statement make it worse still.
 * `ZXHIT` is dear, but one costs less than comparing a sprite with ten others. Ask it
   once, and compare positions only when it finds something.
 * For words and scores that change during play, make tiles of the letters and
@@ -131,6 +142,25 @@ For D32BASIC newer than 2.0. `ZXPLAY` and `ZXSAMPLE` play while the program carr
 
 `python3 tools/play.py FOLDER --sound DIR` saves what a game sounds like as `.WAV` files, the whole
 mix and each chip by itself.
+
+Big figures: one of 32x48, moved and with a new picture, takes this much of a frame
+([runner/test/FIGURE.BAS](../runner/test/FIGURE.BAS)):
+
+| | Core before 3.03 | Core 3.03 |
+|---|---|---|
+| Six sprites side by side | .31 | .26 |
+| `ZXCOPY`: put the background back, then the figure | .38 | .16 |
+
+So with core 3.03 software sprites are quicker for big figures, and have room for many more pictures. Use them where the
+background keeps still. Over a picture that scrolls, above all one that the Copper scrolls in bands, use sprites:
+[Wren](../runner/DESIGN.md) says why. `ZXSPRITE p,(x,y),GET` manages only about 3 a frame, so pictures can't be changed during play.
+
+A trap in a loop with jobs that take turns: don't choose the job by the frame number if something else that comes
+round regularly can take its place, or some jobs may never get their turn. Count the jobs instead.
+
+Another, when the Copper scrolls a picture in bands: use `ZXCOPPER 0,ZXSCROLL` for the top band and the tiles as well. A plain
+`ZXSCROLL` acts at once, on both layers. In a frame that runs late it cuts the picture part-way down.
+[runner/test/tear.py](../runner/test/tear.py) finds such pictures.
 
 * **Do sums before a `ZX` statement, not in it.** Sums become machine code the first time they run. A `ZX` statement is
   read again every time, numbers and names too, and is slow to make whole numbers of fractions. In frames, on an
