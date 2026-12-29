@@ -84,8 +84,8 @@ Starting an effect was quick enough for a loop of one frame. What it would still
 * **Quiet while a file is read.** `ZXPLAY`'s notes can't change while the card is read, so the last one hangs until the file is in. It was heard on
   a KS3 at each change of room in Tansy, and at each level in Quiver and Trinket. The games now fade the tune out first, and cut its strings to go on
   from the same phrase. If D32BASIC silenced the voices during a file and then went on, no game would need to.
-* **A file that stays open.** `FLREAD` opens and closes the file for every line. Tansy's rooms had up to 94 lines, and now have at most 20 long ones
-  that BASIC has to cut up again. `FLREAD` into an array, or a file kept open until `CLOSE`, would keep the files simple.
+* **A file that stays open.** `FLREAD` opens and closes the file for every line, which is slow for many lines. `OPEN "I"` and `LINE INPUT #-1`
+  open it once, but then `ZXLOAD` gives `?AO ERROR` until `CLOSE`, so a picture can't be loaded halfway through.
 
 ## Speed
 
