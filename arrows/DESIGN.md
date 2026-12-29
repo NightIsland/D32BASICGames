@@ -149,9 +149,10 @@ the two must be exactly as long as each other: `python3 tools/tunes.py` plays th
 There are two tunes. The title and the page of levels have a jig, and it goes on from one to the other. The levels' own
 is slow and quiet, as you may be thinking for a long time.
 
-While the SD card is read, everything else stands still, the tune too, and the note that is playing would hang until it's done. So the
-game goes quiet before it reads a level (line 3018). When you start a level again, the tune then goes on from the phrase
-it had come to. The phrases are all as long as each other, so the time says which one that is.
+While the SD card is read, everything else stands still, the tune too, and the note that is playing hangs until it's done. So the
+game doesn't read the card between levels. It reads all 60 at the start, while the title shows (line 5524), into a string for each,
+`L$`. That takes under two seconds, because the file is opened once and read straight through. Then a level is there
+at once, and the tune never stops for it. Your stars still have to be written when you win. The tune fades out first.
 
 Effects are numbered by how much they matter, from an arrow being drawn (1) to the last star (11). A new one
 doesn't cut off one with a higher number.
@@ -211,6 +212,6 @@ for the next piece towards the head. A dot is empty. So this arrow starts at `U`
 up, then right twice, then down to its head, which points down. A head must point the
 way the last piece led. `python3 arrows/make/levels.py` finds
 mistakes, and says if your level can be cleared. Keep every line to 14 characters
-with CR LF at the end, because the program finds a level by counting: each takes 240 bytes.
+and every level to 15 lines, because the program finds things by counting.
 If you add levels, change `NL` in line 5180. The save file must then be longer, so the
 stars start again.

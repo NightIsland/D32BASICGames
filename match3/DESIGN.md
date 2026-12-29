@@ -220,9 +220,9 @@ so you should do better.
 ## Make your own levels
 
 Add a line to `SHAPES` in `make/levels.py` with a name, how many kinds of trinket, a score to
-reach or 0, and the plates, and run it. Or change `TRINKET.LEV` yourself. Each level is 102
-bytes: a name of 14 letters, then a line of 14 with the moves in the first 3, the score in the next
+reach or 0, and the plates, and run it. Or change `TRINKET.LEV` yourself. Each level is 9
+lines: a name of 14 letters, then a line of 14 with the moves in the first 3, the score in the next
 6 and the kinds in the next 2, and 7 lines of 8 for the plates: 1, 2 for a thick one, or a dot.
-Every line ends with CR LF, and must keep its length, because the program finds a level by
-counting. If you add levels, change `NL` in line 5090. The save file must then be longer, so the
+Every line must keep its length, because the program finds things by
+counting. It reads the whole file at the start, while the title shows, so a level is there at once and the tune never stops for the card. If you add levels, change `NL` in line 5090. The save file must then be longer, so the
 stars start again. The page that chooses a level has room for 40.

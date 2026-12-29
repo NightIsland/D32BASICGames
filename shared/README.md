@@ -75,8 +75,9 @@ which it is.
 | `GOSUB 8470` | `J` | waits `J` frames |
 | `GOSUB 8500` | `TN` | plays tune `TN` round and round. If it is playing already it just goes on |
 | `GOSUB 8540` | | stops the tune |
-| `GOSUB 8640` | | silences everything. Call it before reading or writing the card, when the notes stand still and one would hang |
-| `GOSUB 8670` | `TN` | call it after. The same tune goes on from the nearest phrase; another one starts from its beginning |
+| `GOSUB 8640` | | the card is to be read or written soon, when notes stand still and one would hang: fades the tune out |
+| `GOSUB 8660` | | waits until that is over. Call it just before the card |
+| `GOSUB 8670` | `TN` | call it after the card. The same tune goes on from the nearest phrase; another one starts from its beginning |
 | `GOSUB 8570` | `N` | plays tune `N` once, with all three voices, in place of the other one |
 | `GOSUB 8600` | `A$`, from `INKEY$` | S turns all sound on or off, T the tune |
 
@@ -91,7 +92,8 @@ After the first call, make the strings:
 
 For 8670, make each tune only of phrases, equally long in both voices, each written with 7 letters, such as `XP$(1);`, and nothing
 else after the first but the `R`. Each phrase sets its own `O` and `L`. What 8670 plays has no `R`, so call `GOSUB 8500` in the main loop: when it ends,
-the whole tune starts. Start an effect after 8640 and 8670, not before, or it is cut off.
+the whole tune starts. Start an effect after 8640, not before, or it is cut off. Best of all is
+not to need this: Quiver and Trinket read all their levels while the title shows, and have only stars and scores to write.
 
 `python3 tools/tunes.py` plays them all to the end, and says if the voices of a tune are not the same length.
 
@@ -99,4 +101,4 @@ How does it find out if there is `ZXPLAY`? To D32BASIC 2.0, `ZXBUSY(3)` is an ar
 letters count, so it is `ZX(3)`. Put a 1 there and look: 2.0 gives back the 1. A newer one says that voice 3 is not
 playing, 0. `ERROR GOTO` would do too, but an error clears the screen and forgets every `GOSUB`.
 
-It uses `A$`, `EQ`, `HS`, `J`, `MU`, `N`, `SO`, `SP`, `SQ$`, `T`, `TN`, `TP`, `Z`, `ZA`, `ZB`, `ZE`, `ZK`, `ZL()`, `ZN`, `ZS`, `ZT` and `ZX()`, and `B$`.
+It uses `A$`, `EQ`, `HS`, `J`, `MU`, `N`, `SO`, `SP`, `SQ$`, `T`, `TN`, `TP`, `Z`, `ZA`, `ZB`, `ZE`, `ZK`, `ZF$`, `ZL()`, `ZN`, `ZQ`, `ZS`, `ZT` and `ZX()`, and `B$`.
