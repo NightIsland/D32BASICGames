@@ -3,6 +3,9 @@
 An arrows puzzle, in the manner of the ones on phones, with its own name, art and
 levels. `RUN "QUIVER"`.
 
+It runs on D32BASIC 2.0. The music, and the better effects, need a newer one, with `ZXPLAY`; on 2.0 it has the simple
+sounds it always had. The program finds out by itself.
+
 ## Rules
 
 * The board is full of arrows. Choose one, and it flies off the way it points.
@@ -22,7 +25,7 @@ levels. `RUN "QUIVER"`.
 | Move | point | stick, a cell at a time | arrows or QAOP |
 | Choose | left button | fire | space or ENTER |
 | Hint, again, levels | click them | go right to them | H, R, M |
-| Sound on or off | | | S |
+| The tune on or off, all sound on or off | | | T, S |
 
 You can choose the next arrow while others are still flying, up to eight at once.
 
@@ -49,23 +52,25 @@ You can choose the next arrow while others are still flying, up to eight at once
 |---|---|
 | 10-130 | start, then the whole game in five lines |
 | 200-300 | the main loop |
-| 400-520 | the next frame, or the next note |
 | 600-650 | the letter keys |
 | 1000-1140 | what the button was pressed on |
 | 1200-1250 | is an arrow's way clear? |
 | 1300-1440 | let it fly |
-| 1500-1690 | bump |
+| 1500-1630 | bump |
 | 1700-1790 | hint |
 | 2000-2200 | move everything that is flying |
 | 2500-2910 | level won, level lost, and their message box |
 | 3000-3280 | read a level and draw it |
 | 3500-3730 | the panel: buttons, arrows left, hearts |
 | 4000-4160 | choose a level |
-| 5000-5210 | arrays and tables |
-| 5500-5620 | title and loading |
+| 5000-5205 | arrays and tables |
+| 5208-5230 | effects for D32BASIC 2.0 |
+| 5300-5470 | effects and tunes for `ZXPLAY` |
+| 5500-5610 | title and loading |
 | 6000-6220 | shared: [grid](../shared/README.md#gridbas-lines-6000-to-6220) |
 | 7000-7420 | shared: [pointer](../shared/README.md#pointerbas-lines-7000-to-7420) |
 | 8000-8110 | shared: [save](../shared/README.md#savebas-lines-8000-to-8110) |
+| 8200-8686 | shared: [sound](../shared/README.md#soundbas-lines-8200-to-8686), and the wait for the next frame |
 
 The main variables:
 
@@ -127,14 +132,37 @@ to screen 1, so that arrows can fly over it and it will still come back.
 ## Doing several things at once
 
 The main loop (lines 220 to 290) goes round up to 50 times a second. Each time it does a
-little of everything: look at the mouse and keys, move each flying arrow one step, play
-one note. Nothing waits for anything else to finish, so you can choose an arrow while
+little of everything: look at the mouse and keys, move each flying arrow one step. Nothing waits for anything else to finish, so you can choose an arrow while
 three others are still on their way. The bump is the exception. Everything stops
 for it on purpose.
 
-`PLAY` always waits until its note has ended. So a sound is a list of very short notes,
+## Music under the arrows
+
+`ZXPLAY` starts a sound and carries straight on, and it has three voices. The tune has voices 1 and 2,
+and the effects have voice 3, so an arrow never makes a hole in the tune.
+
+A tune is built like a song, from phrases of 4 bars. `Q$(1)` and `Q$(2)` are the first part, `Q$(3)` and `Q$(4)` the same changed a
+little, and `Q$(5)` and `Q$(6)` something else. `X` in a string plays another string, so line 5440 only has to say which comes when. `R` at the end
+means round and round. The second voice does the same with its own phrases, the chords. Each voice repeats by itself, so
+the two must be exactly as long as each other: `python3 tools/tunes.py` plays them to the end and says.
+
+There are two tunes. The title and the page of levels have a jig, and it goes on from one to the other. The levels' own
+is slow and quiet, as you may be thinking for a long time.
+
+While the SD card is read, everything else stands still, the tune too, and the note that is playing hangs until it's done. So the
+game doesn't read the card between levels. It reads all 60 at the start, while the title shows (line 5524), into a string for each,
+`L$`. That takes under two seconds, because the file is opened once and read straight through. Then a level is there
+at once, and the tune never stops for it. Your stars still have to be written when you win. The tune fades out first.
+
+Effects are numbered by how much they matter, from an arrow being drawn (1) to the last star (11). A new one
+doesn't cut off one with a higher number.
+
+D32BASIC 2.0 has only `PLAY`, which always waits until its note has ended. There, a sound is a row of very short notes,
 and each time round the loop plays one of them. A note lasts one frame, which is
 the time the loop would have waited anyway.
+
+Not waiting pays. With three or four arrows always in flight, level 40 takes 350 frames with `ZXPLAY`, music and all, and 387
+with `PLAY`. On core 3.03 it is 272 and 311.
 
 ## Every level can be cleared
 
@@ -184,6 +212,6 @@ for the next piece towards the head. A dot is empty. So this arrow starts at `U`
 up, then right twice, then down to its head, which points down. A head must point the
 way the last piece led. `python3 arrows/make/levels.py` finds
 mistakes, and says if your level can be cleared. Keep every line to 14 characters
-with CR LF at the end, because the program finds a level by counting: each takes 240 bytes.
+and every level to 15 lines, because the program finds things by counting.
 If you add levels, change `NL` in line 5180. The save file must then be longer, so the
 stars start again.

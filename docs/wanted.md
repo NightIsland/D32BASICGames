@@ -11,7 +11,7 @@ and Talking Android Attack was the first to use it.
 
 | Need | For | Now |
 |---|---|---|
-| Start an effect and carry on at once | every game | `ZXPLAY`. On 2.0, Quiver plays one shortest note each time round its loop, and Trinket does while trinkets fall, so a second sound cuts off the first |
+| Start an effect and carry on at once | every game | `ZXPLAY`. On 2.0, Quiver and Trinket play one shortest note each time round the loop, so a second sound cuts off the first |
 | Music that repeats by itself, with effects over it | maze game, shooter, runner | `ZXPLAY` with `R`, and a voice left over |
 | Noise, for shots and blasts | every game | `S` in a `ZXPLAY` string |
 | Samples, for speech over the effects | Talking Android Attack | `ZXSAMPLE` |
@@ -70,6 +70,13 @@ noise. That covers most of what it needs, and sounds right on a real Next.
 * **Priority:** the game keeps its own note of how much the sound now playing matters, with `ZXBUSY(3)`. It is one line, so this is only a convenience.
 * **Samples:** shouts for Wren and for each sort of foe, a blow on wood, stone breaking: 0.2 to 0.5 s each, about 25K in all at
   8,000 bytes a second. Not made yet. One sample at a time is enough.
+
+From Quiver and Trinket, which have a tune and effects and still run on 2.0, without the tune:
+
+* **Which D32BASIC is this?** They find out if there is `ZXPLAY` with a trick, see [SOUND.BAS](../shared/README.md#soundbas-lines-8200-to-8686).
+  A version number would be plain to read, and let a game use what is new and still run on what is old.
+* **Notes that fade,** as above, for music too. Every note is as loud at its end as at its start, like an organ, and a slow, quiet
+  tune is where that is heard most.
 
 ### What Hollow Moon, the scrolling shooter, uses and would use
 
