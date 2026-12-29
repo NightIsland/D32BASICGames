@@ -30,7 +30,7 @@ It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY` and
 |---|---|
 | 100-210 | the main loop: move, draw, one creature, one place, wait |
 | 1000-1290 | keys and stick, and walking, with sliding along things |
-| 2000-2360 | draw one figure |
+| 2000-2430 | draw one figure, or take it away |
 | 3000-3225 | creatures: a huno, a glim, a grumm |
 | 3300-3750 | places, bubbles, what happens there, and being caught |
 | 4000-4750 | title, panel, talk, how to play |
@@ -38,7 +38,7 @@ It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY` and
 | 6100-6290 | the end, and ringing the bell |
 | 6300-6430 | which tune to play |
 | 6000, 8000-8110 | keep your place ([shared](../shared/README.md)) |
-| 8200-8630 | sound (shared) |
+| 8200-8686 | sound (shared), with quiet while a room loads |
 | 9000-9120 | set up |
 | 9130-9250 | the tunes |
 
@@ -70,6 +70,10 @@ in when the flag is set (line 5600).
 it. The sleeping wood has only bits of it, with rests between. When the brook runs again there is a harp under it. When old Wil
 wakes, it is a dance. Under the hill it is low and in a minor key. The ringers' tune, which calms the grumm, is the song itself on a
 flute. At the end all three voices play it. Each tune is made of phrases, `P$`, that `X` plays, so the same notes are written only once.
+
+**Quiet while loading.** While a file is read, notes don't change, so the last one would hang. Line 8640 stops the sound first and works out
+how many phrases have been played. If the next room has the same tune, line 8670 goes on from there: each phrase is seven letters
+of the string, such as `XP$(1);`, so it only has to cut the string at the right place.
 
 **The bell** is `CLOCH.WAV`. `make/cloch.py` makes it from eleven plain tones, each fading at its own speed. It is in G, like the
 tunes. It takes 32K, and if there is no room for it the game goes on without it (line 34). On screen the bell has three pictures: hanging straight, which is

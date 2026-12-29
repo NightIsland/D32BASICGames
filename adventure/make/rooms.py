@@ -37,6 +37,8 @@ def fail(text): sys.exit('rooms.txt: ' + text)
 
 
 TROUBLE = []
+CORNER = {'cottage': [(-46, -28), (8, 1), (46, -20)], 'barn': [(-40, -19), (0, 1), (40, -19)], 'bed': [(-38, -12), (0, 6), (38, -12)], 'table': [(-38, -12), (0, 6), (38, -12)],
+          'bell-dumb': [(-42, -19), (42, -3)], 'bell-hung': [(-42, -19), (42, -3)]}   # left, front and right, from where it stands
 CUES = '*play*', '*ring*'         # at the start of a page: the ringers' tune, and the bell
 def trouble(text): TROUBLE.append(text); print('  WRONG:', text)
 
@@ -45,7 +47,7 @@ def art(name): return Image.open(os.path.join(ART, name + '.png')).convert('RGBA
 
 
 ITEMS = open(os.path.join(ART, 'items.txt')).read().split()
-OURS = ['planks', 'flute', 'tea', 'clapper', 'rope']                  # in things.png
+OURS = ['planks', 'flute', 'tea', 'clapper', 'rope', 'oil']                  # in things.png
 
 
 def item(name):
@@ -325,10 +327,13 @@ class Scene:
         s.only_front()
 
     def feet(s, x):
-        """How far down the picture each thing stands, for somebody at x. A wall runs up or down, so its foot does too.
+        """How far down the picture each thing stands, for somebody at x. A wall runs up or down, so its foot does too,
+        and a house or a bed has a corner towards us and goes up from there to both sides.
         The first is for no thing at all."""
         out = [0]
         for n, pic, px, py, tx, ty in s.things:
+            if n in CORNER: ty += np.interp(x - tx, *zip(*CORNER[n]))
+            elif n in FOOT and n not in FOLK: a, b = FOOT[n]; ty -= b * min(1, abs(x - tx) / a)     # and so has a tree or a box, a little
             if n in SLOPE: ty = ty - pic.width / 4 + SLOPE[n] * min(max(x - tx, -pic.width / 2), pic.width / 2) / 2
             out.append(ty)
         return np.array(out)

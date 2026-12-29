@@ -81,6 +81,10 @@ Starting an effect was quick enough for a loop of one frame. What it would still
 | Change the tempo of what is playing | when fuel is low |
 | Samples: a blast, a crash, about 0.5 s each | not tried yet; `ZXSAMPLE` can do it |
 
+* **Quiet while a file is read.** `ZXPLAY`'s notes can't change while the card is read, so the last one hangs until the file is in. It was heard on
+  a KS3 at each change of room in Tansy, and at each level in Quiver and Trinket. The games now stop the tune first, and cut its strings to go on
+  from the same phrase. If D32BASIC silenced the voices during a file and then went on, no game would need to.
+
 ## Speed
 
 Measured with [tools/speed](../tools/speed/SPEED.BAS), see

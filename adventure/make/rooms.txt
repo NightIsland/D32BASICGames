@@ -1,8 +1,8 @@
 # The rooms of Tansy: The Bell Under the Hill. make/rooms.py turns this into the game's files.
 # How to write one is in DESIGN.md, under "Make a room of your own".
 
-items key egg planks mushroom tea flute clapper rope
-events met-gran met-bram moved door-open end met-nell egg-found bridge planks-had wil-found picked awake flute-had lamp-glade lamp-hall lamp-store scroll-read calm clapper-found rope-found hung tied key-found glim-seen grumm-seen
+items key egg planks mushroom tea flute clapper rope oil
+events met-gran met-bram moved door-open end met-nell egg-found bridge planks-had wil-found picked awake flute-had lamp-glade lamp-hall lamp-store scroll-read calm clapper-found rope-found hung tied key-found glim-seen grumm-seen oil-had oiled dry
 
 # ---- the wood
 
@@ -64,6 +64,7 @@ room 2 | The wood
   shut 16 40 319 95
   shut 16 96 39 135
   shut 296 96 319 127
+  shut 128 176 143 183
   exit 304 136 319 175 to 4 at 30 92 facing right
   door 57 98 down to 1 at 96 116 facing down-right
   start 72 114 facing down-right
@@ -174,6 +175,7 @@ room 5 | Nell's farm
   shut 16 40 319 79
   shut 200 72 319 111
   shut 16 176 95 207
+  shut 48 152 79 175
   exit 200 200 239 207 to 4 at 94 60 facing down
   start 220 184 facing up
   drop egg 78 113
@@ -189,6 +191,8 @@ room 5 | Nell's farm
   huno 128 108 to 64 140
 
   spot 156 116 204 152 bubble 176 76
+    needs dry unless oil-had sets oil oil-had : Oil, for a clapper? There's a can behind the barn door. That door hasn't squeaked in years. Here, and don't spill it!
+    needs scroll-read bridge unless oil-had sets oil oil-had : Oil, for a clapper? There's a can behind the barn door. That door hasn't squeaked in years. Here, and don't spill it!
     needs awake : The hens are laying, the cow is up, and I've had breakfast twice. Whatever you're doing, don't stop!
     needs bridge : I heard the hammering. Well, I would have, if I'd been awake.
     needs planks-had : Over the brook with those planks, before I need them for a bed.
@@ -233,6 +237,9 @@ room 6 | The standing stones
   shut 256 72 319 103
   shut 232 96 279 199
   shut 264 168 303 207
+  shut 16 104 31 111
+  shut 104 80 111 87
+  shut 296 160 303 167
   exit 0 128 15 175 to 4 at 290 166 facing left
   exit 144 40 175 47 to 7 at 160 184 facing up
   exit 304 104 319 143 to 3 at 30 184 facing right
@@ -453,6 +460,7 @@ room 10 | The store
   put column2 150 134
   put rubble 60 164
   put lamp-off 236 160
+  shut 160 104 175 119
   exit 208 192 239 199 to 9 at 92 128 facing down-right
   start 212 172 facing up-left
   when clapper-found
@@ -534,5 +542,8 @@ room 12 | The bell
       + *ring*BONG. Dust falls. BONG. The hill hums under your feet. BONG!
       + Far above you a blackbird starts to sing, then ten, then all of them. The wood is awake.
     needs rope sets tied clears rope : You tie the rope with Mam-gu's best knot.
-    needs clapper sets hung clears clapper : You hang the clapper. It swings, and just misses the bell. Not yet!
+    needs clapper oil sets oiled clears oil : You oil the clapper, as the ringers' rules say. It stops squeaking, and turns as if it were new.
+    needs clapper unless oiled sets dry : You try the clapper on its hook. SQUEAK! It won't swing like that. The ringers used to oil it.
+      + Who would have oil? Somebody with a door that never squeaks. Nell's barn!
+    needs clapper oiled sets hung clears clapper : You hang the clapper. It swings, and just misses the bell. Not yet!
     : CLOCH, it says round the rim, and that is Welsh for bell. It is as tall as you are. It has no clapper and no rope.

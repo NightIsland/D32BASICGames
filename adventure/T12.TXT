@@ -1,5 +1,5 @@
 The bell
-060601010600
+060601010900
 ########################################
 ########################################
 ########################################
@@ -17,9 +17,9 @@ The bell
 ########AA..AAAAAAAAAAAAAAAA..AA########
 ######AAAA...AAAAAAAAAAAAAAA..AAAA######
 ####AAAAAA..AAAAAAAAAAAAAAAA..AAAABB####
-##AAACCCCC..AAAAA######AAAA...DEFFFBBB##
-##AAAAAAAA..AAA##########AA...AAAABBBB##
-##A####AAA....############....AAA####B##
+##AAACCCCC.......######AAAA...DEFFFBBB##
+##AAAAAAAA.....##########AA...AAAABBBB##
+##.####.......############.......####.##
 ########.......##########.......########
 #######..........######..........#######
 #######..........................#######
@@ -39,11 +39,14 @@ The bell
 411016208006048186083
 411000242006013186131
 092281281
-10415221619101600480106
+10415221619101600480109
 4041000000001You take hold of the rope, and pull.
 9900000000005BONG. Dust falls. BONG. The hill humsunder your feet. BONG!
 9900002400000Far above you a blackbird starts to  sing, then ten, then all of them. Thewood is awake.
 0800004100080You tie the rope with Mam-gu's best  knot.
-0700004000070You hang the clapper. It swings, and just misses the bell. Not yet!
+0709004600090You oil the clapper, as the ringers' rules say. It stops squeaking, and   turns as if it were new.
+0700460000001You try the clapper on its hook.     SQUEAK! It won't swing like that. Theringers used to oil it.
+9900004700000Who would have oil? Somebody with a  door that never squeaks. Nell's barn!
+0746004000070You hang the clapper. It swings, and just misses the bell. Not yet!
 0000000000000CLOCH, it says round the rim, and    that is Welsh for bell. It is as tallas you are. It has no clapper and no rope.
 1081725

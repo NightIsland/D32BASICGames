@@ -194,8 +194,8 @@ def bell():
 
 
 def things():
-    """More to carry, 16x16: planks, a flute, a cup of tea, a bell's clapper and a rope."""
-    out = Image.new('RGBA', (80 * K, 16 * K)); d = ImageDraw.Draw(out)
+    """More to carry, 16x16: planks, a flute, a cup of tea, a bell's clapper, a rope and an oil can."""
+    out = Image.new('RGBA', (96 * K, 16 * K)); d = ImageDraw.Draw(out)
     def at(n): return lambda *q: [((n * 16 + x) * K, y * K) for x, y in q]
     p = at(0)
     for i, c in enumerate(((150, 92, 50), (196, 132, 76), (228, 170, 104))): d.polygon(p((1, 10 + i * 0 - i * 3 + 3), (12, 4 - i * 0 + 3 - i * 3 + 3), (15, 6 + 3 - i * 3 + 3), (4, 12 - i * 3 + 3)), fill=c, outline=(80, 44, 24), width=K)
@@ -206,6 +206,9 @@ def things():
     p = at(3); d.line(p((8, 1), (8, 10)), fill=(60, 56, 70), width=int(3.4 * K)); d.line(p((7.6, 1), (7.6, 10)), fill=(140, 138, 160), width=int(1.4 * K)); d.ellipse(p((3.5, 7), (12.5, 15.5)), fill=(60, 56, 70)); d.ellipse(p((4.5, 8), (11.5, 14.5)), fill=(120, 118, 140)); d.ellipse(p((5.5, 8.8), (8.5, 11.5)), fill=(214, 212, 230))
     p = at(4)
     for i in range(3): d.ellipse(p((1 + i * .4, 3 + i * 2.6), (14 - i * .4, 9 + i * 2.6)), outline=(92, 62, 30), width=int(2.8 * K)); d.ellipse(p((1.6 + i * .4, 3.5 + i * 2.6), (13.4 - i * .4, 8.5 + i * 2.6)), outline=(226, 190, 122), width=int(1.5 * K))
+    p, tin, dark = at(5), (92, 150, 170), (34, 54, 74)                  # an oil can, and a drop
+    d.line(p((9, 7), (14, 2.5)), fill=dark, width=int(2.4 * K)); d.polygon(p((1.5, 15), (12, 15), (9, 6), (4.5, 6)), fill=tin, outline=dark, width=K); d.rectangle(p((5, 4), (8.5, 6.4)), fill=dark)
+    d.polygon(p((3.8, 13.6), (5.6, 13.6), (6.6, 7.4), (5.6, 7.4)), fill=(190, 226, 236)); d.ellipse(p((13, 4.6), (15.4, 7.6)), fill=(240, 190, 60))
     finish(out, 'things')
 
 

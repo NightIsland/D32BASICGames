@@ -10,6 +10,7 @@ At the speed of both cores:
   GRUMM   the same with a grumm, then go round the end of its line
   DOOR    press right up against the door in the hill: the key still works, and then the door lets you in
   HINT    mend the bridge and wake Wil without the key: Bram still says where it is
+  DRY     come to the bell without oil. NELL: she gives it, once
   EARLY   try the door in the hill without the key
   WRAP    the same as GRUMM, while TIMER goes from 65535 back to 0, as it does every 22 minutes
   SAVED   leave for the title twice, and carry on in the same place with the same things
@@ -139,22 +140,25 @@ KEY = ['go 180 188', 'talk', 'go 236 140', 'wait 1 262 280 2', 'go 236 108', 'fl
 PLANKS = ['exit 0', 'exit 1', 'go 152 116', 'wait 2 84 104 0', 'go 84 116', 'flag egg-found', 'go 152 116', 'go 188 140', 'talk', 'exit 0']
 BRIDGE = ['go 116 100', 'talk', 'flag bridge', 'exit 2']
 MUSHROOM = ['go 116 132', 'talk', 'flag scroll-read', 'exit 1', 'go 232 168', 'talk', 'flag lamp-glade', 'go 60 152', 'flag picked', 'go 160 184', 'exit 0']
-TEA = ['exit 0', 'exit 0', 'exit 1', 'go 140 148', 'talk', 'exit 0', 'exit 0', 'exit 2', 'go 220 132', 'talk', 'flag awake', 'talk', 'exit 2']
+OIL = ['exit 0', 'exit 1', 'go 188 140', 'talk', 'exit 0']
+TEA = ['exit 0', 'exit 1', 'go 140 148', 'talk', 'exit 0', 'exit 0', 'exit 2', 'go 220 132', 'talk', 'flag awake', 'talk', 'exit 2']
 DOOR = ['go 180 156', 'wait 1 72 120 0', 'go 172 100', 'talk', 'flag door-open', 'exit 1']
 ROPE = ['go 180 188', 'talk', 'flag lamp-hall', 'exit 2', 'go 148 188', 'go 220 180', 'wait 1 100 186 0', 'go 220 140', 'flag rope-found', 'wait 1 100 186 0', 'go 220 180', 'go 148 188', 'exit 0']
 TUNE = ['exit 1', 'go 200 180', 'talk', 'flag calm']
 CLAPPER = ['exit 1', 'go 220 170', 'talk', 'flag lamp-store', 'go 116 148', 'talk', 'flag clapper-found', 'go 220 172', 'exit 0']
-RING = ['exit 2', 'go 140 180', 'talk', 'talk', 'talk']
-ALL = TO_WOOD + KEY + PLANKS + BRIDGE + MUSHROOM + TEA + DOOR + ROPE + TUNE + CLAPPER + RING
+RING = ['exit 2', 'go 140 180', 'talk', 'talk', 'talk', 'talk']
+ALL = TO_WOOD + KEY + PLANKS + BRIDGE + MUSHROOM + OIL + TEA + DOOR + ROPE + TUNE + CLAPPER + RING
 TESTS = {
     'STORY': ALL,
     'HUNO': TO_WOOD + ['go 240 124', 'caught', 'go 180 188'],
     'SAVED': TO_WOOD + KEY + ['exit 0', 'title'] + ['exit 1', 'title', 'go 152 116'],
-    'GLIM': None, 'GRUMM': None, 'DOOR': None, 'WRAP': None, 'EARLY': None, 'HINT': None,
+    'GLIM': None, 'GRUMM': None, 'DOOR': None, 'WRAP': None, 'EARLY': None, 'HINT': None, 'DRY': None, 'NELL': None,
 }
-WANT = {'HINT': 'The brook is running', 'EARLY': 'An old door(?s:.*)ENDED IN 3 .*FLAGS *\n', 'WRAP': 'ENDED IN 9(?s:.*)CAUGHT 1', 'DOOR': 'The key turns(?s:.*)ENDED IN 8 ', 'STORY': 'THE END.*(?s:.*)CAUGHT 0', 'SAVED': 'ENDED IN 5 .*(?s:.*)CAUGHT 0', 'HUNO': 'CAUGHT 1', 'GLIM': 'ENDED IN 7(?s:.*)CAUGHT 1', 'GRUMM': 'ENDED IN 9(?s:.*)CAUGHT 1'}
+WANT = {'DRY': 'You try the clapper.*You tie the rope|You tie the rope.*You try the clapper', 'NELL': 'Oil, for a clapper.*I heard', 'HINT': 'The brook is running', 'EARLY': 'An old door(?s:.*)ENDED IN 3 .*FLAGS *\n', 'WRAP': 'ENDED IN 9(?s:.*)CAUGHT 1', 'DOOR': 'The key turns(?s:.*)ENDED IN 8 ', 'STORY': 'THE END.*(?s:.*)CAUGHT 0', 'SAVED': 'ENDED IN 5 .*(?s:.*)CAUGHT 0', 'HUNO': 'CAUGHT 1', 'GLIM': 'ENDED IN 7(?s:.*)CAUGHT 1', 'GRUMM': 'ENDED IN 9(?s:.*)CAUGHT 1'}
 # these two begin in the room, with a saved place
-BEGIN = {'HINT': (2, 72, 114, 1, ['met-gran', 'met-bram', 'bridge', 'awake'], ['go 180 188', 'talk']),
+BEGIN = {'DRY': (12, 108, 172, 5, ['clapper', 'rope', 'calm'], ['go 140 180', 'talk', 'talk']),
+         'NELL': (5, 220, 184, 4, ['bridge', 'dry', 'met-nell'], ['go 188 140', 'talk', 'talk']),
+         'HINT': (2, 72, 114, 1, ['met-gran', 'met-bram', 'bridge', 'awake'], ['go 180 188', 'talk']),
          'EARLY': (3, 180, 156, 4, [], ['go 172 100', 'talk', 'push 0 -1', 'push 1 -1']),
          'DOOR': (3, 180, 156, 4, ['key', 'key-found'], ['go 172 100', 'push 0 -1', 'push 1 -1', 'talk', 'flag door-open', 'go 180 116', 'go 172 100', 'push 0 -1']),
          'GLIM': (7, 160, 184, 4, ['bridge'], ['go 104 160', 'caught', 'go 232 168', 'talk', 'go 104 160']),
