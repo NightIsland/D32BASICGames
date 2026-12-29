@@ -14,6 +14,7 @@ by anyone who wants to make their own, and to find out what it still needs.
 | Cinder, a maze chase | [maze](maze/DESIGN.md) | played on a Next. Needs D32BASIC newer than 2.0, for the music |
 | Brock, a digging game with a level editor | [digger](digger/DESIGN.md) | played on a KS3 Next. Needs D32BASIC newer than 2.0, for the sound |
 | Hollow Moon, a scrolling shooter | [shooter](shooter/DESIGN.md) | played on a Next. Needs D32BASIC newer than 2.0, for the music |
+| Tansy, a small adventure | [adventure](adventure/DESIGN.md) | twelve rooms and one story. Music and the bell need D32BASIC newer than 2.0, with its [PR 37](https://github.com/NightIsland/D32BASIC/pull/37). Its art has [its own terms](adventure/CREDITS.md) |
 
 The [plan](docs/plan.md) has the games to come.
 

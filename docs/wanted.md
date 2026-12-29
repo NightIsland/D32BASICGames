@@ -93,6 +93,9 @@ Starting an effect was quick enough for a loop of one frame. What it would still
 | Change the tempo of what is playing | when fuel is low |
 | Samples: a blast, a crash, about 0.5 s each | not tried yet; `ZXSAMPLE` can do it |
 
+* **A file that stays open.** `FLREAD` opens and closes the file for every line, which is slow for many lines. `OPEN "I"` and `LINE INPUT #-1`
+  open it once, but then `ZXLOAD` gives `?AO ERROR` until `CLOSE`, so a picture can't be loaded halfway through.
+
 ## Speed
 
 Measured with [tools/speed](../tools/speed/SPEED.BAS), see
@@ -209,6 +212,13 @@ The rest are read from the documentation. No game has needed them yet.
   colour. The hardware can move a sprite's colours by 16, 32 and so on, but `ZXSPRITE` can't ask for it, as `ZXTILE`
   can. With that, 24 of its 60 pictures could be 6, plus the crests.
 * **Order of sprites:** a higher number is in front, which the documentation doesn't say. Cinder's gate towers depend on it.
+
+## Pictures and files
+
+* **`ZXCOPY` that cuts at the edges.** A box that is partly off its own screen is `?FC ERROR`, so Tansy cuts every
+  box itself, in six lines for each figure.
+* **`ZXCOPY` with a third picture,** or a list of copies: Tansy puts each figure together from three or four, and reading the statements costs more than the copying.
+* **Several `ZXMAP` cells at once,** such as "is any of these # ", would make walking and sliding one question in place of four.
 
 ## Small things
 
