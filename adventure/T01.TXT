@@ -1,48 +1,18 @@
 The cottage
 060001021000
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-#################AA#####################
-###############.BB######################
-##########00#...BBC##C##################
-########00AAAA..BCCCCC#####AA###########
-########AAAAAAAABCCCCC..AAAAA###########
-#######AAAAAAAAABCCCCC..AAA#############
-###########AAAAAB###CC...###############
-#############AAA..##.......#############
-###############.......AADDD..###########
-##############.......EAAEEEF############
-################.....EA#################
-#################......#################
-###################...##################
-####################.###################
-########################################
-########################################
-027000276207
-025093268207
-024097276207
-074035202207
-068135308207
-083038204207
+################################################################################################################################################################################################################################################
+#################################################################################################################################################################################AA####################################.BB######################
+##########00#...BBC##C##########################00AAAA..BCCCCC#####AA###################AAAAAAAABCCCCC..AAAAA##################AAAAAAAAABCCCCC..AAA########################AAAAAB###CC...############################AAA..##.......#############
+###############.......AADDD..#########################.......EAAEEEF############################.....EA##################################......####################################...######################################.###################
+################################################################################
+027000276207025093268207024097276207074035202207068135308207083038204207
 020721147
-00000031920719999990101
-11611818416001420780210
-0000222200000Bore da, Tansy! Good morning, I      should say, but it is past noon, and I can hardly keep my own eyes open.  Come here, child.
-3700000000000You smell of dust and candles, child.You've been down there, haven't you? Go on. I'll keep the kettle warm.
-3100000000000Wil, is it? He rang that bell when I was a girl. If anyone knows what ailsit, he does.
-0400000000001A redcap! Give it here. Hot water, a pinch of pepper...
-9900000500040There. Wake-up tea. One sip would    raise a stone. Mind, it is hot.
-2900300000000Asleep across the path? He needs my  wake-up tea. Bring me a redcap. They grow in the glade past the standing  stones.
-0000200000001Cloch has stopped. That's the old    bell under the hill. It has rung for a thousand years, and it keeps the   wood awake.
-9900000000001Now the birds are asleep, and the    brook, and soon I will be too.       Somebody has to go and see.
-9900002000000Do up your golden buttons, child.    Botymau Euraid: that is the tansy,   the flower you are named after. Now, take the door behind me.
-0000000000000Go through the wood, dear, and over  the brook. Old Bram has... has the...zzz.
+0000003192071999999010111611818416001420780210
+1410000222200000Bore da, Tansy! Good morning, I      should say, but it is past noon, and I can hardly keep my own eyes open.  Come here, child.
+1203700000000000You smell of dust and candles, child.You've been down there, haven't you? Go on. I'll keep the kettle warm.0993100000000000Wil, is it? He rang that bell when I was a girl. If anyone knows what ailsit, he does.
+0680400000000001A redcap! Give it here. Hot water, a pinch of pepper...0819900000500040There. Wake-up tea. One sip would    raise a stone. Mind, it is hot.
+1312900300000000Asleep across the path? He needs my  wake-up tea. Bring me a redcap. They grow in the glade past the standing  stones.
+1350000200000001Cloch has stopped. That's the old    bell under the hill. It has rung for a thousand years, and it keeps the   wood awake.
+1149900000000001Now the birds are asleep, and the    brook, and soon I will be too.       Somebody has to go and see.
+1489900002000000Do up your golden buttons, child.    Botymau Euraid: that is the tansy,   the flower you are named after. Now, take the door behind me.0910000000000000Go through the wood, dear, and over  the brook. Old Bram has... has the...zzz.
 1361624

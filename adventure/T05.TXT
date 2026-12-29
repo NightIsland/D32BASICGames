@@ -1,63 +1,19 @@
 Nell's farm
 140501021002
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-#########..............AA###############
-#######............AAAAAA###############
-#####..............AAAAAB###############
-###................AAAAAB###############
-##.................AAAAACDEEE......DDD##
-##.................AA######......FFFDD##
-##...BBBBBB..........###........FFFFDD##
-##GGGGGGGBBAA.....................######
-##GGGH####DBAA..................BI######
-##GGGH#######JAAA...........IIIIII######
-##GGGH#######JBBBBBGG.......ICCCIII#####
-##GGGH##########KBBBHHH.....CCCCLM######
-############NN...###FBBB....CCCCLM######
-############NN....FF##BB......##########
-############NN......###.......##########
-#########################00000##########
-080000319163
-059092206207
-059092319207
-076103319207
-076103220207
-158113319207
-000024156207
-000144180207
-156151319207
-100039239207
-122044268207
-123158319207
-131160276207
-000163098207
-260000208009006073100
-270000214017013112147
-270000228010009151101
-310000238019016187173
-310010228011010055128
+################################################################################################################################################################################################################################################
+#########################################################################################################################################################################..............AA######################............AAAAAA###############
+#####..............AAAAAB##################................AAAAAB#################.................AAAAACDEEE......DDD####.................AA######......FFFDD####...BBBBBB..........###........FFFFDD####GGGGGGGBBAA.....................######
+##GGGH####DBAA..................BI########GGGH#######JAAA...........IIIIII########GGGH#######JBBBBBGG.......ICCCIII#######GGGH##########KBBBHHH.....CCCCLM##################NN...###FBBB....CCCCLM##################NN....FF##BB......##########
+############NN......###.......###################################00000##########
+080000319163059092206207059092319207076103319207076103220207158113319207000024156207000144180207156151319207100039239207122044268207123158319207131160276207000163098207
+021260000208009006073100021270000214017013112147021270000228010009151101021310000238019016187173021310010228011010055128
 040940600
-15611620415201760760109
-06410409512319999991010
-4700450945000Oil, for a clapper? There's a can    behind the barn door. That door      hasn't squeaked in years. Here, and  don't spill it!
-3627450945000Oil, for a clapper? There's a can    behind the barn door. That door      hasn't squeaked in years. Here, and  don't spill it!
-3100000000000The hens are laying, the cow is up,  and I've had breakfast twice.        Whatever you're doing, don't stop!
-2700000000000I heard the hammering. Well, I would have, if I'd been awake.
-2800000000000Over the brook with those planks,    before I need them for a bed.
-0200000328020An egg! Diolch, thank you! Take the  planks from behind the barn, and     welcome.
-0000250000001Planks? I've plenty. But I can't lifta thing, I'm so hungry. The hens fellasleep, and I've had no breakfast.
-9900002500000There is one egg left in the nest, upby the fence. But two hunos have     moved in, and they cross just there.
-0000000000000Bring me the egg from the nest, and  the planks are yours. Watch both     hunos before you go!
-0000260226000One brown egg, still warm.
-04812821040000000000
-12810802032000000000
+1561162041520176076010906410409512319999991010
+1394700450945000Oil, for a clapper? There's a can    behind the barn door. That door      hasn't squeaked in years. Here, and  don't spill it!
+1393627450945000Oil, for a clapper? There's a can    behind the barn door. That door      hasn't squeaked in years. Here, and  don't spill it!
+1213100000000000The hens are laying, the cow is up,  and I've had breakfast twice.        Whatever you're doing, don't stop!0742700000000000I heard the hammering. Well, I would have, if I'd been awake.
+0792800000000000Over the brook with those planks,    before I need them for a bed.0950200000328020An egg! Diolch, thank you! Take the  planks from behind the barn, and     welcome.
+1210000250000001Planks? I've plenty. But I can't lifta thing, I'm so hungry. The hens fellasleep, and I've had no breakfast.1239900002500000There is one egg left in the nest, upby the fence. But two hunos have     moved in, and they cross just there.
+1070000000000000Bring me the egg from the nest, and  the planks are yours. Watch both     hunos before you go!0390000260226000One brown egg, still warm.
+0481282104000000000012810802032000000000
 2201844

@@ -1,56 +1,18 @@
 The wood
 090402020901
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-########################################
-#####11#################################
-#####..11######............#####...AA###
-#####....####......................AA###
-#####B...............................###
-#####B...............................###
-#####CC...........................ADDD##
-##CEEFFF...........DDDDDAA........ADDD00
-##CEEEEF...........DDDDDAA.......AADDD00
-##CEEEEE.........EEEGGDDAAAAAAA.AAAAGG00
-####EEEE.EEEEE..EEEGGGGDAAAAAAAAAAAAAA00
-#####...EEEEEEEEEEEGG###AAAAAAAAAAAAAA00
-########EE###EEE########HHAAAAAAAAAAAA##
-#############II#######.HHHAAAAAAAAAAAA##
-##################.....HHHAAAAAAAAAAAA##
-########################################
-175000319207
-000086035207
-000090041207
-165017294207
-000000164207
-000000053207
-029021300207
-188044319207
-108056244207
-420000208016009230098
-270000218024015119153
-310000234019016075145
-310016208011010209108
-040300926
-010961167
-15616420819601721240108
-22409625211219999990909
-2700420000000The brook is running again, I can    hear it! But you'll need the key to  the door in the hill. It is by the   big rock, up there. Mind the huno!
-2300000000000The door is open? Then I heard right!I would come with you, but... (yawn)
-3100000000000Did you hear? A blackbird! The first in a week. You're doing it, girl.
-2700000000000The brook is running again. I can    hear it from here. On you go, over   the bridge.
-4200000000000That's the one! It fits the door in  the hill. But the brook took the     bridge. Ask Nell at the farm for     planks.
-0000210000001Going to Cloch? You'll want the key  to the door in the hill. I dropped itby the big rock when I saw the huno.
-9900002100000Don't let a huno touch you, or you   will doze off too. It goes to and    fro, to and fro. Wait till it is far away.
-0000000000000The key is by the big rock, up there.Mind the huno!
-0000420142000You pick up a heavy iron key.
+################################################################################################################################################################################################################################################
+#############################################################################################################################################################################################################11#################################
+#####..11######............#####...AA########....####......................AA########B...............................########B...............................########CC...........................ADDD####CEEFFF...........DDDDDAA........ADDD00
+##CEEEEF...........DDDDDAA.......AADDD00##CEEEEE.........EEEGGDDAAAAAAA.AAAAGG00####EEEE.EEEEE..EEEGGGGDAAAAAAAAAAAAAA00#####...EEEEEEEEEEEGG###AAAAAAAAAAAAAA00########EE###EEE########HHAAAAAAAAAAAA###############II#######.HHHAAAAAAAAAAAA##
+##################.....HHHAAAAAAAAAAAA##########################################
+175000319207000086035207000090041207165017294207000000164207000000053207029021300207188044319207108056244207
+021420000208016009230098021270000218024015119153021310000234019016075145021310016208011010209108
+040300926010961167
+1561642081960172124010822409625211219999990909
+1582700420000000The brook is running again, I can    hear it! But you'll need the key to  the door in the hill. It is by the   big rock, up there. Mind the huno!0862300000000000The door is open? Then I heard right!I would come with you, but... (yawn)
+0833100000000000Did you hear? A blackbird! The first in a week. You're doing it, girl.0982700000000000The brook is running again. I can    hear it from here. On you go, over   the bridge.
+1314200000000000That's the one! It fits the door in  the hill. But the brook took the     bridge. Ask Nell at the farm for     planks.
+1230000210000001Going to Cloch? You'll want the key  to the door in the hill. I dropped itby the big rock when I saw the huno.
+1299900002100000Don't let a huno touch you, or you   will doze off too. It goes to and    fro, to and fro. Wait till it is far away.0640000000000000The key is by the big rock, up there.Mind the huno!0420000420142000You pick up a heavy iron key.
 20012421040000000000
 0721147

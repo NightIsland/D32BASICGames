@@ -71,9 +71,14 @@ it. The sleeping wood has only bits of it, with rests between. When the brook ru
 wakes, it is a dance. Under the hill it is low and in a minor key. The ringers' tune, which calms the grumm, is the song itself on a
 flute. At the end all three voices play it. Each tune is made of phrases, `P$`, that `X` plays, so the same notes are written only once.
 
-**Quiet while loading.** While a file is read, notes don't change, so the last one would hang. Line 8640 stops the sound first and works out
-how many phrases have been played. If the next room has the same tune, line 8670 goes on from there: each phrase is seven letters
+**Quiet while loading.** While a file is read, notes don't change, so the last one would hang. Line 8640 fades the tune out in a third of a
+second (`ZF$`, one voice whose volume falls) and works out how many phrases have been played; line 8660 waits until the fade is over. If the next room has the same tune, line 8670 goes on from there: each phrase is seven letters
 of the string, such as `XP$(1);`, so it only has to cut the string at the right place.
+
+**A pause that is meant.** A sudden silence and a still picture look like a crash. So the dark closes in from the edges while the tune fades
+(5430), the new room's name comes up, and Tansy walks on the spot. Nothing can move during a read, so line 5480 gives her one step
+between two reads. `FLREAD` opens the file again for every line, up to 94 times a room, so the lines are now few and as long as a string can be:
+14 to 20 a room. The tune starts again as soon as the last file is closed, before the room has been drawn.
 
 **The bell** is `CLOCH.WAV`. `make/cloch.py` makes it from eleven plain tones, each fading at its own speed. It is in G, like the
 tunes. It takes 32K, and if there is no room for it the game goes on without it (line 34). On screen the bell has three pictures: hanging straight, which is
@@ -127,7 +132,7 @@ Nobody may walk in the top 42 points, as the figures need room to stand up in.
 
 ## The files
 
-`Tnn.SL2` and `TnnF.SL2` are a room and its front, and `Tnn.TXT` its map, ways out, places and talk, in lines with everything at a fixed place. `TANSYART.SL2` has the figures,
+`Tnn.SL2` and `TnnF.SL2` are a room and its front, and `Tnn.TXT` its map, ways out, places and talk, several to a line: things of one length side by side, and others with their length in front. `TANSYART.SL2` has the figures,
 `TANSYTTL.SL2` the title and `TANSY.PAL` the colours. `make/parts.py` cut the pictures in `art` out of the packs in [CREDITS](CREDITS.md),
 `make/draw.py` drew the cottage, the creatures, the lamps and the bell, and `make/title.py` the title. The packs aren't needed to change a room.
 

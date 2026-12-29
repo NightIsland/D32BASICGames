@@ -514,7 +514,15 @@ def write(room, flags, pal, look):
     for kind, x, y, far, f, lx, ly in room.others: hunos.append('%03d%03d11%03d%d%02d%03d%03d' % (x, y, far, kind, f, lx, ly))
     if len(hunos) > 3: trouble('room %d: too many creatures' % room.n)
     out = [room.name, '%02d%02d%02d%02d%02d%02d' % (len(groups), len(patches), len(base.exits), len(spots), len(rules), len(hunos))]
-    out += rows + ['%03d%03d%03d%03d' % g for g in groups] + patches + ['%02d%03d%03d%d' % e for e in base.exits] + spots + rules + hunos
+    # few long lines, as each one that is read opens the file again. Things as long as each other stand side by side; others have their length in front
+    side = lambda things, n: [''.join(things[i:i + n]) for i in range(0, len(things), n)]
+    def packed(things):
+        lines = ['']
+        for t in ('%03d%s' % (len(t), t) for t in things):
+            if len(lines[-1] + t) > 250: lines.append('')
+            lines[-1] += t
+        return lines if things else []
+    out += side(rows, 6) + side(['%03d%03d%03d%03d' % g for g in groups], 20) + packed(patches) + side(['%02d%03d%03d%d' % e for e in base.exits], 9) + side(spots, 10) + packed(rules) + side(hunos, 3)
     out.append('%03d%03d%d' % room.start)
     if max(map(len, out)) > 250: trouble('room %d: a line is too long' % room.n)
     open(os.path.join(GAME, 'T%02d.TXT' % room.n), 'w', newline='', encoding='latin-1').write(''.join(l + '\r\n' for l in out))

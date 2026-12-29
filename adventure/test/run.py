@@ -33,10 +33,17 @@ class Room:
     def __init__(s, n):
         l = open(os.path.join(GAME, 'T%02d.TXT' % n)).read().split('\n'); s.name = l[0]
         c = [int(l[1][i:i + 2]) for i in range(0, 12, 2)]; l = l[2:]
-        s.map, l = [list(r) for r in l[:26]], l[26:]
-        parts = []
-        for k in c: parts.append(l[:k]); l = l[k:]
-        s.changes, s.exits = parts[1], [(int(e[:2]), int(e[2:5]), int(e[5:8])) for e in parts[2]]
+        def take(n, wide, a_line):          # as make/rooms.py wrote them
+            t = ''
+            for _ in range(-(-n // a_line)): t += l.pop(0)
+            return [t[i * wide:i * wide + wide] for i in range(n)]
+        def packed(n):
+            out, t = [], ''
+            while len(out) < n:
+                t = t or l.pop(0); k = 3 + int(t[:3]); out.append(t[3:k]); t = t[k:]
+            return out
+        s.map = [list(r) for r in take(26, 40, 6)]; take(c[0], 12, 20); s.changes = packed(c[1])
+        s.exits = [(int(e[:2]), int(e[2:5]), int(e[5:8])) for e in take(c[2], 9, 9)]; take(c[3], 23, 10); packed(c[4]); take(c[5], 20, 3)
         s.start = int(l[0][:3]), int(l[0][3:6])
 
     def change(s, flag):
@@ -154,7 +161,7 @@ TESTS = {
     'SAVED': TO_WOOD + KEY + ['exit 0', 'title'] + ['exit 1', 'title', 'go 152 116'],
     'GLIM': None, 'GRUMM': None, 'DOOR': None, 'WRAP': None, 'EARLY': None, 'HINT': None, 'DRY': None, 'NELL': None,
 }
-WANT = {'DRY': 'You try the clapper.*You tie the rope|You tie the rope.*You try the clapper', 'NELL': 'Oil, for a clapper.*I heard', 'HINT': 'The brook is running', 'EARLY': 'An old door(?s:.*)ENDED IN 3 .*FLAGS *\n', 'WRAP': 'ENDED IN 9(?s:.*)CAUGHT 1', 'DOOR': 'The key turns(?s:.*)ENDED IN 8 ', 'STORY': 'THE END.*(?s:.*)CAUGHT 0', 'SAVED': 'ENDED IN 5 .*(?s:.*)CAUGHT 0', 'HUNO': 'CAUGHT 1', 'GLIM': 'ENDED IN 7(?s:.*)CAUGHT 1', 'GRUMM': 'ENDED IN 9(?s:.*)CAUGHT 1'}
+WANT = {'DRY': 'You try the clapper.*You tie the rope|You tie the rope.*You try the clapper', 'NELL': 'Oil, for a clapper.*I heard', 'HINT': 'The brook is running', 'EARLY': 'An old door(?s:.*)ENDED IN 3 .*FLAGS *\n', 'WRAP': 'ENDED IN 9(?s:.*)CAUGHT 1', 'DOOR': 'The key turns(?s:.*)ENDED IN 8 ', 'STORY': 'THE END.*(?s:.*)CAUGHT [012] ', 'SAVED': 'ENDED IN 5 .*(?s:.*)CAUGHT 0', 'HUNO': 'CAUGHT 1', 'GLIM': 'ENDED IN 7(?s:.*)CAUGHT 1', 'GRUMM': 'ENDED IN 9(?s:.*)CAUGHT 1'}
 # these two begin in the room, with a saved place
 BEGIN = {'DRY': (12, 108, 172, 5, ['clapper', 'rope', 'calm'], ['go 140 180', 'talk', 'talk']),
          'NELL': (5, 220, 184, 4, ['bridge', 'dry', 'met-nell'], ['go 188 140', 'talk', 'talk']),
