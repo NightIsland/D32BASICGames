@@ -29,8 +29,8 @@ Still missing, most useful first:
 * **Music that keeps playing while a file is read or written.** Interrupts are off for each call to the card, so most frames go
   uncounted, and the note that is sounding hangs until the file is done. Ian heard it in Tansy, Quiver and Trinket. Stopping the sound
   dead is no cure: with a still picture it seems like a crash. So each game has to end its tune gently, and show that it is loading.
-  D32BASIC reads a picture 512 bytes at a time, with interrupts on in between. If it checked there whether the start of a frame had gone by
-  during the call, and if so did that frame's work, the tune would go on and `TIMER` would keep time too. Not tried yet.
+  [D32BASIC PR 37](https://github.com/NightIsland/D32BASIC/pull/37) does it: after each call to the card the notes get the frames they missed.
+  `TIMER` still stands still meanwhile, and `ZXSAMPLE` pauses.
 * **Notes that fade or slide.** A falling shot is a row of short notes, and a dying blast a row of
   volumes. An envelope in the string would make them shorter, smoother and quicker to start.
 * **More voices for effects.** Music on two voices leaves one. In Cinder coins come up to nine
