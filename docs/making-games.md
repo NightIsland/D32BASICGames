@@ -28,6 +28,8 @@
 * Any error, even one that `ERROR GOTO` catches, brings back the text screen and turns tiles and sprites off.
   Put them back with `SCREEN 1` and `ZXTILE ON`.
 * `INKEY$` waits before repeating. Use `ZXKEY` for held keys.
+* `TIMER` goes back to 0 after 65535, which is 22 minutes. `IF TIMER<T` can then wait for ever, so put it to 0
+  at the start of each level and after a pause.
 * Fire buttons are `JOYSTK(7)`. `JOYSTK(0)` and `(1)` only give 0, 31 or 63.
 
 ## How fast it is
