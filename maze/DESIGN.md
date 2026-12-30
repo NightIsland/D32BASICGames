@@ -209,8 +209,8 @@ only writes down which sound it wants, in `SN`. Line 200 starts it, or leaves it
 ## A best score, whatever the card does
 
 An SD card can be full or protected. An error with a file usually stops a program. After `ZXERROR ON` it only gives up that one statement, and
-`ZXERROR(0)` says what happened: 0 is nothing. Line 8910 saves the score and asks. Then it looks with `LOF` how long the file is, because
-a full card may say that all is well when nothing was written. If something is wrong, `SJ$` says so, line 630 shows it at the bottom of
+`ZXERROR(0)` says what happened, once: 0 is nothing, 148 a full card and 152 a protected one. Line 8910 asks before it starts, to forget any older error, then saves the score and asks again.
+It also looks with `LOF` how long the file is, because a full card may say that all is well when nothing was written. If something is wrong, `SJ$` says so, line 630 shows it at the bottom of
 the screen, and the game goes on. The best score then lasts until you switch off.
 
 Reading it, line 8810, has the same care: no file, or one that is too short, is a best score of 0.
