@@ -1,6 +1,6 @@
 # Credits
 
-The program, the story, the words, the cottage from outside, the creatures, the lamps, the bell and the title's layout are ours, under the repository's MIT licence.
+The program, the story, the words, the cottage from outside, the creatures, the lamps, the bell and the title's layout are ours, under the repository's MIT licence: copyright (c) 2026 by Claude Opus and Ian Wellock, for Night Island Consulting.
 
 The music is our setting of *Suo Gân*, a traditional Welsh lullaby. The bell's sound is ours too.
 

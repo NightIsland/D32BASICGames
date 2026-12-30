@@ -5,6 +5,10 @@ Dragon BASIC interpreter for the ZX Spectrum Next. They are here to show that
 D32BASIC 2 is a real platform for making Next games, to be read and changed
 by anyone who wants to make their own, and to find out what it still needs.
 
+**Claude, Anthropic's AI model, developed these games as samples, so that people can learn how
+D32BASIC works.** Claude Opus wrote the programs with Ian Wellock, who chose the games, steered their design
+and tested them on a real Next. Every listing is commented, and each game has a page on how it works.
+
 | Game | Folder | State |
 |---|---|---|
 | Quiver, an arrows puzzle | [arrows](arrows/DESIGN.md) | played on a KS3 Next |
@@ -35,6 +39,8 @@ on Linux, and `python3 tools/play.py FOLDER` runs a game in it.
 Parts that several games use are in [shared](shared/README.md).
 
 ## Licence
+
+Copyright (c) 2026 by Claude Opus and Ian Wellock, for Night Island Consulting.
 
 MIT, see [LICENSE](LICENSE). Any art or sound that came from somewhere else is
 listed with its own terms in its game's folder.
