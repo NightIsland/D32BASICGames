@@ -17,7 +17,9 @@ of both cores:
   BOMBS        bombs dropped from many heights and moments: none goes through a tank
   CHOICE1, 2   choosing that on the title
   WHOLE        the game as it is, from the title to the end of a game
-A copy also counts late pictures, the ones that took more than a frame.
+A copy also counts late pictures, the ones that took more than a frame, and the most
+machines there were at once.
+A full or protected card: tools/play.py shooter --card full, and --card protected.
 """
 import argparse, concurrent.futures, os, re, shutil, subprocess, sys, tempfile
 
@@ -28,6 +30,8 @@ sys.path.insert(0, os.path.join(GAME, 'make'))
 import check
 
 # When a program stops D32BASIC prints OK, and that ends the run
+# The lines that see if an enemy touches you
+TOUCH = (1710, 1720, 1730, 1740, 1741, 1742, 1743, 1744)
 END = 'on io_write 0x10EF do\n    if VALUE == 75 then\n        exit 0\n    end\nend\n'
 
 
@@ -50,10 +54,11 @@ def game():
 
 def counts(text):
     text = change(text, 235, '235 IF TIMER>=T THEN LA=LA+1:T=TIMER+1:GOTO 280')
-    return add(text, ['1462 IF FU<MF THEN MF=FU', '55 MF=160'])
+    text = change(text, 1488, '1488 Z=-(K1>0)-(K2>0)-(K3>0)-(K4>0)-(K5>0)-(K6>0)-(K7>0)-(K8>0):IF Z>MO THEN MO=Z')
+    return add(text, ['1489 RETURN', '1462 IF FU<MF THEN MF=FU', '55 MF=160'])
 
 
-SAY = '"LATE";LA;"OF";L;"LOWEST FUEL";MF;"TOUCHED";HT;"SCORE";SC'
+SAY = '"LATE";LA;"OF";L;"LOWEST FUEL";MF;"TOUCHED";HT;"SCORE";SC;"MOST AT ONCE";MO'
 
 
 def pilot(first, last, safe, moon=1):
@@ -61,19 +66,19 @@ def pilot(first, last, safe, moon=1):
     path = check.way()
     path += [path[-1]] * (5 * 240 + 200 - len(path))
     ways = [''.join(chr(48 + y // 4) for y in path[i:i + 200]) for i in range(0, 1200, 200)]
-    text = counts(game()).replace('50 CLEAR 9000:', '50 CLEAR 12000:DIM W$(6):')
+    text = counts(game()).replace('50 CLEAR 11000:', '50 CLEAR 14000:DIM W$(6):')
     text = change(text, 60, '60 GOSUB 5000:J=%d:RN=%d:GOSUB 5400' % (first, moon))              # no title
     text = change(text, 5510, re.search(r'^5510 .*$', text, re.M)[0].replace('Y=70', 'Z=J*240-240:W=INT(Z*.005):Y=ASC(MID$(W$(W),Z-W*200+1,1))*4-190'))
     text = change(text, 1510, '1510 B=3:U=0:Z=INT(L*.125)+(J0-1)*240+1:W=INT(Z*.005):IF W>5 THEN W=5:Z=1199')
     text = change(text, 1520, '1520 Z=ASC(MID$(W$(W),Z-W*200+1,1))*4-190:V=(Z<Y-1)-(Z>Y+1)')
     if safe:
-        for n in range(1710, 1750, 10):
+        for n in TOUCH:
             text = change(text, n, re.search(r'^%d .*$' % n, text, re.M)[0].replace('DE=1', 'HT=HT+1'))
         text = change(text, 600, '600 PRINT "CRASH";J;WC;"X";C;R;Q;"FUEL";FU:END')
     else:
         # Up or down out of the way of what comes nearest, if there is room there
-        text = add(text, ['1521 E=0:ZA=60+((TR*21) AND 63):ZB=17+((TR*5) AND 7)'] + ['%d IF K%d THEN IF K%d<5 THEN Z=X%d-X-8:IF Z>-22 THEN IF Z<ZA THEN Z1=Y%d+V%d*Z*.3-Y:IF ABS(Z1)<ZB THEN E=1:E3=Z1'
-                          % (1521 + i, i, i, i, i, i) for i in range(1, 5)] +
+        text = add(text, ['1521 E=0:ZA=60+((TR*21) AND 63):ZB=17+((TR*5) AND 7):GOSUB 8961', '8969 RETURN'] + ['%d IF K%d THEN IF K%d<5 THEN Z=X%d-X-8:IF Z>-22 THEN IF Z<ZA THEN Z1=Y%d+V%d*Z*.3-Y:IF ABS(Z1)<ZB THEN E=1:E3=Z1'
+                          % (8960 + i, i, i, i, i, i) for i in range(1, 9)] +
                    ['1526 IF E=0 THEN 1530 ELSE V=1:IF E3>0 THEN V=-1',
                     '1527 V=V*(1-2*(TR AND 1)):GOSUB 8901:IF Q THEN V=-V:GOSUB 8901:IF Q THEN V=0',
                     '1528 GOTO 1530',
@@ -105,7 +110,7 @@ WENT = [r'(?s)AT 64 50.*AT 84 50.*AT 84 70.*AT 64 70.*' + out for out in ('OUT 1
 def controls(two):
     """The game with the real stick and keys, for one button or two. It prints # and a letter when it is time for a move."""
     text = change(game(), 60, '60 TW=%d:GOSUB 5000:GOSUB 5400' % two)
-    for n in range(1710, 1750, 10):
+    for n in TOUCH:
         text = change(text, n, '%d REM' % n)
     text = change(text, 1320, '1320 RETURN')            # nothing for a shot to hit
     lines = ['222 IF L=%d THEN PRINT "#%c"' % (at, 97 + i) for i, (at, _) in enumerate(MOVES)]
