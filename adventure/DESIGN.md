@@ -6,7 +6,7 @@ There is nothing to fight. `RUN "TANSY"`.
 
 There are twelve rooms: a cottage, six in the wood, and five under the hill.
 
-It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY` and `ZXSAMPLE`, there is music, there are effects, and the bell rings.
+It needs D32BASIC 2.1, and line 10 says so on an older one.
 
 ## Rules
 
@@ -16,7 +16,7 @@ It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY` and
 * **A glim** is a moth, slower than you. It comes after you when you are near, but it would rather have a lamp: light one.
 * **A grumm** stares, then runs along its line at whoever is on it. Step aside, or find out what would calm it.
 * Nothing can reach you where you come into a room.
-* Your place is kept each time you enter a room and each time something changes, in `TANSY.SAV`. The title offers to go on from there.
+* Your place is kept each time you enter a room and each time something changes, in `TANSY.SAV`. The title offers to go on from there. If the card is full or protected, the panel says so, and you play on.
 
 | | Joystick | Keys |
 |---|---|---|
@@ -30,15 +30,15 @@ It runs on D32BASIC 2.0, without sound. With a newer one, which has `ZXPLAY` and
 |---|---|
 | 100-210 | the main loop: move, draw, one creature, one place, wait |
 | 1000-1290 | keys and stick, and walking, with sliding along things |
-| 2000-2430 | draw one figure, or take it away |
+| 2000-2420 | draw one figure, or take it away |
 | 3000-3225 | creatures: a huno, a glim, a grumm |
 | 3300-3750 | places, bubbles, what happens there, and being caught |
 | 4000-4750 | title, panel, talk, how to play |
 | 5000-5810 | read a room, show it, and change it |
 | 6100-6290 | the end, and ringing the bell |
 | 6300-6430 | which tune to play |
-| 6000, 8000-8110 | keep your place ([shared](../shared/README.md)) |
-| 8200-8686 | sound (shared). 8640-8686, for older D32BASICs, are not used here |
+| 6000, 8000-8150 | keep your place ([shared](../shared/README.md)) |
+| 8200-8630 | sound (shared) |
 | 9000-9120 | set up |
 | 9130-9250 | the tunes |
 
@@ -56,6 +56,33 @@ out colour 0. If the map gave a letter, copy that box of the front over that. Th
 on show is never half drawn, so nothing flickers. The piece is a bit bigger than the figure, so it also wipes where she was.
 Others who are close by are drawn into the same piece, those with higher feet first.
 
+**Over the edge.** The piece can hang over the edge of the screen, and others can hang over the edge of the piece. Since D32BASIC 2.1 `ZXCOPY`
+copies only what is on both screens, so numbers below 0 or past the far edge are fine. Before, the program had to cut every box itself:
+
+    2010 U=X-18:IF U<0 THEN U=0 ELSE IF U>284 THEN U=284
+    2020 V=Y-41:IF V<0 THEN V=0 ELSE IF V>160 THEN V=160
+    ...
+    2210 K=PF(J):SX=HX(K):SY=HY(K):A1=XF(J)-12-U:B1=YF(J)-37-V:A2=23:B2=39
+    2220 IF A1<0 THEN SX=SX-A1:A2=A2+A1:A1=0
+    2230 IF B1<0 THEN SY=SY-B1:B2=B2+B1:B1=0
+    2240 IF A1+A2>35 THEN A2=35-A1
+    2250 IF B1+B2>47 THEN B2=47-B1
+    2260 IF A2>=0 THEN IF B2>=0 THEN S2=SX+A2:S3=SY+B2:B1=B1+208:ZXCOPY 4,(SX,SY)-(S2,S3) TO 3,(A1,B1),0
+    ...
+    2310 K=Q-65:A1=X1(K):B1=Y1(K):A2=X2(K):B2=Y2(K):IF A1<U THEN A1=U
+    2320 IF B1<V THEN B1=V
+    2330 IF A2>U2 THEN A2=U2
+    2340 IF B2>V2 THEN B2=V2
+
+Now it is one line for each figure (2220). As the piece is never pushed back from an edge, the figure is always at the same place in it, which saves
+sums too. The spare corner is chosen for this: it is at the bottom left of screen 3, so the screen's own edges cut off what sticks out to the left and below.
+Three cuts are still ours, because `ZXCOPY` knows the edges of the screen, not of the game:
+
+* at the top of the spare corner, as the picture of the room is just above it (2210, 2310)
+* at the foot of the room, as the panel is just below it (2010, 2410)
+* at the right of a box of the front (2315). Nothing would be spoilt there, but a box can be 270 points wide, and copying all of it was slow:
+  1.01 pictures' time in place of .62 on an older core.
+
 **Time.** `TIMER` counts frames, 50 a second. The loop measures how many frames each picture took, and moves that
 much further in the next. So an older core shows fewer pictures, but everybody walks as fast.
 
@@ -71,9 +98,13 @@ it. The sleeping wood has only bits of it, with a slow, soft harp between them: 
 wakes, it is a dance. Under the hill it is low and in a minor key. The ringers' tune, which calms the grumm, is the song itself on a
 flute. At the end all three voices play it. Each tune is made of phrases, `P$`, that `X` plays, so the same notes are written only once.
 
-**Music while loading.** The tune plays on through a change of room. This needs a D32BASIC with
-[PR 37](https://github.com/NightIsland/D32BASIC/pull/37): on one without it, a note hangs while a file is read. The shared sound lines have
-a way round that (8640 fades the tune, 8660 waits, 8670 goes on from the same phrase), which Tansy used before.
+**Music while loading.** The tune plays on through a change of room. D32BASIC 2.1 sees to that by itself.
+
+**A bad card.** With `ZXERROR ON`, trouble with a file doesn't stop the program: the shared line 8110 tries to save, and `SJ$` says what went
+wrong, if anything did. Line 4120 shows it in the panel, in place of the keys. The next save tries again. Your place is still in `SV$`,
+so if you go to the title and back, line 4010 takes it from there and not from the card. It is lost only when you switch off. If the card can't be read at the start, the title says so (4022) and you can begin anyway.
+
+![The panel on a full card, and on a protected one](test/bad-card.png)
 
 **A pause that is meant.** A sudden silence and a still picture look like a crash. So the dark closes in from the edges
 (5430), the new room's name comes up, and Tansy walks on the spot. Nothing can move during a read, so line 5480 gives her one step
@@ -86,8 +117,20 @@ the room itself, and both ends of its swing, on screen 4 with what is behind the
 
 ### What it costs
 
-In jnext, playing the whole story: on core 3.03, about 70 of 2,700 pictures were late, by a frame or two. An empty room runs at
-50 pictures a second and one with a creature at 25. On older cores more than half are late. More timings are with the [experiment](trial/README.md).
+In jnext, playing the whole story: on core 3.03, 3 of 4,110 pictures were late, by a frame or two, and on older cores 25 of 3,043 (39 of 2,990 before
+`ZXCOPY` did the cutting). An empty room runs at 50 pictures a second and one with a creature at 25.
+
+Drawing Tansy once (line 2000), in frames of 1/50 second, with the cutting done by hand and by `ZXCOPY`:
+
+| | Older core, by hand | `ZXCOPY` | Core 3.03, by hand | `ZXCOPY` |
+|---|---|---|---|---|
+| in the open | .44 | .43 | .15 | .14 |
+| at the left edge | .51 | .35 | .31 | .13 |
+| behind a tree | .64 | .62 | .23 | .21 |
+| a creature beside her | .65 | .62 | .28 | .24 |
+| both | .81 | .79 | .33 | .30 |
+
+More timings are with the [experiment](trial/README.md).
 
 ## Make a room of your own
 
@@ -144,7 +187,7 @@ Nobody may walk in the top 42 points, as the figures need room to stand up in.
 
 plays the story from start to end at the speeds of both cores, gets caught by each creature, leaves and comes back, presses right up
 against a door, tries it without the key, and plays on while `TIMER` goes back to 0, as it does every 22 minutes.
-It also plays each tune to its end and checks that its voices finish together.
+It does the same with a card that is full, and one that is protected. It also plays each tune to its end and checks that its voices finish together.
 
 ## The Welsh in it
 
