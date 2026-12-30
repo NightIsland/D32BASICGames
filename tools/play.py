@@ -13,6 +13,8 @@ the exit status 1.
     --script FILE     a jnext script that presses keys and moves joysticks
     --type FILE       type this file's lines instead of RUN"NAME"
     --sound DIR       save what it sounds like: DIR/mix.wav and a file for each chip
+    --card KIND       a bad SD card: "full", with no room left, "full N", with room for N bytes,
+                      or "protected", which can't be written to. Full needs root, to make a small disk
     --speed           also run at the speed of core 3.03 (its newer DMA)
 
 A script is made of rules like these (frame 0 is power-on; the game starts at
@@ -29,11 +31,38 @@ second fire.
 
 Set JNEXT or D32_NEX to use another emulator or another build of D32BASIC.
 """
-import argparse, glob, os, re, shutil, subprocess, sys, tempfile
+import argparse, contextlib, glob, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JNEXT = os.environ.get('JNEXT', os.path.join(ROOT, 'build', 'bin', 'jnext'))
 NEX = os.environ.get('D32_NEX', os.path.join(os.path.dirname(ROOT), 'D32BASIC', 'build', 'd32basic-test.nex'))
+
+
+@contextlib.contextmanager
+def small_disk(folder, card):
+    """For a full card: the folder is a disk of its own, of 32 MB."""
+    if not card or card[0] == 'protected':
+        yield
+        return
+    if card[0] != 'full':
+        sys.exit('--card full, --card full N or --card protected')
+    if subprocess.run(['mount', '-t', 'tmpfs', '-o', 'size=32m', 'tmpfs', folder]).returncode:
+        sys.exit('--card full has to make a small disk, which only root can do')
+    try:
+        yield
+    finally:
+        subprocess.run(['umount', '-l', folder])
+
+
+def fill(folder, room):
+    """Leave room for so many bytes, in whole blocks of 4096."""
+    with open(os.path.join(folder, 'filler'), 'wb', buffering=0) as f:
+        try:
+            while f.write(bytes(4096)) == 4096:
+                pass
+        except OSError:
+            pass
+        f.truncate(max(0, f.seek(0, 2) // 4096 - -(-room // 4096)) * 4096)
 
 
 def main():
@@ -45,6 +74,7 @@ def main():
     p.add_argument('--script')
     p.add_argument('--type')
     p.add_argument('--sound')
+    p.add_argument('--card', nargs='+', default=[], metavar=('KIND', 'N'))
     p.add_argument('--speed', action='store_true')
     a = p.parse_args()
     folder = a.folder if os.path.isdir(a.folder) else os.path.join(ROOT, a.folder)
@@ -54,7 +84,7 @@ def main():
     name = (a.name or (names or [''])[0]).replace('.BAS', '')
     shots = os.path.join(ROOT, 'build', 'shots')
     os.makedirs(shots, exist_ok=True)
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory() as td, tempfile.TemporaryDirectory() as logs, small_disk(td, a.card):
         for f in glob.glob(os.path.join(folder, '*')):
             if os.path.isfile(f):
                 shutil.copy(f, td)
@@ -71,13 +101,13 @@ def main():
             rules += 'on frame %d do\n    screenshot "%s"\nend\n' % (int(n), png)
         if a.script:
             rules += open(a.script).read()
-        jds = os.path.join(td, 'play.jds')
+        jds = os.path.join(logs, 'play.jds')
         open(jds, 'w').write(rules)
         cmd = [JNEXT, '--headless', '--no-sdcard', '--load', os.path.join(td, 'd32.nex'),
                '--esxdos-stub-root', td, '--esxdos-stub-writable',
                '--magic-port', '0x10EF', '--magic-port-mode', 'ascii', '--script', jds,
                '--delayed-automatic-exit-frames', str(a.frames),
-               '--log-file', os.path.join(td, 'jnext.log')]
+               '--log-file', os.path.join(logs, 'jnext.log')]
         if a.sound:
             os.makedirs(a.sound, exist_ok=True)
             cmd += ['--wav-record-stems', a.sound]
@@ -85,6 +115,10 @@ def main():
             cmd.append('--silent')
         if a.speed:
             cmd.append('--experimental-core-30303')
+        if a.card and a.card[0] == 'protected':
+            cmd.remove('--esxdos-stub-writable')
+        elif a.card:
+            fill(td, int((a.card + ['0'])[1]))
         r = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=900)
         out = r.stderr.replace('\r\n', '\n').replace('\r', '\n')
     print(out)
