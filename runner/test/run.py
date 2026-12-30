@@ -13,6 +13,9 @@ cores:
   STICK          the real joystick and keys: a long jump, a short one, strikes, sides, pause
   WHOLE          the game as it is, from the title, to the end of a game
   LAST           the last beacon, the end picture, and the title again
+  CARDFULL       the first beacon with no room on the card: it says so, and scene 2 starts
+  CARDPROT       the same with a card that can't be written to
+  CARDREAD       a WREN.DAT that can't be read: the game says so and can be played
 Each run counts late pictures, those whose work took more than a fiftieth of a second.
 """
 import argparse, concurrent.futures, os, re, shutil, subprocess, sys, tempfile
@@ -90,7 +93,12 @@ def last():     # the last scene, cut short
     return put(GAME_TEXT, STRIKER + '\n61 ' + START.strip()[3:] % 8 + ':LV$="....E":PK=1:GOTO 110\n60 IF SC THEN GOSUB 7000\n6545 PRINT "LIT";SC\n7015 IF SC THEN PRINT "TITLE AGAIN";HI:END')
 
 
-def play(name, text, frames, script, fast, shots=''):
+def card(to):    # scene 1, cut short, and on into scene 2 (or not) with whatever the game says about the card
+    return put(GAME_TEXT, STRIKER + '\n60 LV=1:GOSUB 5000:GOSUB 5200:LV$="....E"\n105 IF LV=%d THEN IF L=50 THEN PRINT "SAYS ";SJ$:PRINT "GOES ON":END' +
+               '\n110 L=L+1:V=V1+(L AND VH):W=W+V:ZXCOPPER 0,ZXSCROLL (W,0),1\n280 T=TIMER+1:GOTO 105\n240 IF TIMER>=T THEN T=TIMER+1:GOTO 105') % to
+
+
+def play(name, text, frames, script, fast, shots='', bad=''):
     with tempfile.TemporaryDirectory() as td:
         for f in os.listdir(GAME):
             if f.endswith('.SL2'):
@@ -98,9 +106,13 @@ def play(name, text, frames, script, fast, shots=''):
         open(os.path.join(td, name + '.BAS'), 'w').write(text)
         jds = os.path.join(td, 'moves.jds')
         open(jds, 'w').write(script)
+        if bad == 'read':
+            open(os.path.join(td, 'WREN.DAT'), 'w').write(' 100     2')
         cmd = [sys.executable, os.path.join(ROOT, 'tools', 'play.py'), td, '--frames', str(frames), '--script', jds]
         if fast:
             cmd.append('--speed')
+        if bad in ('full', 'protected'):
+            cmd += ['--card', bad]
         if shots:
             cmd += ['--shot', shots]
         r = subprocess.run(cmd, capture_output=True, text=True)
@@ -125,12 +137,17 @@ def main():
         jobs.append(('STICK' + s, text, 2500, script, fast, r'(?s)JUMP 1[12]\d.*JUMP 14\d.*STRIKE.*STRIKE.*X 7\d.*X 5\d.*PAUSED.*GO ON.*JUMP 1[12]\d'))
         jobs.append(('WHOLE' + s, GAME_TEXT, 4500, WHOLE, fast, ''))
         jobs.append(('LAST' + s, last(), 4200, LAST, fast, r'(?s)LIT.*TITLE AGAIN'))
+        if not fast:            # --card full has to make a small disk, which only root can do
+            jobs += [('CARDFULL', card(2), 1500, END, fast, r'(?s)SAYS THE CARD IS FULL: BEST NOT SAVED.*GOES ON', 'full')][:os.getuid() == 0]
+            jobs.append(('CARDPROT', card(2), 1500, END, fast, r'(?s)SAYS THE CARD IS PROTECTED: BEST NOT SAVED.*GOES ON', 'protected'))
+            unread = card(1).replace('FLREAD "WREN",FROM 0', 'FLREAD "WREN",FROM 20000')     # which is an error too
+            jobs.append(('CARDREAD', unread, 1500, END, fast, r'(?s)SAYS CARD TROUBLE 150: BEST NOT READ.*GOES ON', 'read'))
     jobs = [j for j in jobs if a.only in j[0]]
     ok = True
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
-        done = {pool.submit(play, *j[:5], a.shot): j for j in jobs}
+        done = {pool.submit(play, *j[:5], a.shot, *j[6:]): j for j in jobs}
         for f in concurrent.futures.as_completed(done):
-            j, out = done[f], re.sub(r'#[a-z]\s*', '', f.result())
+            j, out = done[f], re.sub(r'#[a-z]\s*', '', f.result()).replace('CARD ERROR', 'CARD TROUBLE')
             said = [l.strip() for l in out.splitlines() if re.search(r'^[A-Z][A-Z ]+ *-?\d*|ERROR|NO PICTURE', l) and not re.match('RUN|OK', l)]
             good = not re.search(r'ERROR|NO PICTURE', out) and bool(re.search(j[5], out))
             ok &= good
