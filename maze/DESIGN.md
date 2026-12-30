@@ -18,6 +18,8 @@ of it, and four knights want it back.
 * A treasure appears under the guardroom twice in each castle, for nine seconds. It is
   worth 100 to 5000.
 * A coin is 10 points and a pepper 50.
+* A magpie likes gold too. She comes after 12 seconds, takes up to five coins, and flies away with them; 16 seconds later she may be
+  back. Touch her and you get 100 points for each coin she has, or 100 for giving her a fright. She does no harm. She leaves you the last 20 coins.
 * The best score is kept on the SD card, in `CINDER.DAT`.
 
 ## The knights
@@ -69,6 +71,7 @@ beside you.
 | 1500 to 1840 | you, in the middle of a cell: corners, coins, peppers |
 | 2000 to 2380 | a knight, in the middle of a cell: which way now? |
 | 2600 to 2660 | you touch a knight |
+| 2700 to 2820 | the magpie, when she has something to decide, and when you catch her |
 | 3000 to 3950 | jobs that take turns |
 | 4500 to 4620 | score and lives |
 | 5000 to 5830 | a new game, building a castle, everyone to their places |
@@ -176,10 +179,35 @@ Following the signs is the shortest way home from anywhere.
 `K()` says what a knight is doing: 0 hunting, 1 afraid, 2 an empty suit, 3 waiting in the
 guardroom, and 4 to 8 the steps of going out of it and into it.
 
+## The magpie
+
+She breaks all the rules the knights live by: she flies over the walls, and in a straight line at any slant. That makes her simpler, not harder, as there are no
+corners and no ways out to look up.
+
+**A flight is three sums a frame.** To get from where she is to a coin, line 2770 takes the distance across and down, and chooses how many frames
+it should take, `C5`. Then `U5` and `V5` are the distance divided by the frames. Line 155 adds them to her place in every frame
+and counts `C5` down, and when it is 0 she is there. Squares and square roots aren't needed: across plus down, divided by 2.5, is near enough for a bird.
+
+**She is always in one of five states,** `M5`: 0 away, 1 flying to a coin, 2 sitting, 3 flying home, 4 caught and flying home. Each lasts `C5` frames,
+and then line 2710 goes to the part for that state, which chooses the next. Sitting is a flight that goes nowhere for 40 frames. Most things in most games can be written like this.
+
+**She finds a coin by looking about.** Going through the whole map would take several frames. So line 2750 looks at 8 cells chosen by chance, 4 of them near her,
+and if none has a coin she looks again 4 frames later. Nobody can tell that she is guessing: she seems to be making up her mind.
+
+**She must play by the book-keeping.** `DN` is how many coins are left, and a castle is empty when it is 0. So she takes one from it for each coin, and goes through line 1730,
+which looks if it is time for the treasure, just as you do. She also asks the map again when she lands, as you may have been there first.
+
+Her two flying pictures have a twin each with a coin in her beak, 30 to 33, and she sits and pecks in 34 and 35.
+The pictures saved by the knights made room for them.
+
 ## The tunnels
 
 Each end is under a tower, which is a sprite drawn in front. When you are hidden by one,
 line 1610 moves you 312 points across, under the other.
+
+When the knights change their minds they turn round, but one who is just coming out from under a tower must not: he would go back over the edge
+of the map. Line 2040 lets him wait until the next cell. That mistake was in the game for a while, and showed only when a test happened to
+hit the one frame in thousands.
 
 ## Music and effects
 
@@ -218,16 +246,16 @@ Reading it, line 8810, has the same care: no file, or one that is too short, is 
 ## How fast it is
 
 In the jnext 1.5.46 emulator with D32BASIC 2.1, playing each castle to the last coin by itself. A picture is
-late when its work took more than a fiftieth of a second. It is the same with a core before 3.03 and with 3.03.
+late when its work took more than a fiftieth of a second.
 
-| Castle | Frames to empty it | Late | Late before 2.1, on an older core and on 3.03 |
+| Castle | Frames to empty it | Late, core before 3.03 | Late, core 3.03 |
 |---|---|---|---|
-| 1 | 2700 | 4 | 1.0% and 0.3% |
-| 2 | 2960 | 4 | 0.6% and 0.2% |
-| 3 | 2664 | 4 | 0.6% and 0.2% |
-| 4 | 2603 | 5 | 1.2% and 0.3% |
+| 1 | 2700 | 6 | 5 |
+| 2 | 2960 | 7 | 5 |
+| 3 | 2664 | 8 | 5 |
+| 4 | 2603 | 8 | 6 |
 
-That is under 0.2% now. The knights' crests made no difference to it.
+That is at most 0.3%. Without the magpie it was 4 or 5 in each castle, at both speeds. The knights' crests made no difference. Before D32BASIC 2.1 it was up to 1.2% and 0.3%.
 
 A late picture stays for two fiftieths, so that is over 49 a second.
 
@@ -240,6 +268,7 @@ Ian has played it on a KS3, and it runs well there. Late pictures have not been 
 * How hard a castle is: lines 5672 to 5682.
 * How long a push is remembered: the 12 in line 1260, in fiftieths of a second.
 * What each knight goes for: lines 3030 and 3420 to 3440. Try 0 for Vesper's 56.
+* When the magpie comes: the 600 in line 5760 and the 800 in line 2790, in fiftieths of a second. How long she sits: the 40 in line 2725.
 * The knights' own colours are line 9672, dark and light.
 * The castles' colours are line 9570: red, green and blue from 0 to 7, for the walls and then
   the floor.

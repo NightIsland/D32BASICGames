@@ -21,7 +21,8 @@ COLOURS = {'.': 0, 'd': 33, 'g': 34, 'G': 35, 'y': 36, 'b': 37, 'B': 38,
            'w': 255, 'k': 32, 'h': 246, 'o': 168, 'O': 236,
            'M': 109, 'm': 219, 's': 255, 'W': 255, 'R': 224, 'r': 128,
            'Y': 252, 'j': 208, 'P': 0, 'p': 0, 'c': 159, 'C': 27, 'v': 195,
-           'n': 140, 'N': 213, 'L': 28, 'l': 16, 'T': 182, 't': 73, 'K': 32}
+           'n': 140, 'N': 213, 'L': 28, 'l': 16, 'T': 182, 't': 73, 'K': 32,
+           'u': 43, 'U': 55}
 # The knights are drawn once, in these colours of block 4 (64 to 79). Rush shows them as they are.
 # The game moves Vesper's on by 2 blocks of 16, Basil's by 4 and Plod's by 6, to 96, 128 and 160 and on, and
 # ZXPALETTE has put the colours of each in the same places there. These seven places in the four
