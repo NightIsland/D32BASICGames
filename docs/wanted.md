@@ -57,6 +57,8 @@ Three more voices would be right. Two things would go well with them. They are c
 * **Two at once.** Speech and a recorded explosion can't overlap, so Android Attack's blasts are made with `ZXPLAY`. In Brock a thud would cut off a burst, so
   it is left out if anything is playing.
 * **Going on while the card is busy,** as `ZXPLAY` now does. A sound pauses until the file is done.
+* **Steady speech while much is drawn.** On a KS3, Android Attack's speech stutters a little while one room is swept away for the next (lines 5600 to 5770). Jnext doesn't show it: a
+  steady tone had no gaps there. The cause isn't known. To find it on a Next, play a tone with `ZXSAMPLE` and repeat one of `ZXTILE`, `ZXSPRITE` and `ZXPLAY` at a time.
 
 ## 4. Scrolling that runs by itself
 
