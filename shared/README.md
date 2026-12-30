@@ -74,7 +74,9 @@ file yet is nothing wrong. So: `GOSUB 8100:IF SJ$<>"" THEN ZXPRINT (8,8),SJ$+": 
   every `GOSUB`. With it, only the statement with the error is given up. Then `ZXERROR(0)` says which error it was, once.
 * `ZXERROR OFF` at the end is for your other files: if the game's pictures are missing, it should stop and say so.
 * `IF LOF(FL$)>=SZ THEN` counts as false if there is no file.
-* After writing, 8110 also looks how long the file is. On a full card, an emulator said that all was well when nothing had been written.
+* After writing, 8110 also looks how long the file is. Too short means a full card, whatever the error was: jnext
+  reports a full card as another error, or says that all is well.
+* `SJ=ZXERROR(0)` at the start forgets an error from earlier, which would be taken for this one.
 * A save that was there before fits in its old place, even on a full card.
 
 To try it: `python3 tools/play.py FOLDER --card full` (as root), or `--card protected`.
