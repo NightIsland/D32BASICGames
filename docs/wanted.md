@@ -2,7 +2,7 @@
 
 What eight games found missing in D32BASIC, most useful first. It is the list to build the "Game Creator" edition from.
 
-Checked on 29 December 2026 against D32BASIC's main (`eb6f8fc`), which is to be version 2.1. What can be tried in a line or two was tried in jnext. The rest comes from the games
+Checked on 29 December 2026 against D32BASIC 2.1. What can be tried in a line or two was tried in jnext. The rest comes from the games
 and the documentation. Times are for core 3.03, which is a KS3's speed. 2.1 has much of the first list: see [what is done](#done-since-20).
 
 Where a line of BASIC is given for something new, it only shows what a game would like to write. The real
@@ -103,6 +103,8 @@ Three more voices would be right. Two things would go well with them. They are c
 * **`TIMER` that a wait can trust.** `100 IF TIMER<T THEN 100` stops for ever if `TIMER` goes back to 0 meanwhile, as it does after 22 minutes. Four games did that after a long
   pause. `WAIT 20` waits for the next frame, but a loop also has to know when it is late.
 * **Waiting for a line of the picture,** to cure a tear that Trinket sometimes shows in a falling column. `ZXREG(31)` can be asked for the line, which may do: not tried.
+* **`FWRITE` that looks if all of it was written.** It takes the card's word for it. Jnext says yes even when a full card took nothing, so the games look at `LOF`
+  afterwards. Whether a real card ever does that is not known.
 * **A string of spaces** in `PLAY` or `ZXPLAY` is `?FC ERROR`. An empty one is fine. A Dragon may do the same with `PLAY`: not checked.
 
 ## For later
@@ -111,7 +113,7 @@ No game has needed these yet: loading the Next's own sprite, tile and map files,
 
 ## Done since 2.0
 
-The games asked for all of these. The first five are in use. The rest came with 2.1, and no game uses them yet.
+The games asked for all of these. The first five came before 2.1, the rest with it.
 
 | Wanted | Now |
 |---|---|

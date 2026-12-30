@@ -5,7 +5,7 @@
 * Has a folder of its own with everything it needs to run, so it can be copied to
   an SD card as it is: the program (`NAME.BAS`, plain text, CR LF or LF line ends)
   and its data files. Sources of the art and `DESIGN.md` live there too.
-* Says which D32BASIC it needs. Most are for 2.0 as released. If something can't be done well, do
+* Is for D32BASIC 2.1, and [says so](#before-the-first-line) to someone with an older one. If something can't be done well, do
   the best that can be done and add it to [wanted](wanted.md), with what the game
   needs it for.
 * Is written to be read: a `REM` before each part, one idea a line, the main loop
@@ -18,6 +18,14 @@
   List those in `CREDITS.md` with who made them and their terms.
 * Is finished when it has been played on a real Next.
 
+## Before the first line
+
+Start with this, before any statement that an older D32BASIC doesn't know:
+
+    10 IF ZXVER<2.1 THEN PRINT "THIS GAME NEEDS D32BASIC 2.1":END
+
+An older one takes `ZXVER` for a variable, `ZX`, which is 0.
+
 ## Things to watch in the language
 
 * Only the first two letters of a variable's name count, and a name can't have a
@@ -26,7 +34,9 @@
 * `RND(n)` drops the fraction of n: `RND(3.5)` gives 1 to 3.
 * `CLEAR` more string space at the start. It is only 200 bytes otherwise.
 * Colours 1 to 8 are the Dragon's in PMODE 5 and 6. Leave them out of pictures.
-* Any error, even one that `ERROR GOTO` catches, brings back the text screen and turns tiles and sprites off.
+* The card can be full, protected or missing. Save as [shared/SAVE.BAS](../shared/README.md#savebas-lines-8000-to-8150) does,
+  with `ZXERROR`, so the game goes on, and say so if it went wrong. `play.py --card full` and `--card protected` try it.
+* Any other error, even one that `ERROR GOTO` catches, brings back the text screen and turns tiles and sprites off.
   Put them back with `SCREEN 1` and `ZXTILE ON`.
 * `INKEY$` waits before repeating. Use `ZXKEY` for held keys.
 * `TIMER` goes back to 0 after 65535, which is 22 minutes. `IF TIMER<T` can then wait for ever, so put it to 0
@@ -91,9 +101,6 @@ What that means (the figures below were measured before 2.1, which leaves more r
   core besides the rest of the game, and about 20 on 3.03. Size matters
   little there. Copying the whole background back with `PCOPY` takes a frame,
   so copy back only the parts that changed.
-* `PLAY "T255L255..."` is the shortest sound. It ends with the frame, so it takes what is
-  left of this frame and no more. On D32BASIC 2.0 a game can play one of these in place of
-  its wait, even in a loop of one frame. Newer ones have something better, below.
 * 50 pictures a second, one frame each, can be done with five characters. Cinder does it with
   little to decide in most frames, plain variables for what happens every time (`X1` is
   about five times as quick as `X(1)`), and small jobs that take turns. Its
@@ -101,7 +108,7 @@ What that means (the figures below were measured before 2.1, which leaves more r
 
 ## Sound
 
-For D32BASIC newer than 2.0. `ZXPLAY` and `ZXSAMPLE` play while the program carries on.
+`ZXPLAY` and `ZXSAMPLE` play while the program carries on.
 [Talking Android Attack](../android/ANDROID.BAS) uses all of this.
 
 | Statement | Frames, core before 3.03 | Core 3.03 |
@@ -126,8 +133,7 @@ For D32BASIC newer than 2.0. `ZXPLAY` and `ZXSAMPLE` play while the program carr
 * **Start every effect with `S`, `T`, `L`, `V` and `O`.** They are kept from one `ZXPLAY`
   to the next, `T` for all the voices, so an effect that leaves one out changes with
   whatever came before it.
-* **Music while the card is busy.** On D32BASIC after 2.0 the tune plays on while a file is read or written, since the end of December 2026.
-  Builds a day older hold the last note until the file is done, so there a game has to end its tune first, as line 980 of [Wren](../runner/WREN.BAS) does.
+* **Music while the card is busy.** The tune plays on while a file is read or written. `TIMER` stands still meanwhile, and recorded sound pauses.
   If a load takes long enough to notice, put up a sign, or it seems like a crash.
 * **Look after music that `R` repeats** by asking `ZXBUSY(1)` now and then, and start it if it
   has stopped. A tune that plays once can then use the voice first.
@@ -145,8 +151,7 @@ For D32BASIC newer than 2.0. `ZXPLAY` and `ZXSAMPLE` play while the program carr
   and 4. So allow about 15 to 20 seconds of speech if the game should run on 1 MB.
 * **One recording, several voices:** play it at another rate, `ZXSAMPLE 1,7000` to 9000.
 * **Load every sound before play starts,** as speech pauses while the card is read.
-* On 2.0 the first `ZXPLAY` is `?SN ERROR`. Say why instead:
-  `10 ERROR GOTO 900:ZXPLAY OFF:ERROR GOTO 0`.
+* Older versions of D32BASIC have no `ZXPLAY`, so the [first line](#before-the-first-line) checks for 2.1.
 
 `python3 tools/play.py FOLDER --sound DIR` saves what a game sounds like as `.WAV` files, the whole
 mix and each chip by itself.
