@@ -9,9 +9,13 @@ drawn below                          ->  BROCKTTL.SL2   the title picture
 drawn below                          ->  BROCK.PAL      the colours
 
 An .SL2 file for PMODE 6 is 320 by 256 points, a byte each, down each column in turn.
-The title uses the Next's standard colours, RRRGGGBB. The other two use colours 16 to 111 as
-BROCK.PAL sets them: 16 to 47 are different in each of the four parts of the hill, and 48 to 111
+The title uses the Next's standard colours, RRRGGGBB. The other two use colours 16 to 95 as
+BROCK.PAL sets them: 16 to 47 are different in each of the four parts of the hill, and 48 to 95
 always the same. BROCK.PAL has a line for each part, then one for the rest: three digits a colour.
+
+The creatures have other colours in parts 2 to 4. Their pictures don't change: ZXSPRITE's b moves all colours of a
+sprite on by b blocks of 16. So BROCK.PAL ends with a line for each of blocks 4, 5 and 6, the colours 54 to 64 of
+sprites.txt moved on by 64, 80 and 96.
 """
 import os, sys
 import numpy as np
@@ -40,6 +44,16 @@ RAMPS = {'amber': [(3, 1, 0), (5, 2, 0), (6, 3, 0), (7, 4, 0), (7, 5, 1), (7, 6,
          'rock': [(1, 1, 1), (2, 1, 1), (2, 2, 2), (3, 3, 2), (4, 4, 3), (5, 5, 4), (6, 6, 5), (7, 7, 6)],
          'puff': [(2, 1, 2), (3, 2, 3), (4, 3, 4), (5, 4, 5), (6, 5, 6), (7, 6, 6), (7, 7, 7)],
          'wood': [(1, 0, 0), (2, 1, 0), (3, 2, 0), (4, 2, 1), (5, 3, 1), (6, 4, 2)]}
+# The creatures in each part: weasel 1 2 3 4 and eye R, beetle 5 6 7 and horns 8. Weasels are always warm colours
+# and beetles cold ones, so that you know which is which in a new part. The first are those of FIXED
+CREATURES = [
+    None,
+    ((3, 0, 2), (5, 1, 3), (7, 2, 4), (7, 6, 6), (7, 7, 0), (0, 2, 1), (0, 4, 1), (2, 7, 2), (6, 6, 1)),    # rose, emerald
+    ((3, 0, 0), (5, 0, 0), (7, 2, 0), (7, 5, 2), (7, 7, 0), (0, 2, 4), (1, 5, 6), (5, 7, 7), (7, 7, 7)),    # scarlet, ice
+    ((3, 2, 1), (5, 4, 2), (7, 6, 4), (7, 7, 7), (7, 0, 0), (1, 1, 5), (2, 3, 7), (4, 6, 7), (6, 6, 7)),    # cream, blue
+]
+BLOCKS = [0, 4, 5, 6]                               # b for each part. Line 3910 of BROCK.BAS has the same
+FIRST = 54                                          # the lowest colour that the creatures use: their nose, N
 fixed, INK, RAMP = [], {'.': 0, ' ': 0}, {}
 for k, v in FIXED.items():
     INK[k] = 48 + len(fixed)
@@ -59,7 +73,7 @@ def part_colours(p):
 
 
 def palette():
-    rows = [part_colours(p) for p in PARTS] + [fixed]
+    rows = [part_colours(p) for p in PARTS] + [fixed] + [[FIXED['N'], FIXED['P']] + list(c) for c in CREATURES[1:]]
     return ''.join(''.join('%d%d%d' % c for c in r) + '\r\n' for r in rows)
 
 
@@ -349,7 +363,7 @@ def sprites():
 
 def sheet():
     """y=0: 16 tunnel cells. y=16: a picture for each number on the map, then the editor's
-    buttons. From y=32: the sprites, 20 to a row."""
+    buttons. From y=32: the sprites, 20 to a row. y=64: beetle and weasel in the colours of each part."""
     s = np.zeros((256, 320), np.uint8)
     pics = sprites()
 
@@ -365,6 +379,9 @@ def sheet():
             put(i * 16, 16, a)
     for n, a in pics.items():
         put(n % 20 * 16, 32 + n // 20 * 16, a)
+    for i, b in enumerate(BLOCKS):
+        for j, n in enumerate((9, 7)):
+            put(i * 32 + j * 16, 64, np.where(pics[n] > 0, pics[n] + b * 16, 0))
     return s
 
 
@@ -484,6 +501,9 @@ if __name__ == '__main__':
             pal = list(std)
             for i, c in enumerate(part_colours(p) + fixed):
                 pal[16 + i] = tuple(v * 36 for v in c)
+            for b, cs in zip(BLOCKS[1:], CREATURES[1:]):
+                for i, c in enumerate(cs):
+                    pal[FIRST + 2 + i + b * 16] = tuple(v * 36 for v in c)
             both = e.copy()
             both[24:24 + 96] = np.where(s[:96] > 0, s[:96], both[24:120])
             look(both[:176], pal, os.path.join(out, 'sheet%d.png' % n))

@@ -14,6 +14,8 @@ At the speed of both cores:
   EARLY   try the door in the hill without the key
   WRAP    the same as GRUMM, while TIMER goes from 65535 back to 0, as it does every 22 minutes
   SAVED   leave for the title twice, and carry on in the same place with the same things
+  FULL, PROTECTED   the same as SAVED, with an SD card that has no room or can't be written to: the game says so and
+          goes on, and the title still knows the place. FULL needs root, to make a small disk
   TUNES   every tune once to its end: do its voices keep together? --sound DIR saves it all as .WAV files
   KEYS    the real game, played by keys: nothing in it is changed
 In all but KEYS a pilot takes the place of the keys, in lines 7000-7090 of a copy of the game. It
@@ -101,7 +103,7 @@ def change(text, line, new):
 
 
 PILOT = '''7000 IF WN>WM THEN GOSUB 7090:PRINT "ENDED IN";RM;PX;PY;"FLAGS";:FOR I=1 TO 60:IF FL(I) THEN PRINT I;:NEXT ELSE NEXT
-7005 IF WN>WM THEN PRINT:PRINT "PICTURES";W1;"LATE";W2;"WORST";W3;"CAUGHT";CC:END
+7005 IF WN>WM THEN PRINT:PRINT "PICTURES";W1;"LATE";W2;"WORST";W3;"CAUGHT";CC:PRINT "CARD ";SJ$:END
 7010 A$=W$(WN):A=VAL(MID$(A$,2,3)):B0=VAL(MID$(A$,5,3)):W$=LEFT$(A$,1):B=0:DX=0:DY=0:WT=WT+1:IF WT>900 THEN GOSUB 7090:PRINT "STAYED AT ";A$;RM;PX;PY;XF(1);YF(1);"CAUGHT";CC:END
 7012 IF CG>0 THEN IF LEFT$(W$(WN+1),1)="C" THEN 7080
 7015 IF W$="G" AND R0>0 AND RM<>R0 THEN 7080
@@ -159,9 +161,10 @@ TESTS = {
     'STORY': ALL,
     'HUNO': TO_WOOD + ['go 240 124', 'caught', 'go 180 188'],
     'SAVED': TO_WOOD + KEY + ['exit 0', 'title'] + ['exit 1', 'title', 'go 152 116'],
-    'GLIM': None, 'GRUMM': None, 'DOOR': None, 'WRAP': None, 'EARLY': None, 'HINT': None, 'DRY': None, 'NELL': None,
+    'FULL': None, 'PROTECTED': None, 'GLIM': None, 'GRUMM': None, 'DOOR': None, 'WRAP': None, 'EARLY': None, 'HINT': None, 'DRY': None, 'NELL': None,
 }
-WANT = {'DRY': 'You try the clapper.*You tie the rope|You tie the rope.*You try the clapper', 'NELL': 'Oil, for a clapper.*I heard', 'HINT': 'The brook is running', 'EARLY': 'An old door(?s:.*)ENDED IN 3 .*FLAGS *\n', 'WRAP': 'ENDED IN 9(?s:.*)CAUGHT 1', 'DOOR': 'The key turns(?s:.*)ENDED IN 8 ', 'STORY': 'THE END.*(?s:.*)CAUGHT [012] ', 'SAVED': 'ENDED IN 5 .*(?s:.*)CAUGHT 0', 'HUNO': 'CAUGHT 1', 'GLIM': 'ENDED IN 7(?s:.*)CAUGHT 1', 'GRUMM': 'ENDED IN 9(?s:.*)CAUGHT 1'}
+TESTS['FULL'] = TESTS['PROTECTED'] = TESTS['SAVED']
+WANT = {'FULL': 'ENDED IN 5 .*(?s:.*)CARD THE CARD IS FULL', 'PROTECTED': 'ENDED IN 5 .*(?s:.*)CARD THE CARD IS PROTECTED', 'DRY': 'You try the clapper.*You tie the rope|You tie the rope.*You try the clapper', 'NELL': 'Oil, for a clapper.*I heard', 'HINT': 'The brook is running', 'EARLY': 'An old door(?s:.*)ENDED IN 3 .*FLAGS *\n', 'WRAP': 'ENDED IN 9(?s:.*)CAUGHT 1', 'DOOR': 'The key turns(?s:.*)ENDED IN 8 ', 'STORY': 'THE END.*(?s:.*)CAUGHT [012] ', 'SAVED': 'ENDED IN 5 .*(?s:.*)CAUGHT 0', 'HUNO': 'CAUGHT 1', 'GLIM': 'ENDED IN 7(?s:.*)CAUGHT 1', 'GRUMM': 'ENDED IN 9(?s:.*)CAUGHT 1'}
 # these two begin in the room, with a saved place
 BEGIN = {'DRY': (12, 108, 172, 5, ['clapper', 'rope', 'calm'], ['go 140 180', 'talk', 'talk']),
          'NELL': (5, 220, 184, 4, ['bridge', 'dry', 'met-nell'], ['go 188 140', 'talk', 'talk']),
@@ -176,7 +179,7 @@ BEGIN['WRAP'] = BEGIN['GRUMM']
 
 
 TUNES = '''LOAD"TANSY"
-40 IF HS=0 THEN PRINT "NO ZXPLAY":END
+40 GOTO 80
 80 FOR N=0 TO 5:FOR I=0 TO 2:A$=U$(N,I):IF RIGHT$(A$,1)="R" THEN U$(N,I)=LEFT$(A$,LEN(A$)-1)
 90 E(I)=0:NEXT:GOSUB 8440:T1=TIMER:GOSUB 8570
 100 Q=0:FOR I=0 TO 2:IF ZXBUSY(I+1) THEN Q=1 ELSE IF E(I)=0 THEN E(I)=TIMER-T1
@@ -210,6 +213,7 @@ def run(name, core, shots):
                 n, x, y, d, on, _ = BEGIN[name]
                 open(os.path.join(td, 'TANSY.SAV'), 'w').write('U%02d%03d%03d%d' % (n, x, y, d) + ''.join(str(int(i in [FLAGS[f] for f in on])) for i in range(1, 61)))
             open(os.path.join(td, 'k'), 'w').write('on io_write 0x10EF do\n    if VALUE == 75 then\n        exit 0\n    end\nend\n'); cmd += ['--script', os.path.join(td, 'k')]
+        if name in ('FULL', 'PROTECTED'): cmd += ['--card', name.lower()]
         if shots: cmd += ['--shot', shots]
         if core == 'new': cmd.append('--speed')
         r = subprocess.run(cmd, capture_output=True, text=True); out = r.stdout
@@ -231,6 +235,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--core'); ap.add_argument('--shot', default=''); ap.add_argument('--sound', default=''); a = ap.parse_args()
     jobs = [(n, c) for n in list(TESTS) + ['KEYS'] if a.only in (None, n) for c in ('new', 'old') if a.core in (None, c)]
     bad = 0
+    if os.geteuid(): jobs = [j for j in jobs if j[0] != 'FULL']; print('FULL is left out: it needs root')
     if a.only == 'TUNES': jobs = [('TUNES', 'new')]
     elif not a.only and a.core != 'old': jobs.append(('TUNES', 'new'))
     with concurrent.futures.ThreadPoolExecutor(4) as ex:
