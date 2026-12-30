@@ -25,10 +25,10 @@ def play(level, speed):
         r = subprocess.run([sys.executable, PLAY, 'match3', '--type', f.name, '--frames', '70000'] + speed,
                            capture_output=True, text=True)
     out = r.stdout[r.stdout.rfind('RUN\n') + 4:]
-    ends = re.findall(r'ENDED (\d) .*ERRORS (\d+) +(\d+) +(\d+) +FRAMES A STEP ([\d.]+)', out)
+    ends = re.findall(r'ENDED (\d) .*ERRORS (\d+) +(\d+) +(\d+) +FRAMES A STEP +([\d.]+) +LATE +(\d+) +OF +(\d+)', out)
     ok = r.returncode == 0 and 'ALL DONE' in out and ends and ends[-1][0] == '3' and \
         all(e[1:4] == ('0', '0', '0') for e in ends)
-    return level, ok, len(ends), ends[-1][4] if ends else '', out.count('SHUFFLE'), out
+    return level, ok, len(ends), ends[-1][4] if ends else '', "%s of %s" % ends[-1][5:] if ends else "", out.count('SHUFFLE'), out
 
 
 if __name__ == '__main__':
@@ -37,8 +37,8 @@ if __name__ == '__main__':
     speed = ['--speed'] if '--speed' in sys.argv else []
     bad = 0
     with ThreadPoolExecutor(os.cpu_count()) as pool:
-        for level, ok, tries, step, mixed, out in pool.map(lambda n: play(n, speed), range(first, last + 1)):
-            print('level %d: %s, tries %d, frames a step %s, shuffles %d%s'
-                  % (level, 'won' if ok else 'FAILED', tries, step, mixed, '' if ok else '\n' + out), flush=True)
+        for level, ok, tries, step, late, mixed, out in pool.map(lambda n: play(n, speed), range(first, last + 1)):
+            print('level %d: %s, tries %d, frames a step %s, late %s, shuffles %d%s'
+                  % (level, 'won' if ok else 'FAILED', tries, step, late, mixed, '' if ok else '\n' + out), flush=True)
             bad += not ok
     sys.exit(1 if bad else 0)

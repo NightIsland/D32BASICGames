@@ -3,8 +3,7 @@
 An arrows puzzle, in the manner of the ones on phones, with its own name, art and
 levels. `RUN "QUIVER"`.
 
-It runs on D32BASIC 2.0. The music, and the better effects, need a newer one, with `ZXPLAY`; on 2.0 it has the simple
-sounds it always had. The program finds out by itself.
+It needs D32BASIC 2.1, and says so if it finds an older one.
 
 ## Rules
 
@@ -16,7 +15,7 @@ sounds it always had. The program finds out by itself.
   most if you asked for a hint.
 * There are 60 levels. Three more than you have finished are open, so one hard level
   doesn't stop you. Your best stars are kept on the SD card in `QUIVER.SAV`; delete
-  it to start afresh.
+  it to start afresh. If the card is full or protected, the game says so and plays on.
 
 ## Controls
 
@@ -27,7 +26,7 @@ sounds it always had. The program finds out by itself.
 | Hint, again, levels | click them | go right to them | H, R, M |
 | The tune on or off, all sound on or off | | | T, S |
 
-You can choose the next arrow while others are still flying, up to eight at once.
+You can choose the next arrow while others are still flying, up to 16 at once.
 
 ## Files
 
@@ -62,15 +61,15 @@ You can choose the next arrow while others are still flying, up to eight at once
 | 2500-2910 | level won, level lost, and their message box |
 | 3000-3280 | read a level and draw it |
 | 3500-3730 | the panel: buttons, arrows left, hearts |
+| 3800-3830 | keep the stars on the card |
 | 4000-4160 | choose a level |
 | 5000-5205 | arrays and tables |
-| 5208-5230 | effects for D32BASIC 2.0 |
-| 5300-5470 | effects and tunes for `ZXPLAY` |
+| 5300-5470 | effects and tunes |
 | 5500-5610 | title and loading |
 | 6000-6220 | shared: [grid](../shared/README.md#gridbas-lines-6000-to-6220) |
 | 7000-7420 | shared: [pointer](../shared/README.md#pointerbas-lines-7000-to-7420) |
-| 8000-8110 | shared: [save](../shared/README.md#savebas-lines-8000-to-8110) |
-| 8200-8686 | shared: [sound](../shared/README.md#soundbas-lines-8200-to-8686), and the wait for the next frame |
+| 8000-8150 | shared: [save](../shared/README.md#savebas-lines-8000-to-8150) |
+| 8200-8630 | shared: [sound](../shared/README.md#soundbas-lines-8200-to-8630), and the wait for the next frame |
 
 The main variables:
 
@@ -81,7 +80,10 @@ The main variables:
 | `LE`, `NF` | arrows left on the board, and arrows in flight |
 | `AN(c)`, `DR(c)`, `CF(c)` | for each cell: its arrow's number, the way it leads, the way the arrow comes in |
 | `HC(n)`, `HD(n)`, `TC(n)`, `LN(n)`, `AL(n)` | for each arrow: its head's cell and direction, its tail's cell, its length, and 1 while it is on the board |
-| `FA(f)` and the other arrays of 8 | for each flight: its arrow, or 0, and where its two ends are |
+| `FM` | the last flight's number. They start at 0, so there is room for `FM+1` |
+| `FA(f)`, `HS(f)`, `TS(f)` | for each flight: its arrow, or 0, how many half cells its head still has to go, and how many cells its tail |
+| `HX(f)`, `TB(f)` and the other arrays of `FM` | for each flight: where its two ends are, and which way they go |
+| `S` | how many half cells the arrows move this time, 1 or 2 |
 
 # How it works
 
@@ -133,8 +135,36 @@ to screen 1, so that arrows can fly over it and it will still come back.
 
 The main loop (lines 220 to 290) goes round up to 50 times a second. Each time it does a
 little of everything: look at the mouse and keys, move each flying arrow one step. Nothing waits for anything else to finish, so you can choose an arrow while
-three others are still on their way. The bump is the exception. Everything stops
+others are still on their way. The bump is the exception. Everything stops
 for it on purpose.
+
+Each flying arrow has a number, `F`, and what the program needs to know about it is in arrays: `HX(F)`, `HY(F)`, `TS(F)` and
+so on. So one arrow or 16 need the same lines (2000 to 2200). `FM` in line 5020 says how many there can be. Try 31.
+
+## As fast with 16 as with one
+
+A frame is a fiftieth of a second. When many long arrows fly at once, there is more to do than fits in one. If each
+arrow still moved half a cell each time round, they would all slow down, and the more you
+let go, the slower they would be. This game used to do that. So line 260 asks how long the last time round took:
+
+    260 S=T:GOSUB 8400:S=T-S:IF S<>1 THEN S=2
+
+`T` is the frame we were in, and 8400 waits for the next one and puts it in `T`. So the difference is how many frames
+went by. If it was more than one, the arrows move two half cells the next time. That is not twice the work. For a whole cell
+there is still one sprite to move, one piece of body to draw and one piece of tail to wipe.
+
+Here is what it does for level 40, choosing each arrow as soon as its way is clear. The numbers are how many frames an arrow takes to
+be gone, on average. With only one in the air it is 33.
+
+| Most in the air | Before, older core | Now, older core | Before, core 3.03 | Now, core 3.03 |
+|---|---|---|---|---|
+| 4 | 41 | 38 | 37 | 35 |
+| 6 | 54 | 43 | 41 | 36 |
+| 8 | 67 | 46 | 49 | 39 |
+| 13 | not possible | 57 | not possible | 44 |
+
+Measured in jnext on D32BASIC 2.1 both times, so the difference is the program's own. The rest of the wait is from starting an arrow, which
+takes about a frame: it has to be taken off the map, and the number of arrows left printed.
 
 ## Music under the arrows
 
@@ -149,20 +179,19 @@ the two must be exactly as long as each other: `python3 tools/tunes.py` plays th
 There are two tunes. The title and the page of levels have a jig, and it goes on from one to the other. The levels' own
 is slow and quiet, as you may be thinking for a long time.
 
-While the SD card is read, everything else stands still, the tune too, and the note that is playing hangs until it's done. So the
-game doesn't read the card between levels. It reads all 60 at the start, while the title shows (line 5524), into a string for each,
+The game reads all 60 levels at the start, while the title shows (line 5524), into a string for each,
 `L$`. That takes under two seconds, because the file is opened once and read straight through. Then a level is there
-at once, and the tune never stops for it. Your stars still have to be written when you win. The tune fades out first.
+at once. Your stars are written when you win, and the tune plays on meanwhile.
 
 Effects are numbered by how much they matter, from an arrow being drawn (1) to the last star (11). A new one
 doesn't cut off one with a higher number.
 
-D32BASIC 2.0 has only `PLAY`, which always waits until its note has ended. There, a sound is a row of very short notes,
-and each time round the loop plays one of them. A note lasts one frame, which is
-the time the loop would have waited anyway.
+## When the card is no good
 
-Not waiting pays. With three or four arrows always in flight, level 40 takes 350 frames with `ZXPLAY`, music and all, and 387
-with `PLAY`. On core 3.03 it is 272 and 311.
+An SD card can be full, or protected against writing. Then `FWRITE` is an error, and an error stops a program. After
+`ZXERROR ON` a file error only gives up its own statement, and the program can ask what happened with `ZXERROR(0)`. The shared
+lines from 8000 do that, and put the reason in `SJ$`. Line 3830 shows it under the board, and the page of levels
+shows it again. The stars you won are still in `SV$`, so you can play on, and they are all written the next time you win more.
 
 ## Every level can be cleared
 

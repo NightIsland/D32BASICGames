@@ -3,8 +3,7 @@
 A match-3 puzzle with its own name, art and levels: you are sorting a dragon's hoard.
 `RUN "TRINKET"`.
 
-It runs on D32BASIC 2.0. The music, and the better effects, need a newer one, with `ZXPLAY`; on 2.0 it has the simple
-sounds it always had. The program finds out by itself.
+It needs D32BASIC 2.1, and says so if it finds an older one.
 
 ## Rules
 
@@ -30,7 +29,8 @@ sounds it always had. The program finds out by itself.
   from 5,000 points and seven from 20,000.
 * If there is no move left, the board shuffles itself.
 * Stars and the endless game's best score are kept on the SD card in `TRINKET.SAV`; delete it to
-  start afresh. A new best is written every 1,000 points or so, and when you start again or leave.
+  start afresh. A new best is written every 1,000 points or so, and when you start again or leave. If the card is full or protected,
+  the game says so and plays on.
 
 ## Controls
 
@@ -59,6 +59,7 @@ sounds it always had. The program finds out by itself.
 | `test/rules.py`, `test/rules.txt` | tries each rule on a board set up for it |
 | `test/best.txt` | shows when the endless game's best score is kept: `tools/play.py match3 --type` it |
 | `test/inputs.py` | plays by mouse, by dragging, by joystick and by keys |
+| `test/tear.py` | looks at every picture of a level for columns that are cut |
 
 ## The parts of the program
 
@@ -76,21 +77,21 @@ sounds it always had. The program finds out by itself.
 | 2000-2198 | clear rows, again and again |
 | 2200-2380 | find the rows |
 | 2400-2480 | what special trinkets do |
-| 2500-2580 | is the level over? Keep a new best score |
+| 2500-2592 | is the level over? Keep a new best score |
 | 2600-2670 | work out the fall |
 | 2700-2960 | level won, level lost, and their message box |
 | 3000-3530 | read a level, set it out and fill it |
 | 3700-3840 | the panel: moves, score, plates |
-| 3860-3960 | show the fall |
+| 3860-3962 | show the fall |
+| 3965-3975 | wait till the board has been drawn |
 | 4000-4170 | choose a level |
 | 5000-5120 | arrays and tables |
-| 5125-5150 | effects for D32BASIC 2.0 |
-| 5200-5390 | effects and tunes for `ZXPLAY` |
+| 5200-5390 | effects and tunes |
 | 5500-5600 | title and loading |
 | 6000-6220 | shared: [grid](../shared/README.md#gridbas-lines-6000-to-6220) |
 | 7000-7420 | shared: [pointer](../shared/README.md#pointerbas-lines-7000-to-7420) |
-| 8000-8110 | shared: [save](../shared/README.md#savebas-lines-8000-to-8110) |
-| 8200-8686 | shared: [sound](../shared/README.md#soundbas-lines-8200-to-8686), and the wait for the next frame |
+| 8000-8150 | shared: [save](../shared/README.md#savebas-lines-8000-to-8150) |
+| 8200-8630 | shared: [sound](../shared/README.md#soundbas-lines-8200-to-8630), and the wait for the next frame |
 
 The main variables:
 
@@ -106,7 +107,7 @@ The main variables:
 ## Speed
 
 How to show the fall was the first thing to settle. In frames of a fiftieth of a second,
-measured in jnext:
+measured in jnext, before D32BASIC 2.1:
 
 | | Core before 3.03 | Core 3.03 |
 |---|---|---|
@@ -117,18 +118,20 @@ measured in jnext:
 | the whole board, one `ZXCOPY` | 1.3 | 0.5 |
 | 15 sprites moved | 0.48 | 0.4 |
 
+2.1 makes many small copies much quicker, but a block is still far less work.
 Sprites are quick for a few, but they are 16 by 16. A trinket is 32 by 32, so a full board
 would need 224 sprites, and there are 128. Copying blocks is as quick and has no limit.
 
-In play, with everything else it does, each step of a fall takes 1.1 to 1.2 frames on core
-3.03, so about 43 pictures a second, and 1.2 to 1.6 on an older one.
+In play, with everything else it does, on D32BASIC 2.1:
 
-The music and effects of `ZXPLAY` don't slow it down. The same three levels, played by `test/autoplay.txt` on the same D32BASIC:
+| | Before, older core | Now, older core | Before, core 3.03 | Now, core 3.03 |
+|---|---|---|---|---|
+| Frames for each step of a fall | 1.27 | 1.23 | 1.08 | 1.02 |
+| Steps that came late | 13.8% | 13.0% | 6.6% | 1.4% |
+| Pictures with a cut column, on level 1 | 56 of 212 | 27 of 239 | 28 of 266 | 0 of 279 |
 
-| | Core before 3.03 | Core 3.03 |
-|---|---|---|
-| Before, with `PLAY`: frames a step, and steps that were late | 1.40, 17.3% | 1.15, 9.1% |
-| With `ZXPLAY`, music on | 1.41, 17.6% | 1.15, 9.1% |
+The first two lines are levels 1 to 12 played by `test/run.py`, the last is `test/tear.py`, which can miss a cut that hardly shows. So on core 3.03 a fall
+now has a new picture nearly every frame. An older core copies too slowly to keep ahead of the TV when most of the board falls.
 
 # How it works
 
@@ -184,6 +187,36 @@ the board, and nothing has to be drawn again.
 The program knows where everything will end before anything moves (lines 2600 to 2670). It
 changes the map first and shows the fall afterwards.
 
+When the board is filled at the start of a level there is nothing under the trinkets that has to move, so the
+first step copies one row, the next two, and so on (line 3420).
+
+## Ahead of the TV
+
+The TV draws the picture from top to bottom, 50 times a second. If the program changes a column while the TV
+is drawing it, you see the top of the old picture and the bottom of the new one, and the trinkets look cut.
+So it has to keep out of the TV's way. `ZXREG(31)` says which line is being drawn at this moment. The board is
+lines 24 to 247. After that come the bottom of the picture and some lines with nothing to see, and it is 88 lines
+until the TV is at the top of the board again.
+
+That isn't enough for a full board, which takes about 140. So the board is copied in two halves (lines 3910 to 3932). When the TV
+is past line 135, it has finished with the top half, and won't be back for 200 lines. Copy that. When
+it is past 247, copy the bottom half. Both are then ready before the TV gets to them, and the next picture has all of the step.
+
+    3910 IF ZXREG(31)<136 THEN 3910
+
+`ZXREG(31)` can only count to 255, and there are 312 lines. After 255 it starts from 0 again, and that is a small number, so this line
+waits for the next picture, as it should.
+
+Swapping and vanishing are small, so they only wait for the end of the board (line 3970).
+
+## Use the time while you wait
+
+Every time the trinkets have gone down one cell, there is more to do: find out which columns still fall, and draw the next new trinkets.
+That used to come all at once, and the fall stopped for a frame or two each time. Now there are two sets of lists. While one
+cell of the fall is on show, the program fills the other set for the next cell, in the time between the two halves if there is some, or else after them (lines 3920 and 3935): four columns in the first
+step, four in the second. The new trinkets are put in a row on an empty part of the sheet, screen 3. When the cell is done,
+that row goes to the strip in one copy, and the lists change places (line 3870).
+
 ## The same speed on every Next
 
 An older core takes longer to copy. If each step were 8 points, the fall would be slower there.
@@ -200,7 +233,8 @@ important first: things landing, choosing, swapping, the chain, then what the sp
 a higher number. Each part of a chain starts on a higher note than the one before, so you can hear how
 long it is. A thud when things land is the lowest of all, and is only heard if nothing else is playing.
 
-`ZXPLAY` doesn't wait, so sound never holds up the fall.
+`ZXPLAY` doesn't wait, so sound never holds up the fall. The tune plays on while your stars are written to the card, too.
+If the card is full or protected, [Quiver's page](../arrows/DESIGN.md#when-the-card-is-no-good) says what happens.
 
 ## Is there a move left?
 
@@ -224,5 +258,5 @@ reach or 0, and the plates, and run it. Or change `TRINKET.LEV` yourself. Each l
 lines: a name of 14 letters, then a line of 14 with the moves in the first 3, the score in the next
 6 and the kinds in the next 2, and 7 lines of 8 for the plates: 1, 2 for a thick one, or a dot.
 Every line must keep its length, because the program finds things by
-counting. It reads the whole file at the start, while the title shows, so a level is there at once and the tune never stops for the card. If you add levels, change `NL` in line 5090. The save file must then be longer, so the
+counting. It reads the whole file at the start, while the title shows, so a level is there at once. If you add levels, change `NL` in line 5090. The save file must then be longer, so the
 stars start again. The page that chooses a level has room for 40.
