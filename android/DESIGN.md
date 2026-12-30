@@ -21,7 +21,7 @@ the Dragon's Berzerk. The rules stay, and the graphics, sounds and words are our
 * With three energy units or more, walking sideways into an upright inside wall breaks a
   hole in it and costs one unit. With fewer, or into any other wall, you die.
 * The further you go, the more androids there are, the faster they come and the
-  more they shoot. In the first rooms they don't.
+  more they shoot. In the first rooms they don't. Room 1 has four and room 13 has sixteen, and it stays at that.
 
 ## Controls
 
@@ -62,8 +62,7 @@ sprites. Wall collisions are then just `ZXMAP`.
 ## What is here
 
 * `ANDROID.BAS`: the game. `RUN "ANDROID"`, with the pictures and the `SAY` files in the
-  same folder. It needs a D32BASIC newer than 2.0, one that has `ZXPLAY` and `ZXSAMPLE`, and
-  says so on an older one.
+  same folder. It needs D32BASIC 2.1, and says so on an older one.
 * [art/sprites.txt](art/sprites.txt): the sprites, as letters. Change them and run
   `python3 tools/makesheet.py`.
 * `ANDROID.SL2`: the sprite sheet, 16 to a row, with four tiles at the bottom left:
@@ -73,6 +72,8 @@ sprites. Wall collisions are then just `ZXMAP`.
 * `SAY1.WAV` to `SAY8.WAV`: the speech. `python3 tools/makespeech.py` makes them, with
   [eSpeak NG](https://github.com/espeak-ng/espeak-ng) for the voice and a buzz and a
   short echo of our own to make it a machine's.
+
+* [test/run.py](test/run.py): the game plays itself in the jnext emulator, to find mistakes. See [the end](#a-game-that-tests-itself).
 
 ## What they say
 
@@ -91,7 +92,7 @@ beside you.
 | 50 to 60 | start |
 | 100 to 230 | the main loop |
 | 600 to 740 | what happens when you are hit, and when you leave the room |
-| 900 to 970 | words and sounds |
+| 900 to 980 | words and sounds |
 | 1000 to 1550 | the stick, and you |
 | 2000 to 2630 | the androids think |
 | 3000 to 3430 | shots, and blowing up |
@@ -132,7 +133,25 @@ rubbing out, and nobody has to draw the floor again.
 
 The letters are tiles too. `ZXPRINT` draws each letter once at the start, on a screen out of
 sight, and the tile it becomes gets the number of its character (line 8090). After that
-`ZXTILE (17,1),"ROOM"` writes a word, ten times as fast as `ZXPRINT`.
+`ZXTILE (17,1),"ROOM"` writes a word, many times as fast as `ZXPRINT`.
+
+## One set of letters, three colours
+
+The score is white, what the androids say is yellow, and "Danger!" and "Game over" are red. All three use the same tiles.
+
+The Next's 256 colours are 16 blocks of 16, and a tile uses one block. Our letters are in colour 255, the last
+one of block 15. `ZXTILE` can draw a tile in another block, and then a letter has the last colour of that
+one: 63 in block 3, 79 in block 4. So line 8156 makes 63 yellow and 79 red, and the block's number at the end does the rest:
+
+    ZXTILE (15,16),"GAME  OVER"        white
+    ZXTILE (15,16),"GAME  OVER",0,3    yellow
+    ZXTILE (15,16),"GAME  OVER",0,4    red
+
+The 0 before it is for turning and mirroring, which letters don't want. Before D32BASIC 2.1 only a single tile could be given
+a block, not a string. So the game had 64 more tiles with the alphabet in yellow, and each phrase was changed
+to those letters one by one at the start. Red would have been 64 more.
+
+To add a colour, choose a block whose last colour nothing else uses, and set that with `ZXPALETTE`.
 
 ## Walls
 
@@ -170,6 +189,22 @@ without thinking. The nice thing is what follows: shoot some, and the rest speed
 up, just as in Berzerk. With more than six, half of them move in each loop, twice as far
 (line 120), which saves time and hardly shows.
 
+## Sixteen androids in fifteen cells
+
+The room has fifteen cells. You have one and the crown has one, so thirteen are left. Lines 5410 and 5420 shuffle the
+numbers of the cells, like cards, and everybody takes the next one. That way nobody has to try places
+until one is free. Androids 14 to 16 go in with 1 to 3: one of the two gets the top
+half of the cell and the other the bottom half (line 5447), so they never start touching, which would blow up both.
+
+There were eleven at most before D32BASIC 2.1, which made the loop quick enough for more. Sixteen look much worse than
+eleven, but because a crowd walks slower they are not harder to beat. A simple pilot played room 12 for a minute, four times with each number:
+
+| Androids | Energy units lost, on average | Points, on average |
+|---|---|---|
+| 11 | 15 | 4,500 |
+| 13 | 14 | 4,560 |
+| 16 | 14 | 5,650 |
+
 ## Who touches whom
 
 Comparing every shot with every android, every loop, would be too slow. `ZXHIT` is one
@@ -200,21 +235,48 @@ at. It is different in each room, so each room's androids have a voice of their 
 
 ## How fast it is
 
-In the jnext 1.5.46 emulator, as a core before 3.03, 900 loops of each, with you shooting all the
-time and nobody able to hurt you. A loop is late when it takes longer than its two frames.
+In the jnext 1.5.46 emulator with D32BASIC 2.1, 900 loops of each. This is the worst there can be: you shoot all the
+time, and an android that is hit goes back to where it started, so there are never fewer. A loop is late when it takes its whole two frames or longer.
 
-| Room | Androids | Late, nobody speaking | Late, speaking all the time |
+| Room | Androids | Late, core before 3.03 | Late, core 3.03 |
 |---|---|---|---|
-| 1 | 4 | under 1% | under 1% |
-| 10 | 11 | 3% | 3% |
+| 1 | 4 | 0.2% | 0.2% |
+| 10 | 13 | 1.8% | 0.4% |
+| 14 | 16 | 6.7% | 1.2% |
+| 14, somebody speaking all the time | 16 | 9.2% | 2.0% |
 
-A late loop takes three frames, so that is 25 loops a second. With `PLAY`, in the first version,
-10% were late in room 10. The loops with sound have not been measured on a real Next yet.
+A late loop takes three frames, so even the worst is 24 loops a second in place of 25. In a real game androids soon
+get fewer: when the pilot played room 12 for a minute, 1.0% were late on the older core and 0.3% on 3.03. The game before this one, with 11
+androids in room 10, had 1.2% and 0.2% late, measured the same way with nobody speaking.
+
+One line gained something: 120 works out each place in `C` and `R`, and gives those to `ZXSPRITE`. With `AX(I)` and `AY(I)` there,
+7.8% were late in place of 6.7%. Whole numbers, with `INT`, were no better.
 
 ## Things to change
 
-* The rules for how hard a room is are lines 5320 to 5342.
+* The rules for how hard a room is are lines 5320 to 5342. For no more than one android in a cell, put 13 in line 5330.
+* What the androids say is yellow, or red for phrase 7, in line 910. Each phrase could have a colour of its own.
 * The rooms' colours are the `DATA` in line 8360: red, green and blue from 0 to 7, for the walls and
   then the androids.
 * Your gun is ready again after `RL` loops, 8 in line 1550.
 * You walk 3 points a loop: `SP` in line 1330.
+
+## A game that tests itself
+
+    sh tools/setup.sh                        # once
+    python3 android/test/run.py              # everything, a few minutes
+    python3 android/test/run.py --only PLAY  # some of it
+
+The program makes copies of the game with a few lines changed, and runs them in the emulator at the speed of both cores.
+Since all the reading of stick and keys is in one place, line 1000, a pilot of a few lines can take its place. It shoots
+when the android that has just had its turn is in line with it. When the room is clear, or half the time is gone, it
+walks to the opening on the right. It found that way at the start, by working backwards from the opening, cell by cell.
+
+| Test | |
+|---|---|
+| PLAY | the pilot plays from room 1 until its energy is gone, three different games |
+| PILOT12 | the same in room 12, for a minute, with energy that never ends |
+| FULL, SAYS | counts late loops, as in the table above |
+| PLACES | in rooms 1 to 16, nobody starts in a wall or touching anybody |
+| HANDS | real keys and stick: walk, stand still and shoot three ways, go through two walls, and die at the third for want of energy |
+| ALONE | the game as it is, from the title |
