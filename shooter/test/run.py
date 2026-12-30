@@ -13,11 +13,16 @@ of both cores:
   FAIR1 to 5   each stage with everything able to hit the ship. The pilot has a simple
                eye for enemies. Each time it is hit it starts again and dodges the other
                way, and looks further or less far ahead, up to 40 times
+  ROOM1 to 5   nobody shoots, so every saucer flies its whole way: none may be in the rock.
+               ROOMB1 to 5 is the second moon. What counts there is the middle of a giant,
+               as big as a small one: the rest of it is too big for the tunnels
   PUSHES1, 2   the real joystick and keys, set to one button and to two
   BOMBS        bombs dropped from many heights and moments: none goes through a tank
   CHOICE1, 2   choosing that on the title
   WHOLE        the game as it is, from the title to the end of a game
-A copy also counts late pictures, the ones that took more than a frame.
+A copy also counts late pictures, the ones that took more than a frame, and the most
+machines there were at once.
+A full or protected card: tools/play.py shooter --card full, and --card protected.
 """
 import argparse, concurrent.futures, os, re, shutil, subprocess, sys, tempfile
 
@@ -28,6 +33,8 @@ sys.path.insert(0, os.path.join(GAME, 'make'))
 import check
 
 # When a program stops D32BASIC prints OK, and that ends the run
+# The lines that see if an enemy touches you
+TOUCH = (1710, 1720, 1730, 1740, 1741, 1742, 1743, 1744)
 END = 'on io_write 0x10EF do\n    if VALUE == 75 then\n        exit 0\n    end\nend\n'
 
 
@@ -50,10 +57,11 @@ def game():
 
 def counts(text):
     text = change(text, 235, '235 IF TIMER>=T THEN LA=LA+1:T=TIMER+1:GOTO 280')
-    return add(text, ['1462 IF FU<MF THEN MF=FU', '55 MF=160'])
+    text = change(text, 1488, '1488 Z=-(K1>0)-(K2>0)-(K3>0)-(K4>0)-(K5>0)-(K6>0)-(K7>0)-(K8>0):IF Z>MO THEN MO=Z')
+    return add(text, ['1489 RETURN', '1462 IF FU<MF THEN MF=FU', '55 MF=160'])
 
 
-SAY = '"LATE";LA;"OF";L;"LOWEST FUEL";MF;"TOUCHED";HT;"SCORE";SC'
+SAY = '"LATE";LA;"OF";L;"LOWEST FUEL";MF;"TOUCHED";HT;"SCORE";SC;"MOST AT ONCE";MO'
 
 
 def pilot(first, last, safe, moon=1):
@@ -61,19 +69,19 @@ def pilot(first, last, safe, moon=1):
     path = check.way()
     path += [path[-1]] * (5 * 240 + 200 - len(path))
     ways = [''.join(chr(48 + y // 4) for y in path[i:i + 200]) for i in range(0, 1200, 200)]
-    text = counts(game()).replace('50 CLEAR 9000:', '50 CLEAR 12000:DIM W$(6):')
+    text = counts(game()).replace('50 CLEAR 11000:', '50 CLEAR 14000:DIM W$(6):')
     text = change(text, 60, '60 GOSUB 5000:J=%d:RN=%d:GOSUB 5400' % (first, moon))              # no title
     text = change(text, 5510, re.search(r'^5510 .*$', text, re.M)[0].replace('Y=70', 'Z=J*240-240:W=INT(Z*.005):Y=ASC(MID$(W$(W),Z-W*200+1,1))*4-190'))
     text = change(text, 1510, '1510 B=3:U=0:Z=INT(L*.125)+(J0-1)*240+1:W=INT(Z*.005):IF W>5 THEN W=5:Z=1199')
     text = change(text, 1520, '1520 Z=ASC(MID$(W$(W),Z-W*200+1,1))*4-190:V=(Z<Y-1)-(Z>Y+1)')
     if safe:
-        for n in range(1710, 1750, 10):
+        for n in TOUCH:
             text = change(text, n, re.search(r'^%d .*$' % n, text, re.M)[0].replace('DE=1', 'HT=HT+1'))
         text = change(text, 600, '600 PRINT "CRASH";J;WC;"X";C;R;Q;"FUEL";FU:END')
     else:
         # Up or down out of the way of what comes nearest, if there is room there
-        text = add(text, ['1521 E=0:ZA=60+((TR*21) AND 63):ZB=17+((TR*5) AND 7)'] + ['%d IF K%d THEN IF K%d<5 THEN Z=X%d-X-8:IF Z>-22 THEN IF Z<ZA THEN Z1=Y%d+V%d*Z*.3-Y:IF ABS(Z1)<ZB THEN E=1:E3=Z1'
-                          % (1521 + i, i, i, i, i, i) for i in range(1, 5)] +
+        text = add(text, ['1521 E=0:ZA=60+((TR*21) AND 63):ZB=17+((TR*5) AND 7):GOSUB 8961', '8969 RETURN'] + ['%d IF K%d THEN IF K%d<5 THEN Z=X%d-X-8:IF Z>-22 THEN IF Z<ZA THEN Z1=Y%d+V%d*Z*.3-Y:IF ABS(Z1)<ZB THEN E=1:E3=Z1'
+                          % (8960 + i, i, i, i, i, i) for i in range(1, 9)] +
                    ['1526 IF E=0 THEN 1530 ELSE V=1:IF E3>0 THEN V=-1',
                     '1527 V=V*(1-2*(TR AND 1)):GOSUB 8901:IF Q THEN V=-V:GOSUB 8901:IF Q THEN V=0',
                     '1528 GOTO 1530',
@@ -92,6 +100,16 @@ def pilot(first, last, safe, moon=1):
                ['%d W$(%d)="%s' % (56 + i, i + 3, w) for i, w in enumerate(ways[3:])])
 
 
+def room(stage, moon):
+    """The saucers' four corners, looked at each time they think. Half of a slope is sky."""
+    text = pilot(stage, stage, True, moon).replace('1510 B=3:', '1510 FU=160:B=%s:' % ('-3*(L>1500)' if stage == 5 else 0))
+    text = change(text, 2135, '2135 Z=9+AE:ZXSPRITE I,Z:IF XE<0 OR XE>300 THEN RETURN ELSE SN=SN+1:Q9=0:FOR Y9=3 TO 12 STEP 9:FOR X9=3 TO 12 STEP 9')
+    text = add(text, ['2136 CF=(XE+X9+SX)*.125:RF=(YE+Y9)*.125:C=INT(CF):R=INT(RF):IF C>39 THEN C=C-40',
+                      '2137 Q=ZXMAP(C,R):GOSUB 1850:IF Q>96 THEN IF Q<152 THEN Q9=1', '2138 NEXT X9,Y9:RI=RI+Q9:RETURN'])
+    return text.replace('PRINT "FLOWN";', 'PRINT "SAUCERS SEEN";SN;"IN THE LAND";RI:PRINT "FLOWN";').replace(
+        'PRINT "HEART OUT";', 'PRINT "SAUCERS SEEN";SN;"IN THE LAND";RI:PRINT "HEART OUT";')
+
+
 # Stick and keys, at these moments of stage 1. Up, right, down with a key, left with an arrow.
 # Then fire, the second button, and fire again
 MOVES = [(10, 'joystick 1 8'), (20, 'joystick 1 0'), (30, 'joystick 1 1'), (40, 'joystick 1 0'),
@@ -105,7 +123,7 @@ WENT = [r'(?s)AT 64 50.*AT 84 50.*AT 84 70.*AT 64 70.*' + out for out in ('OUT 1
 def controls(two):
     """The game with the real stick and keys, for one button or two. It prints # and a letter when it is time for a move."""
     text = change(game(), 60, '60 TW=%d:GOSUB 5000:GOSUB 5400' % two)
-    for n in range(1710, 1750, 10):
+    for n in TOUCH:
         text = change(text, n, '%d REM' % n)
     text = change(text, 1320, '1320 RETURN')            # nothing for a shot to hit
     lines = ['222 IF L=%d THEN PRINT "#%c"' % (at, 97 + i) for i, (at, _) in enumerate(MOVES)]
@@ -173,6 +191,9 @@ def main():
         for s in range(1, 6):
             jobs.append(('STAGE%d%s' % (s, end), pilot(s, s, True), 4200, END, fast,
                          shots(*range(1000, 2800, 300)), 'HEART OUT' if s == 5 else 'FLOWN'))
+            for moon in (1, 2):
+                jobs.append(('ROOM%s%d%s' % ('B' if moon > 1 else '', s, end), room(s, moon), 4200, END, fast,
+                             shots(*range(1000, 2800, 200)), r'SEEN [1-9][0-9]* IN THE LAND 0\b'))
             jobs.append(('GIANT%d%s' % (s, end), pilot(s, s, True, 1 + s), 4200, END, fast,
                          shots(*range(1000, 2800, 200)), 'HEART OUT' if s == 5 else 'FLOWN'))
         jobs.append(('THROUGH' + end, pilot(1, 5, True), 15000, END, fast, '', r'(?s)HEART OUT.*SECOND MOON'))
@@ -192,7 +213,7 @@ def main():
         done = {pool.submit(play, *j[:6]): j for j in jobs}
         for f in concurrent.futures.as_completed(done):
             j, out = done[f], re.sub(r'\s+', ' ', re.sub(r'#[a-z]\s*', '', f.result()).replace('\n', ' / '))
-            said = [l for l in out.split(' / ') if re.search(r'BOMBS|BOMBS|CHOICE|FLOWN|HEART|MOON|CRASH|AT |OUT |LOST|GIVES|ERROR|NO PICTURE', l)]
+            said = [l for l in out.split(' / ') if re.search(r'BOMBS|SAUCERS|CHOICE|FLOWN|HEART|MOON|CRASH|AT |OUT |LOST|GIVES|ERROR|NO PICTURE', l)]
             good = not re.search(r'ERROR|CRASH|GIVES|NO PICTURE', out) and bool(re.search(j[6], out))
             ok &= good
             print('%-4s %-13s %s' % ('ok' if good else 'BAD', j[0], '; '.join(said) or 'no errors' if good else out), flush=True)
