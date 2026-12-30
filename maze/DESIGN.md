@@ -18,6 +18,8 @@ of it, and four knights want it back.
 * A treasure appears under the guardroom twice in each castle, for nine seconds. It is
   worth 100 to 5000.
 * A coin is 10 points and a pepper 50.
+* A magpie likes gold too. She comes after 12 seconds, takes up to five coins, and flies away with them; 16 seconds later she may be
+  back. Touch her and you get 100 points for each coin she has, or 100 for giving her a fright. She does no harm. She leaves you the last 20 coins.
 * The best score is kept on the SD card, in `CINDER.DAT`.
 
 ## The knights
@@ -42,8 +44,8 @@ corner, even if you have let go by then. H is pause. Fire, space or ENTER starts
 
 ## What is here
 
-* `CINDER.BAS`: the game. `RUN "CINDER"`, with the two pictures in the same folder. It needs a
-  D32BASIC newer than 2.0, for `ZXPLAY`.
+* `CINDER.BAS`: the game. `RUN "CINDER"`, with the two pictures in the same folder. It needs
+  D32BASIC 2.1, and line 10 says so to an older one.
 * [art/sprites.txt](art/sprites.txt): the sprites, as letters.
 * [make/art.py](make/art.py): makes `CINDER.SL2`, the sprites and tiles, and
   `CINTITLE.SL2`, the title. It needs Python's Pillow.
@@ -69,12 +71,13 @@ beside you.
 | 1500 to 1840 | you, in the middle of a cell: corners, coins, peppers |
 | 2000 to 2380 | a knight, in the middle of a cell: which way now? |
 | 2600 to 2660 | you touch a knight |
+| 2700 to 2820 | the magpie, when she has something to decide, and when you catch her |
 | 3000 to 3950 | jobs that take turns |
 | 4500 to 4620 | score and lives |
 | 5000 to 5830 | a new game, building a castle, everyone to their places |
 | 6000 to 6420 | being caught, an empty castle, the tune before one |
 | 7000 to 7200 | title and instructions |
-| 8000 to 8950 | loading, and the best score |
+| 8000 to 8940 | loading, and the best score |
 | 9000 to 9660 | the castles and all the other `DATA` |
 
 ## Fifty pictures a second
@@ -96,6 +99,32 @@ the line hands it the knight's numbers in `XK`, `YK` and `CK`, and takes them ba
 **Take turns.** Line 180 does one of eight small jobs in each frame: the dragon's legs, two
 knights' legs, the score, the clock. Each is done six times a second, which is plenty, and
 no frame has to do them all.
+
+## Four knights from one set of pictures
+
+The Next has room for 64 sprite pictures, and four knights with six each would take 24. But they differ only in
+colour and in what they wear on their heads. So there is one knight, pictures 16 to 21, and four crests,
+22 to 29, one from the side and one for front and back.
+
+**The colours.** A sprite can move its picture's colours on by whole blocks of 16. That is the last number in
+
+    ZXSPRITE I,A(I)+(L AND 8)/8,M(I),KB(I)
+
+in line 3210. The knight is drawn in colours from block 4: his tunic is colour 67, and his steel 70 and 71. Rush shows him as he is. Vesper
+has 2 in `KB()`, so her 67 becomes 67+32, which is 99. Basil has 4 and Plod 6. Line 8296 gives all four blocks their colours at the start: pink in 99, blue in
+131, yellow in 163, and the same steel for everyone, as that has moved on too. The blocks aren't next to each other because the title picture uses many of
+the colours between them.
+
+`ZXPALETTE Z+2,CHR$(C)+CHR$(R)` sets two colours in one go, the first `Z+2`. Each character is one colour.
+
+**The crests** are sprites 5 to 8, each at the same place as its knight in 1 to 4 (lines 160 and 165). That is four more sprites to move in every frame, which takes
+about a fiftieth of it. A crest has the upper four rows of its picture and a knight the lower twelve, so they never cover each other.
+A frightened knight and an empty suit have no crest: `CR()` is then 15, a picture with nothing in it.
+
+**What didn't change.** The frightened look has pictures of its own, 13 and 14, as a shape is easier to see than a colour. When the pepper wears off
+they all blink at once with one `ZXPALETTE 38`. Another block for each knight would take four `ZXSPRITE`s for the same.
+
+A fifth knight costs two pictures for the crest and a line of colours in `DATA`.
 
 ## Speeds that aren't whole numbers
 
@@ -150,10 +179,35 @@ Following the signs is the shortest way home from anywhere.
 `K()` says what a knight is doing: 0 hunting, 1 afraid, 2 an empty suit, 3 waiting in the
 guardroom, and 4 to 8 the steps of going out of it and into it.
 
+## The magpie
+
+She breaks all the rules the knights live by: she flies over the walls, and in a straight line at any slant. That makes her simpler, not harder, as there are no
+corners and no ways out to look up.
+
+**A flight is three sums a frame.** To get from where she is to a coin, line 2770 takes the distance across and down, and chooses how many frames
+it should take, `C5`. Then `U5` and `V5` are the distance divided by the frames. Line 155 adds them to her place in every frame
+and counts `C5` down, and when it is 0 she is there. Squares and square roots aren't needed: across plus down, divided by 2.5, is near enough for a bird.
+
+**She is always in one of five states,** `M5`: 0 away, 1 flying to a coin, 2 sitting, 3 flying home, 4 caught and flying home. Each lasts `C5` frames,
+and then line 2710 goes to the part for that state, which chooses the next. Sitting is a flight that goes nowhere for 40 frames. Most things in most games can be written like this.
+
+**She finds a coin by looking about.** Going through the whole map would take several frames. So line 2750 looks at 8 cells chosen by chance, 4 of them near her,
+and if none has a coin she looks again 4 frames later. Nobody can tell that she is guessing: she seems to be making up her mind.
+
+**She must play by the book-keeping.** `DN` is how many coins are left, and a castle is empty when it is 0. So she takes one from it for each coin, and goes through line 1730,
+which looks if it is time for the treasure, just as you do. She also asks the map again when she lands, as you may have been there first.
+
+Her two flying pictures have a twin each with a coin in her beak, 30 to 33, and she sits and pecks in 34 and 35.
+The pictures saved by the knights made room for them.
+
 ## The tunnels
 
 Each end is under a tower, which is a sprite drawn in front. When you are hidden by one,
 line 1610 moves you 312 points across, under the other.
+
+When the knights change their minds they turn round, but one who is just coming out from under a tower must not: he would go back over the edge
+of the map. Line 2040 lets him wait until the next cell. That mistake was in the game for a while, and showed only when a test happened to
+hit the one frame in thousands.
 
 ## Music and effects
 
@@ -180,23 +234,30 @@ worked out when it starts. So an effect can use its own, as long as every string
 **A sound waits for a frame with time left.** Eating a coin is already the busiest thing in the loop, so line 1720
 only writes down which sound it wants, in `SN`. Line 200 starts it, or leaves it for the next frame.
 
+## A best score, whatever the card does
+
+An SD card can be full or protected. An error with a file usually stops a program. After `ZXERROR ON` it only gives up that one statement, and
+`ZXERROR(0)` says what happened, once: 0 is nothing, 148 a full card and 152 a protected one. Line 8910 asks before it starts, to forget any older error, then saves the score and asks again.
+It also looks with `LOF` how long the file is, because a full card may say that all is well when nothing was written. If something is wrong, `SJ$` says so, line 630 shows it at the bottom of
+the screen, and the game goes on. The best score then lasts until you switch off.
+
+Reading it, line 8810, has the same care: no file, or one that is too short, is a best score of 0.
+
 ## How fast it is
 
-In the jnext 1.5.46 emulator, playing each castle to the last coin by itself. A picture is
+In the jnext 1.5.46 emulator with D32BASIC 2.1, playing each castle to the last coin by itself. A picture is
 late when its work took more than a fiftieth of a second.
 
 | Castle | Frames to empty it | Late, core before 3.03 | Late, core 3.03 |
 |---|---|---|---|
-| 1 | 2700 | 1.0% | 0.3% |
-| 2 | 2960 | 0.6% | 0.2% |
-| 3 | 2664 | 0.6% | 0.2% |
-| 4 | 2603 | 1.2% | 0.3% |
+| 1 | 2700 | 6 | 5 |
+| 2 | 2960 | 7 | 5 |
+| 3 | 2664 | 8 | 5 |
+| 4 | 2603 | 8 | 6 |
 
-The version for 2.0, with no music and effects made of `PLAY` notes, had 1.4 to 1.9% and 0.8 to 1.0%. `ZXPLAY` does more and
-leaves more time.
+That is at most 0.3%. Without the magpie it was 4 or 5 in each castle, at both speeds. The knights' crests made no difference. Before D32BASIC 2.1 it was up to 1.2% and 0.3%.
 
-A late picture stays for two fiftieths, so that is 49 or more a second. Most are when you
-eat a coin while two knights think.
+A late picture stays for two fiftieths, so that is over 49 a second.
 
 Ian has played it on a KS3, and it runs well there. Late pictures have not been counted on one.
 
@@ -207,5 +268,7 @@ Ian has played it on a KS3, and it runs well there. Late pictures have not been 
 * How hard a castle is: lines 5672 to 5682.
 * How long a push is remembered: the 12 in line 1260, in fiftieths of a second.
 * What each knight goes for: lines 3030 and 3420 to 3440. Try 0 for Vesper's 56.
+* When the magpie comes: the 600 in line 5760 and the 800 in line 2790, in fiftieths of a second. How long she sits: the 40 in line 2725.
+* The knights' own colours are line 9672, dark and light.
 * The castles' colours are line 9570: red, green and blue from 0 to 7, for the walls and then
   the floor.

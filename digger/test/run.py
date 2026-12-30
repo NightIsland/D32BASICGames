@@ -17,6 +17,10 @@ At the speed of both cores:
   FRIEND       levels typed on another machine: short lines, LF line ends, small letters
   WHOLE        the title, how to play, a level lost, and out again
   TITLE        the title stays while it waits for fire, and the editor when the card can't be written
+  FULL         on a full card: a best score and a new level can't be saved. The game says so and plays on, the
+               level is still there to play, and an old level on the card keeps its best score (needs root)
+  NOWRITE      the same with a card that is protected
+  NOREAD       scores and a level that can't be read: it says so, and doesn't write over them
   OLD          D32BASIC 2.0 is told that it is too old (needs D32_OLD=<path of a 2.0 test build>)
 Needs build/solve, which make/levels.py makes.
 """
@@ -121,7 +125,7 @@ def chaos(n, seed):
     return text + ''.join(''.join(q) + '\r\n' for q in rows), moves
 
 
-def play(name, text, frames, script, fast, shots='', files=None, nex=None):
+def play(name, text, frames, script, fast, shots='', files=None, nex=None, card='', bad=''):
     """Run it, and give back what it printed and the files it wrote."""
     with tempfile.TemporaryDirectory() as td:
         for f in os.listdir(GAME):
@@ -138,7 +142,9 @@ def play(name, text, frames, script, fast, shots='', files=None, nex=None):
             cmd.append('--speed')
         if shots:
             cmd += ['--shot', shots]
-        env = dict(os.environ, **({'D32_NEX': nex} if nex else {}))
+        if card:
+            cmd += ['--card'] + card.split()
+        env = dict(os.environ, BAD_FILES=bad, **({'D32_NEX': nex} if nex else {}))
         out = subprocess.run(cmd, capture_output=True, text=True, env=env).stdout
         made = {}
         if os.path.isdir(keep):

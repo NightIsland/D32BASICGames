@@ -68,8 +68,8 @@ def start():
     return Hands(1150).key('space', 200).key('space', 220)
 
 
-def play(run, name, h, fast, shots, files=None, text=None):
-    out, made = run.play(name, text or run.game(), h.t + 60, h.text, fast, ','.join(map(str, h.shots)) if shots else '', files)
+def play(run, name, h, fast, shots, files=None, text=None, **more):
+    out, made = run.play(name, text or run.game(), h.t + 60, h.text, fast, ','.join(map(str, h.shots)) if shots else '', files, **more)
     return out, made
 
 
@@ -122,16 +122,17 @@ def mouse(_, fast, name, shots):
 def friend(_, fast, name, shots):
     """A level typed elsewhere: LF line ends, short lines, rows left out, two Brocks. And one that is nonsense."""
     import run
-    files = {'BROCK2.TXT': 'BROCK LEVEL\nfrom a friend\nNEED 001 LAMP 040 HILL 3 BEST 0010\n@.D\n:*:\n::@\n',
+    files = {'BROCK2.TXT': FRIEND,
              'BROCK3.TXT': 'hello', 'BROCK5.TXT': ''}
     text = run.game()
     h = start().push(DOWN, 3).push(RIGHT, 1).shot().push(FIRE).wait(60).push(FIRE).wait(300).shot()
     h.push(DOWN).wait(20).push(RIGHT).wait(40).push(UP).wait(20).hold(RIGHT, 30).wait(80).shot()
     h.push(FIRE).wait(260).push(RIGHT, 1).shot().push(FIRE).wait(60).push(FIRE).wait(300).shot()
     out, made = play(run, name, h, fast, shots, files)
-    r = rows(made, 'BROCK2.TXT')
-    good = 'ERROR' not in out and len(r) > 3 and re.fullmatch('NEED 001 LAMP 040 HILL 3 BEST 008[0-9]', r[2]) is not None
-    return good, 'finished, and its new best is in the file: ' + r[2] if good else out + '\n' + '\n'.join(r) + repr(made)
+    now = made.get('BROCK2.TXT', '')
+    best = re.search('BEST (008[0-9])', now)            # only that may have changed
+    good = 'ERROR' not in out and best is not None and now == FRIEND.replace('0010', best[1])
+    return good, 'finished, and only its best has changed in the file: ' + best[1] if good else out + '\n' + repr(made)
 
 
 def whole(_, fast, name, shots):
@@ -150,7 +151,8 @@ def title(_, fast, name, shots):
     import run
     from PIL import Image
     text = run.game()
-    text = text.replace('5710 OPEN "O",#-1,FO$', '5710 OPEN "O",#-1,"NONE/X.TXT"')
+    assert 'OPEN "O",#-1,FO$' in text
+    text = text.replace('OPEN "O",#-1,FO$', 'OPEN "O",#-1,"NONE/X.TXT"')
     h = Hands(1100).shot().wait(40).key('e', 400).key('v', 60).shot()
     out, _ = run.play(name, text, h.t + 60, h.text, fast, ','.join(map(str, h.shots)))
     plain = []
@@ -162,13 +164,64 @@ def title(_, fast, name, shots):
     return 'ERROR' not in out and not any(plain), 'both pictures are there' if not any(plain) else 'a text screen: %s' % plain + out
 
 
+FRIEND = 'BROCK LEVEL\nfrom a friend\nNEED 001 LAMP 040 HILL 3 BEST 0010\n@.D\n:*:\n::@\n'
+
+
+def bad_card(card, says):
+    """What the game says goes to the same port as PRINT, so the test needn't read the picture."""
+    def test(_, fast, name, shots):
+        import run
+        # level 1 to its door, with a new best that can't be kept
+        moves = open(os.path.join(run.GAME, 'make', 'ways.txt')).read().split()[0]
+        text = run.pilot(1, moves, False)
+        text = run.change(text, 750, run.line(run.game(), 750))
+        text = run.change(text, 760, 'T=TIMER+100:GOSUB 2960:PRINT "WON";SC;SJ$:END')
+        text = run.change(text, 2970, 'RETURN')
+        won, _ = run.play(name + 'A', text, 4200, run.END, fast, '760' if shots else '', card=card)
+        # a new level that can't be saved, tried; and then a friend's level finished
+        h = start().push(DOWN, 3).push(FIRE).wait(260).key('3').push(DOWN, 5).push(FIRE)
+        h.key('V', 60).shot().key('T', 260).shot().key('m', 300).shot().key('X', 60).shot().key('X', 260)
+        h.push(RIGHT).push(FIRE).wait(60).push(FIRE).wait(300)
+        h.push(DOWN).wait(20).push(RIGHT).wait(40).push(UP).wait(20).hold(RIGHT, 30).wait(80).shot()
+        text = run.change(run.game(), 6850, 'PRINT "SAY ";A$')
+        text = run.change(text, 755, run.line(text, 755) + ':PRINT "NO BEST ";SJ$')
+        out, made = play(run, name, h, fast, '', {'BROCK2.TXT': FRIEND}, text, card=card)
+        if shots:                               # PRINT brings back the text screen, so once more without it
+            play(run, name, h, fast, shots, {'BROCK2.TXT': FRIEND}, card=card)
+        rest = out.split('NOT SAVED!', 1)[-1]
+        best = made.get('BROCK2.TXT', '')
+        good = ('ERROR' not in won + out and re.search(r'WON\s*306\s*' + says, won) and says + ': NOT SAVED' in out
+                and 'SAVED AS' not in out and 'PRESS AGAIN TO LEAVE' in rest and 'BROCK1.TXT' not in made
+                and (re.fullmatch(re.escape(FRIEND).replace('BEST\\ 0010', 'BEST 00[1-9]\\d'), best) and best != FRIEND
+                     if card == 'full' else best == FRIEND and 'NO BEST ' + says in out))
+        return bool(good), says + ', and it plays on' if good else won[-600:] + out + repr(made)
+    return test
+
+
+def noread(_, fast, name, shots):
+    """Folders in place of the files: they are there, but can't be read."""
+    import run
+    h = Hands(1100).shot().wait(50).key('space', 200).key('space', 220).push(DOWN, 3).push(RIGHT).shot().push(FIRE).wait(60).shot()
+    h.push(UP, 3).wait(20).shot()
+    text = run.change(run.game(), 9391, run.line(run.game(), 9391) + ' ELSE PRINT "ALL WELL"')
+    text = run.change(text, 5025, 'PRINT "SAYS ";SJ$:' + run.line(text, 5025))
+    text = run.change(text, 9356, run.line(text, 9356).replace(':NEXT', ':PRINT LV;A$:NEXT'))
+    out, made = play(run, name, h, fast, '', None, text, bad='BROCK.SAV BROCK2.TXT')
+    if shots:
+        play(run, name, h, fast, shots, bad='BROCK.SAV BROCK2.TXT')
+    good = 'ERROR ' not in out.replace('CARD ERROR ', '') and 'ALL WELL' not in out and "22 THIS FILE CAN'T BE READ" in out and re.search('SAYS [A-Z]', out)
+    return bool(good), 'says so' if good else out
+
+
 def old(_, fast, name, shots):
     import run
     nex = os.environ.get('D32_OLD')
     if not nex:
         return True, 'left out: D32_OLD is not set'
     out, _ = run.play(name, run.game(), 1500, '', fast, nex=nex)
-    return 'NEEDS A NEWER' in out, 'says so' if 'NEEDS A NEWER' in out else out
+    return 'NEEDS D32BASIC 2.1' in out, 'says so' if 'NEEDS D32BASIC 2.1' in out else out
 
 
-TESTS = {'EDIT': edit, 'MOUSE': mouse, 'FRIEND': friend, 'WHOLE': whole, 'TITLE': title, 'OLD': old}
+TESTS = {'EDIT': edit, 'MOUSE': mouse, 'FRIEND': friend, 'WHOLE': whole, 'TITLE': title,
+         'FULL': bad_card('full', 'THE CARD IS FULL'), 'NOWRITE': bad_card('protected', 'THE CARD IS PROTECTED'),
+         'NOREAD': noread, 'OLD': old}
