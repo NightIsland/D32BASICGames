@@ -77,6 +77,8 @@ What that means (the figures below were measured before 2.1, which leaves more r
 
 * **Never count on the loop taking a certain time.** Tansy's creatures took at least one step each time round, and ran much too fast when 2.1 made the loop quicker.
   Go by `TIMER`, and if it is too early for a step, take none.
+* If a loop can overrun, move things by the frames that went by: `S=T:GOSUB 8400:S=T-S`, where 8400 waits for the next frame and puts it in `T`. Then
+  [Quiver's](../arrows/DESIGN.md) arrows fly as fast with sixteen in the air as with one.
 * Aim for 25 pictures a second, two frames each. `TIMER` keeps the time:
   `100 IF TIMER<T THEN 100 ELSE T=TIMER+2`. Put `TIMER=0:T=2` at the start of each
   level: it goes back to 0 after 65535, about 22 minutes, and the line would wait for ever.
@@ -213,6 +215,11 @@ Another, when the Copper scrolls a picture in bands: use `ZXCOPPER 0,ZXSCROLL` f
 * Shade a picture that scrolls in whole rows, not in a chequered pattern. A pattern of single points looks the same moved
   one point left as one right, and seems to run backwards, or to flicker. Hollow Moon's did, on a KS3.
 * A frame that took too long should wait for the start of the next one before it scrolls, or the picture breaks in two.
+
+* **Stay clear of the TV.** If a big part of the picture changes while it is being drawn, you see the top of the old one and the bottom of the new.
+  `ZXREG(31)` is the line being drawn, 0 at the top in PMODE 6. A frame has 312 lines at 50 Hz, and `TIMER` changes at about line 280. The number only has 8 bits, so lines 256 to 311
+  read as 0 to 55. Copying a board of 256x224 takes about 140 lines on core 3.03, and there are only 88 from its bottom to its top. So
+  [Trinket](../match3/DESIGN.md) copies it in two halves, each when the TV is past it.
 
 ## Testing
 

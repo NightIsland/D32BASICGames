@@ -104,7 +104,7 @@ Three more voices would be right. Two things would go well with them. They are c
 * **Bigger letters in `ZXPRINT`.** Titles and big numbers are pictures now.
 * **`TIMER` that a wait can trust.** `100 IF TIMER<T THEN 100` stops for ever if `TIMER` goes back to 0 meanwhile, as it does after 22 minutes. Four games did that after a long
   pause. `WAIT 20` waits for the next frame, but a loop also has to know when it is late.
-* **Waiting for a line of the picture,** to cure a tear that Trinket sometimes shows in a falling column. `ZXREG(31)` can be asked for the line, which may do: not tried.
+* **Waiting for a line of the picture** in one statement. Trinket does it with `100 IF ZXREG(31)<136 THEN 100`, which works, but has to know that the number starts again after 255.
 * **`FWRITE` that looks if all of it was written.** It takes the card's word for it. Jnext says yes even when a full card took nothing, so the games look at `LOF`
   afterwards. Whether a real card ever does that is not known.
 * **A string of spaces** in `PLAY` or `ZXPLAY` is `?FC ERROR`. An empty one is fine. A Dragon may do the same with `PLAY`: not checked.
