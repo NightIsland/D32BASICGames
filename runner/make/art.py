@@ -10,8 +10,9 @@ runner/WRENEND.SL2            the end: the beacon is lit
 
 All are PMODE 6 screens: 320 columns of 256 points, a byte each, RRRGGGBB. Colours 1 to 8
 are left alone, as D32BASIC makes them the Dragon's, and the game makes 9 black. 160 to 175 and 192 to 207 are for the
-tiles, and the game gives them new colours in each place. The table of those is printed by
---colours, to put in the listing's DATA. PNGs to look at go in build/art/.
+tiles, and the game gives them new colours in each place. The King's men are drawn in 17 to 31 only,
+and 49 to 63 are for the same pictures in other coats. --colours prints the tables of all these, to
+put in the listing's DATA. PNGs to look at go in build/art/, the men in their yellow coats.
 
 The sheet, in cells of 16 by 16, 20 to a row: pictures 0 to 47, always the same; then from
 64 + 16 * place, the 16 of that place's opponents. From y=128, the tiles, 8 by 8: 48 for each
@@ -31,8 +32,11 @@ GROUND, THINGS = 160, 192               # the tiles' two blocks of colours
 SPLIT = (0, 120, 164)                   # where the three parts of a view start
 
 RGB = np.array([((c >> 5) * 255 / 7, (c >> 2 & 7) * 255 / 7, (c & 3) * 255 / 3) for c in range(256)])
-OURS = np.array([c for c in range(10, 256) if not (160 <= c < 176 or 192 <= c < 208)])
+BLOCKS = (1, 3, 10, 12)                 # of 16 colours, that the game gives colours of its own
+OURS = np.array([c for c in range(10, 256) if c // 16 not in BLOCKS])
+FREE = np.arange(10, 256)               # for what goes in those blocks
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .47
+ROWS = np.repeat([[-.375], [.125], [-.125], [.375]], 4, 1)      # the same all along a row: for what scrolls
 
 
 def nearest(p, among=OURS):
@@ -50,10 +54,15 @@ def plain(c):
     return tuple(int(round(v)) for v in RGB[nearest(c)[0]])
 
 
-def reduce(im):
-    """A picture to colour numbers, mixing dots of near colours for the ones between."""
+def reduce(im, scrolls):
+    """A picture to colour numbers, mixing dots of near colours for the ones between. In the two
+    nearer parts of one that scrolls whole rows take turns: single dots that move about a point a frame seem to flicker."""
     a = np.asarray(im.convert('RGB'), float)
-    b = np.tile(BAYER, (H // 4, W // 4))[:, :, None] * (30, 30, 62)
+    b = np.tile(BAYER, (H // 4, W // 4))
+    if scrolls:
+        b[SPLIT[1]:] = np.tile(ROWS, (H // 4, W // 4))[SPLIT[1]:]
+        b[SPLIT[2] - 8:SPLIT[2]] = 0    # where hills fade into the mist, a row on its own would show as a line
+    b = b[:, :, None] * (30, 30, 62)
     return nearest(np.clip(a + b, 0, 255)).reshape(H, W)
 
 
@@ -62,7 +71,9 @@ def save(name, px):
     assert px.shape == (H, W) and not ((px > 0) & (px < 9)).any(), name
     open(os.path.join(GAME, name + '.SL2'), 'wb').write(px.T.tobytes())     # by columns
     os.makedirs(LOOK, exist_ok=True)
-    Image.fromarray(np.rint(RGB[px]).astype(np.uint8)).save(os.path.join(LOOK, name + '.png'))
+    look = RGB.copy()
+    look[MEN + 1:MEN + 5] = COATS['yellow, one blow']
+    Image.fromarray(np.rint(look[px]).astype(np.uint8)).save(os.path.join(LOOK, name + '.png'))
 
 
 # ---- the views --------------------------------------------------------------------------
@@ -465,17 +476,53 @@ def small():
     return out
 
 
+# ---- the King's men's colours ---------------------------------------------------------------
+# A man's picture has 15 colours, 17 to 31. The first four are his coat, from dark to light, and the
+# other 11 are the rest of him, which each place has its own of. The game puts the coat and the rest
+# together, once for each kind of coat, in blocks that are 16 apart: ZXSPRITE's b goes from one to the other
+MEN, REST = 16, 11
+COATS = {'yellow, one blow': [(146, 73, 0), (219, 146, 0), (255, 219, 0), (255, 255, 170)],
+         'black, two blows': [(0, 0, 0), (73, 73, 85), (36, 36, 0), (255, 36, 0)]}
+
+
+def is_coat(c):                 # figures.py draws coats in magenta, which nothing else is
+    return c[0] == c[2] and c[1] == 0 and c[0] > 0
+
+
+def rest(pics):
+    """The 11 colours that do best for all of a man but his coat."""
+    count = {}
+    for pic in pics:
+        for c in pic.values():
+            if not is_coat(c):
+                n = int(nearest(c, FREE)[0])
+                count[n] = count.get(n, 0) + 1
+    while len(count) > REST:    # the one that is missed least joins the one most like it
+        cost, a, b = min((count[a] * ((RGB[a] - RGB[b]) ** 2).sum(), a, b) for a in count for b in count if a != b)
+        count[b] += count.pop(a)
+    return sorted(count, key=lambda n: RGB[n].sum())
+
+
+def man(pic, cols):
+    """The picture in colour numbers 17 to 31."""
+    shades = sorted(figures.COAT_SHADES)
+    return {at: MEN + (1 + min(range(4), key=lambda i: abs(shades[i] - c[0])) if is_coat(c) else 5 + cols.index(nearest(c, np.array(cols))[0]))
+            for at, c in pic.items()}
+
+
 def sheet():
     px = np.zeros((H, W), int)
     pics, bob = figures.wren()
     pics += small()
     assert len(pics) == 48
-    pics += [{}] * 16
+    pics = [{at: 9 if c is None else nearest(c)[0] for at, c in pic.items()} for pic in pics] + [{}] * 16
     for k in figures.KINDS:
-        pics += figures.foe(k)
+        them = figures.foe(k)
+        cols = rest(them)
+        pics += [man(pic, cols) for pic in them]
     for i, pic in enumerate(pics):
         for (x, y), c in pic.items():
-            px[i // 20 * 16 + y, i % 20 * 16 + x] = 9 if c is None else nearest(c)[0]
+            px[i // 20 * 16 + y, i % 20 * 16 + x] = c
     n = 0
     for p in range(4):
         for t in tiles(p):
@@ -573,10 +620,14 @@ if __name__ == '__main__':
     if '--colours' in sys.argv:
         for p in range(4):
             print(','.join('"' + ''.join('%d%d%d' % c for c in block) + '"' for block in colours(p)))
+        print('coats, and the rest of the men of each place')
+        for what, cols in list(COATS.items()) + [(k['hat'], None) for k in figures.KINDS]:
+            nums = nearest(cols, np.arange(256)) if cols else rest(figures.foe(next(k for k in figures.KINDS if k['hat'] == what)))
+            print('"' + ''.join('%02X' % n for n in nums) + '"', what)
         sys.exit()
     px, bob = sheet()
     save('WREN', px)
     print('the run is above the ground by', bob)
     for name, im in (('WREN1', fields()), ('WREN2', wood()), ('WREN3', high()), ('WREN4', castle()), ('WRENTTL', title()), ('WRENEND', ending())):
-        save(name, reduce(im))
+        save(name, reduce(im, name[-1].isdigit()))
         print('wrote', name)

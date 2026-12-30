@@ -45,7 +45,7 @@ def main():
         im = rows(name)
         for part, y0, y1 in PARTS:
             # Half of the rows are enough. Wren is left of 150, things in the air can hide a few points
-            y = np.array([r for r in range(y0, y1, 2) if len(set(view[r])) > 3])
+            y = np.array([r for r in range(y0, y1, 2) if len(set(view[r])) > 1])
             same = np.stack([(im[y, 150:312] == view[y][:, np.arange(150, 312) + s - 320]).mean(1) for s in range(320)])
             all_rows = same.mean(1).argmax()
             off = y[(same[all_rows] < .75) & (same.max(0) > .9)]

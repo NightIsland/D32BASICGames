@@ -181,12 +181,17 @@ def wren():
 
 
 # ---- The Marrow King's men: one kind in each place. They face left ------------------------
+# Their coats are drawn in magenta, only to mark them: art.py gives them four colours that the game
+# can change
+
+COAT, COATLT = (160, 0, 160), (255, 0, 255)
+COAT_SHADES = (67, 104, 160, 255)       # far and in shade; in shade, or the far arm; coat; its lit edge
 
 KINDS = [
-    dict(coat=(150, 88, 40), light=(210, 140, 70), legs=(84, 74, 70), boot=(60, 40, 30), hat='hood', hatc=(96, 60, 36), weapon='club', skin=(226, 160, 116)),
-    dict(coat=(70, 120, 50), light=(140, 190, 80), legs=(104, 78, 50), boot=(60, 42, 30), hat='antler', hatc=(120, 92, 60), weapon='axe', skin=(214, 150, 110)),
-    dict(coat=(224, 224, 236), light=(255, 255, 255), legs=(120, 130, 160), boot=(80, 70, 80), hat='fur', hatc=(196, 200, 220), weapon='axe', skin=(230, 170, 140)),
-    dict(coat=(104, 112, 140), light=(190, 200, 224), legs=(80, 84, 110), boot=(50, 50, 76), hat='helm', hatc=(150, 160, 190), weapon='sword', skin=(210, 150, 110)),
+    dict(legs=(84, 74, 70), boot=(60, 40, 30), hat='hood', hatc=(96, 60, 36), weapon='club', skin=(226, 160, 116)),
+    dict(legs=(104, 78, 50), boot=(60, 42, 30), hat='antler', hatc=(120, 92, 60), weapon='axe', skin=(214, 150, 110)),
+    dict(legs=(120, 130, 160), boot=(80, 70, 80), hat='fur', hatc=(196, 200, 220), weapon='axe', skin=(230, 170, 140)),
+    dict(legs=(80, 84, 110), boot=(50, 50, 76), hat='helm', hatc=(150, 160, 190), weapon='sword', skin=(210, 150, 110)),
 ]
 
 
@@ -219,10 +224,10 @@ def foe(k):
     def body(strike):
         f = Figure(w=48)
         a, b = ((104, 10), (80, 14)) if strike else ((36, 104), (24, 92))
-        hand = arm(f, 18, 19, *b, dark(k['coat']), dark(k['skin']), fat=1.15)
-        f.shape([(9.6, 15.4), (21.4, 15.4), (22, 22), (20.6, 34), (9, 34), (9.4, 24)], k['coat'], light=k['light'])
+        hand = arm(f, 18, 19, *b, dark(COAT), dark(k['skin']), fat=1.15)
+        f.shape([(9.6, 15.4), (21.4, 15.4), (22, 22), (20.6, 34), (9, 34), (9.4, 24)], COAT, light=COATLT)
         f.limb([(10, 28.6), (20.4, 28.6)], 1.1, (60, 36, 24))
-        hand = arm(f, 14.6, 19.4, *a, k['coat'], k['skin'], fat=1.2)
+        hand = arm(f, 14.6, 19.4, *a, COAT, k['skin'], fat=1.2)
         steel, wood = (206, 220, 240), (140, 88, 40)
         x, y = hand
         tip = (x + 17, y - 1) if strike else (x + 9, y - 7)
@@ -240,7 +245,7 @@ def foe(k):
         f = Figure()
         leg(f, *b, dark(k['legs']), dark(k['boot']), fat=1.15)
         leg(f, *a, k['legs'], k['boot'], fat=1.15)
-        f.shape([(9.4, 30), (20.6, 30), (21.6, 36), (8.6, 36.4)], k['coat'])
+        f.shape([(9.4, 30), (20.6, 30), (21.6, 36), (8.6, 36.4)], COAT)
         return f.done()
 
     out = band(head(), 0, 16) + band(body(False), 16, 32)
