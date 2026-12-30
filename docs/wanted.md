@@ -57,6 +57,8 @@ Three more voices would be right. Two things would go well with them. They are c
 * **Two at once.** Speech and a recorded explosion can't overlap, so Android Attack's blasts are made with `ZXPLAY`. In Brock a thud would cut off a burst, so
   it is left out if anything is playing.
 * **Going on while the card is busy,** as `ZXPLAY` now does. A sound pauses until the file is done.
+* **Steady speech while much is drawn.** On a KS3, Android Attack's speech stutters a little while one room is swept away for the next (lines 5600 to 5770). Jnext doesn't show it: a
+  steady tone had no gaps there. The cause isn't known. To find it on a Next, play a tone with `ZXSAMPLE` and repeat one of `ZXTILE`, `ZXSPRITE` and `ZXPLAY` at a time.
 
 ## 4. Scrolling that runs by itself
 
@@ -102,10 +104,13 @@ Three more voices would be right. Two things would go well with them. They are c
 * **Bigger letters in `ZXPRINT`.** Titles and big numbers are pictures now.
 * **`TIMER` that a wait can trust.** `100 IF TIMER<T THEN 100` stops for ever if `TIMER` goes back to 0 meanwhile, as it does after 22 minutes. Four games did that after a long
   pause. `WAIT 20` waits for the next frame, but a loop also has to know when it is late.
-* **Waiting for a line of the picture,** to cure a tear that Trinket sometimes shows in a falling column. `ZXREG(31)` can be asked for the line, which may do: not tried.
+* **Waiting for a line of the picture** in one statement. Trinket does it with `100 IF ZXREG(31)<136 THEN 100`, which works, but has to know that the number starts again after 255.
 * **`FWRITE` that looks if all of it was written.** It takes the card's word for it. Jnext says yes even when a full card took nothing, so the games look at `LOF`
   afterwards. Whether a real card ever does that is not known.
 * **A string of spaces** in `PLAY` or `ZXPLAY` is `?FC ERROR`. An empty one is fine. A Dragon may do the same with `PLAY`: not checked.
+* **All 512 colours in a `ZXPALETTE` string,** and one that doesn't stop the Copper from 32 colours on. Hollow Moon's fades go in halves, and finish colour by colour.
+* **The sprites' clip window put back after BREAK,** as the others are. A game that sets it (`ZXREG 25`) could cut off the next program's sprites, so none does.
+* **`ZXERROR` for `LINE INPUT #-1` past the end,** and for `PRINT #-1` when the file didn't open.
 
 ## For later
 

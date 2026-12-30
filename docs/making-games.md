@@ -77,6 +77,8 @@ What that means (the figures below were measured before 2.1, which leaves more r
 
 * **Never count on the loop taking a certain time.** Tansy's creatures took at least one step each time round, and ran much too fast when 2.1 made the loop quicker.
   Go by `TIMER`, and if it is too early for a step, take none.
+* If a loop can overrun, move things by the frames that went by: `S=T:GOSUB 8400:S=T-S`, where 8400 waits for the next frame and puts it in `T`. Then
+  [Quiver's](../arrows/DESIGN.md) arrows fly as fast with sixteen in the air as with one.
 * Aim for 25 pictures a second, two frames each. `TIMER` keeps the time:
   `100 IF TIMER<T THEN 100 ELSE T=TIMER+2`. Put `TIMER=0:T=2` at the start of each
   level: it goes back to 0 after 65535, about 22 minutes, and the line would wait for ever.
@@ -87,8 +89,8 @@ What that means (the figures below were measured before 2.1, which leaves more r
   one take 4.2 and 9. Put what mustn't move behind the picture, as tiles
   (`ZXTILE ON,0`): [Trinket](../match3/DESIGN.md#falling-quickly) does this.
 * Don't look at everything on a map in each step. A thing at rest stays so until something next to it changes, so
-  put only the neighbours of a change on a list, and look at the list. In [Brock](../digger/DESIGN.md#many-falling-rocks) that is 0.13 of a
-  frame in place of 5.35.
+  put only the neighbours of a change on a list, and look at the list. In [Brock](../digger/DESIGN.md#many-falling-rocks) that is .04 of a
+  frame in place of 2.05, with 2.1 on a KS3.
 * Work that takes longer than a frame can be done while the pictures of the last step are shown: keep each list twice,
   one to show and one to write, and change them over ([how](../digger/DESIGN.md#think-while-it-moves)).
 * A sprite whose place comes from arrays takes twice as long as one from plain variables, and sums inside the
@@ -97,6 +99,9 @@ What that means (the figures below were measured before 2.1, which leaves more r
   once, and compare positions only when it finds something.
 * For words and scores that change during play, make tiles of the letters and
   use `ZXTILE (x,y),a$`: 25 words of 8 letters a frame, against 3. Talking Android Attack's listing shows how.
+* `ZXCOPY` cuts boxes at the edges of the screen, but not at a box of your own. If a picture is much wider than the piece you need, cut it
+  yourself first: behind a wide tree, Tansy took 1.01 frames without that and .62 with it, on an older core. Draw in the bottom left
+  corner of a spare screen, and two edges are cut for nothing.
 * Software sprites (`ZXCOPY`) work: about 10 small ones in two frames on an older
   core besides the rest of the game, and about 20 on 3.03. Size matters
   little there. Copying the whole background back with `PCOPY` takes a frame,
@@ -105,6 +110,23 @@ What that means (the figures below were measured before 2.1, which leaves more r
   little to decide in most frames, plain variables for what happens every time (`X1` is
   about five times as quick as `X(1)`), and small jobs that take turns. Its
   [how-it-works page](../maze/DESIGN.md#fifty-pictures-a-second) shows how.
+
+## Colours
+
+* **One picture, many colours.** `ZXSPRITE s,(x,y),p,f,b` moves every colour of the picture on by 16 times `b`. So draw the sprite in one block of 16 and
+  put its other sets of colours one or more blocks further on. The sprite keeps its block, so it costs nothing in play. [Cinder](../maze/DESIGN.md) has four knights from 6
+  pictures and a crest each, [Brock](../digger/DESIGN.md) four sets of creatures, and in [Wren](../runner/DESIGN.md) a coat says how many blows a man takes.
+* Nothing else may use the blocks you take. Find some that the title and the backgrounds hardly touch, and no colours need changing back and forth.
+* `ZXTILE (x,y),a$,f,b` does the same for words, so one set of letters is enough: [Android Attack](../android/DESIGN.md) writes white, yellow and red with it.
+* **Fades:** `ZXPALETTE c,a$` sets many colours at once. With 32 or more it stops the Copper for a frame and bands on the screen jump, so send them in parts of
+  less than 32. A string has only 256 of the Next's 512 colours, so finish with `ZXPALETTE c,r,g,b` for each. [Hollow Moon](../shooter/DESIGN.md) does both.
+
+## Files
+
+* Ask `ZXERROR(0)` straight after `OPEN`. If that failed, the next `PRINT #-1` is `?NO ERROR`, which `ZXERROR ON` doesn't catch.
+* Reading past the end is caught with `FLREAD` (error 154), but not with `LINE INPUT #-1` (`?IE ERROR`).
+* `X=LOF(F$)` leaves `X` as it was if there is an error. Put `X=0` first.
+* To change a few letters of a file, write only those: `FWRITE F$,FROM p,FOR n;a$`. If it goes wrong the rest is still safe.
 
 ## Sound
 
@@ -119,9 +141,8 @@ What that means (the figures below were measured before 2.1, which leaves more r
 | `ZXSAMPLE n` | 0.04 | 0.03 |
 | `ZXBUSY(n)` | 0.02 | 0.02 |
 
-* **Speech costs little.** A sound at 8,000 samples a second slows sums by 5 to 7%. In
-  Android Attack's fullest room 2.6% of the loops were late with nobody speaking and
-  3.0% with speech all the time.
+* **Speech costs little.** A sound at 8,000 samples a second slows sums by 5 to 7%. In Android Attack with 16 androids, 1.2% of the loops
+  are late with nobody speaking on core 3.03, and 2.0% with speech all the time. On older cores it is 6.7% and 9.2%.
 * **Keep effects short.** Eight notes are plenty, and a long string costs more to start.
 * **Give each voice a job.** Two voices of music leave one for effects. Android Attack has a
   heartbeat on one, shots on another and the rest on the third.
@@ -188,12 +209,17 @@ Another, when the Copper scrolls a picture in bands: use `ZXCOPPER 0,ZXSCROLL` f
 
   `ZXSPRITE` with a position that isn't whole is as slow. In `ZX` statements and strings, variables
   that the program used first are found first, so use the busy ones once at the very start.
-* **Scrolling:** a tile map as wide as the screen, `ZXSCROLL (X,0),1`, and black sprites at the sides over the column being
-  drawn. Hollow Moon's [how-it-works page](../shooter/DESIGN.md#land-without-end) has it all. While the Copper runs, each `ZXSCROLL`
+* **Scrolling:** a tile map as wide as the screen, `ZXSCROLL (X,0),1`, and a clip window that hides the column being
+  drawn at each side. `SCREEN` and `ZXTILE ON` open the tiles' window again, so set it after them. Hollow Moon's [how-it-works page](../shooter/DESIGN.md#land-without-end) has it all. While the Copper runs, each `ZXSCROLL`
   costs about .05 of a frame, and a little more for each change in the Copper's list.
 * Shade a picture that scrolls in whole rows, not in a chequered pattern. A pattern of single points looks the same moved
-  one point left as one right, and seems to run backwards. Hollow Moon's did, on a KS3.
+  one point left as one right, and seems to run backwards, or to flicker. Hollow Moon's did, on a KS3.
 * A frame that took too long should wait for the start of the next one before it scrolls, or the picture breaks in two.
+
+* **Stay clear of the TV.** If a big part of the picture changes while it is being drawn, you see the top of the old one and the bottom of the new.
+  `ZXREG(31)` is the line being drawn, 0 at the top in PMODE 6. A frame has 312 lines at 50 Hz, and `TIMER` changes at about line 280. The number only has 8 bits, so lines 256 to 311
+  read as 0 to 55. Copying a board of 256x224 takes about 140 lines on core 3.03, and there are only 88 from its bottom to its top. So
+  [Trinket](../match3/DESIGN.md) copies it in two halves, each when the TV is past it.
 
 ## Testing
 
@@ -202,6 +228,8 @@ Another, when the Copper scrolls a picture in bands: use `ZXCOPPER 0,ZXSCROLL` f
     python3 tools/play.py android --script moves.jds   # with a joystick
     python3 tools/play.py android --speed              # as core 3.03
     python3 tools/tunes.py                             # every tune of Quiver and Trinket, to its end
+
+Each game has tests of its own, `FOLDER/test/run.py`, in which a pilot plays it. [Android Attack's](../android/test/run.py) is a good one to start from.
 
 `play.py` prints what BASIC prints and fails if there was an error. Look at the
 pictures: a program can run without errors and still look wrong. Run both with
