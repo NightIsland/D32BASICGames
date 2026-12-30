@@ -11,7 +11,7 @@ by anyone who wants to make their own, and to find out what it still needs.
 | Trinket, a match-3 puzzle | [match3](match3/DESIGN.md) | played on a KS3 Next |
 | Talking Android Attack | [android](android/DESIGN.md) | played on a Next |
 | Wren, a runner | [runner](runner/DESIGN.md) | played on a Next |
-| Cinder, a maze chase | [maze](maze/DESIGN.md) | played on a Next |
+| Cinder, a maze chase with a thieving magpie | [maze](maze/DESIGN.md) | played on a Next |
 | Brock, a digging game with a level editor | [digger](digger/DESIGN.md) | played on a KS3 Next |
 | Hollow Moon, a scrolling shooter | [shooter](shooter/DESIGN.md) | played on a Next |
 | Tansy, a small adventure | [adventure](adventure/DESIGN.md) | played on a Next. Twelve rooms and one story. Its art has [its own terms](adventure/CREDITS.md) |

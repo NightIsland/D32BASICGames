@@ -106,6 +106,9 @@ Three more voices would be right. Two things would go well with them. They are c
 * **`FWRITE` that looks if all of it was written.** It takes the card's word for it. Jnext says yes even when a full card took nothing, so the games look at `LOF`
   afterwards. Whether a real card ever does that is not known.
 * **A string of spaces** in `PLAY` or `ZXPLAY` is `?FC ERROR`. An empty one is fine. A Dragon may do the same with `PLAY`: not checked.
+* **All 512 colours in a `ZXPALETTE` string,** and one that doesn't stop the Copper from 32 colours on. Hollow Moon's fades go in halves, and finish colour by colour.
+* **The sprites' clip window put back after BREAK,** as the others are. A game that sets it (`ZXREG 25`) could cut off the next program's sprites, so none does.
+* **`ZXERROR` for `LINE INPUT #-1` past the end,** and for `PRINT #-1` when the file didn't open.
 
 ## For later
 
