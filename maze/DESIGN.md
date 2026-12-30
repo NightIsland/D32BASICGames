@@ -42,8 +42,8 @@ corner, even if you have let go by then. H is pause. Fire, space or ENTER starts
 
 ## What is here
 
-* `CINDER.BAS`: the game. `RUN "CINDER"`, with the two pictures in the same folder. It needs a
-  D32BASIC newer than 2.0, for `ZXPLAY`.
+* `CINDER.BAS`: the game. `RUN "CINDER"`, with the two pictures in the same folder. It needs
+  D32BASIC 2.1, and line 10 says so to an older one.
 * [art/sprites.txt](art/sprites.txt): the sprites, as letters.
 * [make/art.py](make/art.py): makes `CINDER.SL2`, the sprites and tiles, and
   `CINTITLE.SL2`, the title. It needs Python's Pillow.
@@ -74,7 +74,7 @@ beside you.
 | 5000 to 5830 | a new game, building a castle, everyone to their places |
 | 6000 to 6420 | being caught, an empty castle, the tune before one |
 | 7000 to 7200 | title and instructions |
-| 8000 to 8950 | loading, and the best score |
+| 8000 to 8940 | loading, and the best score |
 | 9000 to 9660 | the castles and all the other `DATA` |
 
 ## Fifty pictures a second
@@ -96,6 +96,32 @@ the line hands it the knight's numbers in `XK`, `YK` and `CK`, and takes them ba
 **Take turns.** Line 180 does one of eight small jobs in each frame: the dragon's legs, two
 knights' legs, the score, the clock. Each is done six times a second, which is plenty, and
 no frame has to do them all.
+
+## Four knights from one set of pictures
+
+The Next has room for 64 sprite pictures, and four knights with six each would take 24. But they differ only in
+colour and in what they wear on their heads. So there is one knight, pictures 16 to 21, and four crests,
+22 to 29, one from the side and one for front and back.
+
+**The colours.** A sprite can move its picture's colours on by whole blocks of 16. That is the last number in
+
+    ZXSPRITE I,A(I)+(L AND 8)/8,M(I),KB(I)
+
+in line 3210. The knight is drawn in colours from block 4: his tunic is colour 67, and his steel 70 and 71. Rush shows him as he is. Vesper
+has 2 in `KB()`, so her 67 becomes 67+32, which is 99. Basil has 4 and Plod 6. Line 8296 gives all four blocks their colours at the start: pink in 99, blue in
+131, yellow in 163, and the same steel for everyone, as that has moved on too. The blocks aren't next to each other because the title picture uses many of
+the colours between them.
+
+`ZXPALETTE Z+2,CHR$(C)+CHR$(R)` sets two colours in one go, the first `Z+2`. Each character is one colour.
+
+**The crests** are sprites 5 to 8, each at the same place as its knight in 1 to 4 (lines 160 and 165). That is four more sprites to move in every frame, which takes
+about a fiftieth of it. A crest has the upper four rows of its picture and a knight the lower twelve, so they never cover each other.
+A frightened knight and an empty suit have no crest: `CR()` is then 15, a picture with nothing in it.
+
+**What didn't change.** The frightened look has pictures of its own, 13 and 14, as a shape is easier to see than a colour. When the pepper wears off
+they all blink at once with one `ZXPALETTE 38`. Another block for each knight would take four `ZXSPRITE`s for the same.
+
+A fifth knight costs two pictures for the crest and a line of colours in `DATA`.
 
 ## Speeds that aren't whole numbers
 
@@ -180,23 +206,30 @@ worked out when it starts. So an effect can use its own, as long as every string
 **A sound waits for a frame with time left.** Eating a coin is already the busiest thing in the loop, so line 1720
 only writes down which sound it wants, in `SN`. Line 200 starts it, or leaves it for the next frame.
 
+## A best score, whatever the card does
+
+An SD card can be full or protected. An error with a file usually stops a program. After `ZXERROR ON` it only gives up that one statement, and
+`ZXERROR(0)` says what happened: 0 is nothing. Line 8910 saves the score and asks. Then it looks with `LOF` how long the file is, because
+a full card may say that all is well when nothing was written. If something is wrong, `SJ$` says so, line 630 shows it at the bottom of
+the screen, and the game goes on. The best score then lasts until you switch off.
+
+Reading it, line 8810, has the same care: no file, or one that is too short, is a best score of 0.
+
 ## How fast it is
 
-In the jnext 1.5.46 emulator, playing each castle to the last coin by itself. A picture is
-late when its work took more than a fiftieth of a second.
+In the jnext 1.5.46 emulator with D32BASIC 2.1, playing each castle to the last coin by itself. A picture is
+late when its work took more than a fiftieth of a second. It is the same with a core before 3.03 and with 3.03.
 
-| Castle | Frames to empty it | Late, core before 3.03 | Late, core 3.03 |
+| Castle | Frames to empty it | Late | Late before 2.1, on an older core and on 3.03 |
 |---|---|---|---|
-| 1 | 2700 | 1.0% | 0.3% |
-| 2 | 2960 | 0.6% | 0.2% |
-| 3 | 2664 | 0.6% | 0.2% |
-| 4 | 2603 | 1.2% | 0.3% |
+| 1 | 2700 | 4 | 1.0% and 0.3% |
+| 2 | 2960 | 4 | 0.6% and 0.2% |
+| 3 | 2664 | 4 | 0.6% and 0.2% |
+| 4 | 2603 | 5 | 1.2% and 0.3% |
 
-The version for 2.0, with no music and effects made of `PLAY` notes, had 1.4 to 1.9% and 0.8 to 1.0%. `ZXPLAY` does more and
-leaves more time.
+That is under 0.2% now. The knights' crests made no difference to it.
 
-A late picture stays for two fiftieths, so that is 49 or more a second. Most are when you
-eat a coin while two knights think.
+A late picture stays for two fiftieths, so that is over 49 a second.
 
 Ian has played it on a KS3, and it runs well there. Late pictures have not been counted on one.
 
@@ -207,5 +240,6 @@ Ian has played it on a KS3, and it runs well there. Late pictures have not been 
 * How hard a castle is: lines 5672 to 5682.
 * How long a push is remembered: the 12 in line 1260, in fiftieths of a second.
 * What each knight goes for: lines 3030 and 3420 to 3440. Try 0 for Vesper's 56.
+* The knights' own colours are line 9672, dark and light.
 * The castles' colours are line 9570: red, green and blue from 0 to 7, for the walls and then
   the floor.

@@ -22,7 +22,12 @@ COLOURS = {'.': 0, 'd': 33, 'g': 34, 'G': 35, 'y': 36, 'b': 37, 'B': 38,
            'M': 109, 'm': 219, 's': 255, 'W': 255, 'R': 224, 'r': 128,
            'Y': 252, 'j': 208, 'P': 0, 'p': 0, 'c': 159, 'C': 27, 'v': 195,
            'n': 140, 'N': 213, 'L': 28, 'l': 16, 'T': 182, 't': 73, 'K': 32}
-KNIGHTS = [(224, 128), (231, 130), (59, 22), (248, 172)]    # tabard light, dark
+# The knights are drawn once, in these colours of block 4 (64 to 79). Rush shows them as they are.
+# The game moves Vesper's on by 2 blocks of 16, Basil's by 4 and Plod's by 6, to 96, 128 and 160 and on, and
+# ZXPALETTE has put the colours of each in the same places there. These seven places in the four
+# blocks are free: nothing else in the game uses them, and the title keeps off them.
+KNIGHT = {'p': 66, 'P': 67, 'M': 70, 'm': 71, 'k': 74, 's': 75, 'W': 75, 'Y': 79, '.': 0}
+TAKEN = {block * 16 + c % 16 for block in (4, 6, 8, 10) for c in KNIGHT.values() if c}
 
 FONT = {'0': ('###', '#.#', '#.#', '#.#', '###'), '1': ('.#.', '##.', '.#.', '.#.', '###'),
         '2': ('###', '..#', '###', '#..', '###'), '3': ('###', '..#', '.##', '..#', '###'),
@@ -106,12 +111,11 @@ def sheet():
         if n < 100:
             put(n, [[COLOURS[c] for c in r] for r in rows])
             continue
-        if n > 105:                                     # a crest: used below
-            continue
-        for k, (light, dark) in enumerate(KNIGHTS):     # 100 to 105: the four knights
-            crest = pics[110 + k] if n < 102 else pics[120 + k] if n < 104 else pics[130 + k]
-            use = {**COLOURS, 'P': light, 'p': dark}
-            put(16 + k * 6 + n - 100, [[use[c] for c in r] for r in crest + rows])
+        empty = ['.' * 16] * 12                         # a knight has 4 empty rows on top, a crest 12 below
+        if n < 110:                                     # 100 to 105: a knight, pictures 16 to 21
+            put(n - 84, [[KNIGHT[c] for c in r] for r in empty[:4] + rows])
+        else:                                           # 110 to 123: the crests, 22 to 29: side, front for each
+            put(22 + n % 10 * 2 + (n >= 120), [[KNIGHT[c] for c in r] for r in rows + empty])
     for i, p in enumerate(POINTS):
         put(48 + i, points(p))
 
@@ -134,7 +138,8 @@ def rgb332(im):
         d = (bayer[(i // 256 % 4) * 4 + i % 4] + .5) / 16
         c = min(7, int(r / 255 * 7 + d)) << 5 | min(7, int(g / 255 * 7 + d)) << 2 | min(3, int(b / 255 * 3 + d))
         out.append(c if c > 8 or c == 0 else (0 if c < 4 else 9))
-    return bytes(out).replace(bytes([11]), bytes([10]))     # 11 is for the words
+    # 11 is for the words, and the knights' colours are changed by the game: take the colour next to them
+    return bytes(10 if c == 11 else c - 1 if c - 1 not in TAKEN and c in TAKEN else c + 1 if c in TAKEN else c for c in out)
 
 
 def title():

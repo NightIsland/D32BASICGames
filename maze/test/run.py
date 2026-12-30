@@ -10,6 +10,7 @@ stick, at the speed of both cores:
   MOVES          the real joystick and keys, and turns pushed for before the corner
   NEXT           from one castle to the next, and an extra life on the way
   WHOLE          the game as it is, from the title to the end of a game
+  SAVE           a best score saved to a good card, a full one (as root only) and a protected one
 A copy also stops if a knight ever leaves the paths, and counts late pictures.
 """
 import argparse, concurrent.futures, os, re, shutil, subprocess, sys, tempfile
@@ -95,6 +96,13 @@ def onwards():
     return text.replace('T=TIMER+1:GOTO 110', 'T=TIMER+1:IF LV=4 OR L<60 THEN 110 ELSE PRINT "CASTLE";LV;DN;LI:END')
 
 
+def saving():
+    """The end of a game with 500 points, a best score. It prints what the game would say about saving it."""
+    text = open(os.path.join(GAME, 'CINDER.BAS')).read()
+    text = change(text, 60, '60 GOSUB 5000:SC=500:GOSUB 5400:GOSUB 5700:LI=1:GOTO 610')
+    return change(text, 640, '640 PRINT "SAVED: ";SJ$;".":GOSUB 8810:PRINT "READ";HI:END')
+
+
 # The game as it is: past the title, to the end of a game with the stick left alone
 WHOLE = 'on frame 700 do\n    press "space"\nend\non frame 720 do\n    release "space"\nend\n'
 
@@ -122,7 +130,7 @@ def controls():
     return '\n'.join(lines) + '\n', script + '    set last = VALUE\nend\n' + END
 
 
-def play(name, text, frames, script, fast, shots=''):
+def play(name, text, frames, script, fast, shots='', card=''):
     with tempfile.TemporaryDirectory() as td:
         for f in ('CINDER.SL2', 'CINTITLE.SL2'):
             shutil.copy(os.path.join(GAME, f), td)
@@ -132,6 +140,8 @@ def play(name, text, frames, script, fast, shots=''):
         cmd = [sys.executable, os.path.join(ROOT, 'tools', 'play.py'), td, '--frames', str(frames), '--script', jds]
         if fast:
             cmd.append('--speed')
+        if card:
+            cmd += ['--card', card]
         if shots:
             cmd += ['--shot', shots]
         r = subprocess.run(cmd, capture_output=True, text=True)
@@ -155,13 +165,17 @@ def main():
         jobs.append(('NEXT' + ('FAST' if fast else ''), onwards(), 2200, END, fast, '', r'CLEAR 4 .* 5 \s*CASTLE 5 '))
         text = open(os.path.join(GAME, 'CINDER.BAS')).read()    # the game as it is, title and all
         jobs.append(('WHOLE' + ('FAST' if fast else ''), text, 5500, WHOLE, fast, '660,1100,2900,4000,4400,5400' if a.shot else '', ''))
+    for card, says in (('', r'SAVED: \.\s*READ 500'), ('full', r'SAVED: CARD FULL\.\s*READ 0'),
+                       ('protected', r'SAVED: CARD PROTECTED\.\s*READ 0')):
+        if card != 'full' or os.geteuid() == 0:
+            jobs.append(('SAVE' + card.upper(), saving(), 1500, END, True, '', says, card))
     jobs = [j for j in jobs if a.only in j[0]]
     ok = True
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
-        done = {pool.submit(play, *j[:6]): j for j in jobs}
+        done = {pool.submit(play, *j[:6], *j[7:]): j for j in jobs}
         for f in concurrent.futures.as_completed(done):
             j, out = done[f], re.sub(r'#[a-z]\s*', '', f.result())
-            said = [l for l in out.splitlines() if re.search(r'^D |CLEAR|CASTLE|GAME OVER|LOST|ERROR|NO PICTURE', l)]
+            said = [l for l in out.splitlines() if re.search(r'^D |CLEAR|CASTLE|GAME OVER|LOST|SAVED|READ|ERROR|NO PICTURE', l)]
             # every knight who was caught must have got home, but for the last ones
             runs = re.search(r'CAUGHT *(\d+) *HOME *(\d+)', out)
             good = not (runs and int(runs[1]) - int(runs[2]) > 2) and not re.search(r'ERROR|LOST|NO PICTURE', out) and bool(re.search(j[6], out))
