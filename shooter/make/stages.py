@@ -124,11 +124,11 @@ def stages():
     f, c = blocks(rnd, (3, 17), (1, 3), 10, (5, 9), (4, 1))
     out.append((f, c, things(rnd, f, 'FGFRFDFG', (6, 9), 'S', range(70, 230, 34))))
     more(3, f, out[-1][2], 'GR', 3, 'sSsmSsm', (24, 50, 92, 128, 154, 180, 206))
-    trains(out[-1][2], 's', 3, 4, (60, 112, 166, 214))
+    trains(out[-1][2], 's', 3, 4, (70, 112, 166, 214))
     # 4 The vault: a winding way, and meteors along it
     f, c = rolling(rnd, (4, 14), (4, 14), 10, .3, (6, 4))
     out.append((f, c, things(rnd, f, 'FFDFrFR', (6, 10), 'MmmM', range(26, 230, 17))))
-    trains(out[-1][2], 'S', 4, 4, (36, 84, 134, 184, 212))
+    trains(out[-1][2], 'S', 4, 4, (36, 84, 134, 184, 200))
     # 5 The heart: a tunnel cut in steps, then a hall with the heart in it
     f, c = blocks(rnd, (3, 17), (3, 17), 9, (8, 12), (5, 4), 6)
     k = next(i for i in range(150, 0, -1) if f[i] != f[i - 1])  # from the start of a block
@@ -139,7 +139,7 @@ def stages():
     for i in range(204, N):
         t[i] = '.'
     t[214] = 'H'
-    trains(t, 's', 5, 4, (30, 66, 102, 156))
+    trains(t, 's', 5, 4, (30, 66, 99, 156))
     out.append((f, c, t))
     for i in range(4):                      # one stage's last column looks on to the next
         out[i][0][N], out[i][1][N] = out[i + 1][0][0], out[i + 1][1][0]

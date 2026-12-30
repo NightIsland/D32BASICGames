@@ -63,7 +63,7 @@ beside you.
 | 100 to 290 | the main loop |
 | 600 to 710 | a ship lost, the heart out |
 | 950 to 985 | sounds and tunes |
-| 1000 to 1486 | the eight jobs that take turns: the next column of land, fuel, score |
+| 1000 to 1488 | the eight jobs that take turns: the next column of land, fuel, score |
 | 1500 to 1660 | stick, keys, shooting |
 | 1700 to 1897 | is anything touching you? |
 | 2000 to 2190 | enemies think |
@@ -155,8 +155,19 @@ middle hurts you.
 There are places for eight machines, each with plain variables of its own: `K1` to `K8` say what they are, 0 for nobody. Before stage 3 only the first
 four are used (line 2345), so the beginning is as gentle as it was. In each frame one of the first four thinks and one of the second (line 2010).
 
-In the map, a row of saucers is only the letter `S` or `s` again every four columns. Each sways round the middle of the way where it came in, so the row bends with the
-tunnel. `trains` in `make/stages.py` puts them there.
+In the map, a row of saucers is only the letter `S` or `s` again every four columns. `trains` in `make/stages.py` puts them there.
+
+## Saucers that know the cave
+
+A saucer sways round the height at which it came in. At first that was all, and as the cave bends, some flew on inside the rock, where no shot could reach them. The first
+player called them sneaky devils.
+
+Now `TM()` and `BM()` say how high and how low a saucer may go in each column of the map (line 1080), and one that has gone too far turns back (line 2134). The limits
+come from roof and floor, but behind a tower they open only 6 points a column. So they make a ramp up to each tower, and a saucer, which comes from the right, starts to climb
+before it gets there.
+
+It could also have followed the middle of the cave. That was tried, and was worse: then saucers were always at the height where you have to fly, and a simple pilot
+no longer got through.
 
 ## Slopes
 
@@ -210,21 +221,22 @@ one more. The brackets are the game as it was before 2.1, with four machines at 
 
 | Stage | Frames | Most machines at once | Late, core before 3.03 | Late, core 3.03 |
 |---|---|---|---|---|
-| 1 | 1862 | 4 | 20 (19) | 17 (17) |
-| 2 | 1862 | 4 | 16 (16) | 14 (13) |
-| 3 | 1862 | 4 | 17 (13) | 11 (10) |
+| 1 | 1862 | 4 | 19 (19) | 17 (17) |
+| 2 | 1862 | 4 | 15 (16) | 13 (13) |
+| 3 | 1862 | 4 | 15 (13) | 11 (10) |
 | 4 | 1862 | 6 | 19 (13) | 14 (11) |
-| 5 | 2339 | 6 | 20 (16) | 15 (13) |
-| all five in one go | 10017 | 6 | 37 (27) | 24 (23) |
+| 5 | 2339 | 6 | 22 (16) | 16 (13) |
+| all five in one go | 10017 | 6 | 40 (27) | 23 (23) |
 
-So 1% are late at the most. On D32BASIC 2.0's statements it was up to 22%. (The single stages count part of
-the change to the next one, and their pilot's own work differs a little.) A pilot that doesn't shoot meets seven at once in the Works and the Heart, and eight on the second moon,
+So about 1% are late. On D32BASIC 2.0's statements it was up to 22%. (The single stages count part of
+the change to the next one, and their pilot's own work differs a little.) A pilot that doesn't shoot meets seven at once in the Works and the Heart and eight in the Vault,
 with no more late frames.
 
 On an older core the picture behind used to move half as often, to save time. That isn't needed any more, so it is gone.
 
-The same tests fly each stage with everything able to hit the ship. A simple pilot got through the last four stages
-without losing a ship, and lost one on the Ridge.
+The same tests fly each stage with everything able to hit the ship. A simple pilot got through the last three stages
+without losing a ship, lost one on the Ridge and four in the Caverns. Another test lets every saucer fly its whole way, on both moons, and none
+may be in the rock. For a giant that is its middle: the rest is too big for the tunnels.
 
 The first version was played on a KS3 as far as the Vault, where the meteors won. Stages 1 to 3 have had
 more rockets, saucers and guns since then, and stages 3 to 5 the rows of saucers.

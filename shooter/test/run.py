@@ -13,6 +13,9 @@ of both cores:
   FAIR1 to 5   each stage with everything able to hit the ship. The pilot has a simple
                eye for enemies. Each time it is hit it starts again and dodges the other
                way, and looks further or less far ahead, up to 40 times
+  ROOM1 to 5   nobody shoots, so every saucer flies its whole way: none may be in the rock.
+               ROOMB1 to 5 is the second moon. What counts there is the middle of a giant,
+               as big as a small one: the rest of it is too big for the tunnels
   PUSHES1, 2   the real joystick and keys, set to one button and to two
   BOMBS        bombs dropped from many heights and moments: none goes through a tank
   CHOICE1, 2   choosing that on the title
@@ -97,6 +100,16 @@ def pilot(first, last, safe, moon=1):
                ['%d W$(%d)="%s' % (56 + i, i + 3, w) for i, w in enumerate(ways[3:])])
 
 
+def room(stage, moon):
+    """The saucers' four corners, looked at each time they think. Half of a slope is sky."""
+    text = pilot(stage, stage, True, moon).replace('1510 B=3:', '1510 FU=160:B=%s:' % ('-3*(L>1500)' if stage == 5 else 0))
+    text = change(text, 2135, '2135 Z=9+AE:ZXSPRITE I,Z:IF XE<0 OR XE>300 THEN RETURN ELSE SN=SN+1:Q9=0:FOR Y9=3 TO 12 STEP 9:FOR X9=3 TO 12 STEP 9')
+    text = add(text, ['2136 CF=(XE+X9+SX)*.125:RF=(YE+Y9)*.125:C=INT(CF):R=INT(RF):IF C>39 THEN C=C-40',
+                      '2137 Q=ZXMAP(C,R):GOSUB 1850:IF Q>96 THEN IF Q<152 THEN Q9=1', '2138 NEXT X9,Y9:RI=RI+Q9:RETURN'])
+    return text.replace('PRINT "FLOWN";', 'PRINT "SAUCERS SEEN";SN;"IN THE LAND";RI:PRINT "FLOWN";').replace(
+        'PRINT "HEART OUT";', 'PRINT "SAUCERS SEEN";SN;"IN THE LAND";RI:PRINT "HEART OUT";')
+
+
 # Stick and keys, at these moments of stage 1. Up, right, down with a key, left with an arrow.
 # Then fire, the second button, and fire again
 MOVES = [(10, 'joystick 1 8'), (20, 'joystick 1 0'), (30, 'joystick 1 1'), (40, 'joystick 1 0'),
@@ -178,6 +191,9 @@ def main():
         for s in range(1, 6):
             jobs.append(('STAGE%d%s' % (s, end), pilot(s, s, True), 4200, END, fast,
                          shots(*range(1000, 2800, 300)), 'HEART OUT' if s == 5 else 'FLOWN'))
+            for moon in (1, 2):
+                jobs.append(('ROOM%s%d%s' % ('B' if moon > 1 else '', s, end), room(s, moon), 4200, END, fast,
+                             shots(*range(1000, 2800, 200)), r'SEEN [1-9][0-9]* IN THE LAND 0\b'))
             jobs.append(('GIANT%d%s' % (s, end), pilot(s, s, True, 1 + s), 4200, END, fast,
                          shots(*range(1000, 2800, 200)), 'HEART OUT' if s == 5 else 'FLOWN'))
         jobs.append(('THROUGH' + end, pilot(1, 5, True), 15000, END, fast, '', r'(?s)HEART OUT.*SECOND MOON'))
@@ -197,7 +213,7 @@ def main():
         done = {pool.submit(play, *j[:6]): j for j in jobs}
         for f in concurrent.futures.as_completed(done):
             j, out = done[f], re.sub(r'\s+', ' ', re.sub(r'#[a-z]\s*', '', f.result()).replace('\n', ' / '))
-            said = [l for l in out.split(' / ') if re.search(r'BOMBS|BOMBS|CHOICE|FLOWN|HEART|MOON|CRASH|AT |OUT |LOST|GIVES|ERROR|NO PICTURE', l)]
+            said = [l for l in out.split(' / ') if re.search(r'BOMBS|SAUCERS|CHOICE|FLOWN|HEART|MOON|CRASH|AT |OUT |LOST|GIVES|ERROR|NO PICTURE', l)]
             good = not re.search(r'ERROR|CRASH|GIVES|NO PICTURE', out) and bool(re.search(j[6], out))
             ok &= good
             print('%-4s %-13s %s' % ('ok' if good else 'BAD', j[0], '; '.join(said) or 'no errors' if good else out), flush=True)
