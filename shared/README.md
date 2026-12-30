@@ -78,6 +78,7 @@ file yet is nothing wrong. So: `GOSUB 8100:IF SJ$<>"" THEN ZXPRINT (8,8),SJ$+": 
   reports a full card as another error, or says that all is well.
 * `SJ=ZXERROR(0)` at the start forgets an error from earlier, which would be taken for this one.
 * A save that was there before fits in its old place, even on a full card.
+* After a failed save, `SV$` still holds what should have been saved. Don't load again over it: Tansy's title (4010) looks first.
 
 To try it: `python3 tools/play.py FOLDER --card full` (as root), or `--card protected`.
 

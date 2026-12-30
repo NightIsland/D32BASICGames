@@ -97,6 +97,9 @@ What that means (the figures below were measured before 2.1, which leaves more r
   once, and compare positions only when it finds something.
 * For words and scores that change during play, make tiles of the letters and
   use `ZXTILE (x,y),a$`: 25 words of 8 letters a frame, against 3. Talking Android Attack's listing shows how.
+* `ZXCOPY` cuts boxes at the edges of the screen, but not at a box of your own. If a picture is much wider than the piece you need, cut it
+  yourself first: behind a wide tree, Tansy took 1.01 frames without that and .62 with it, on an older core. Draw in the bottom left
+  corner of a spare screen, and two edges are cut for nothing.
 * Software sprites (`ZXCOPY`) work: about 10 small ones in two frames on an older
   core besides the rest of the game, and about 20 on 3.03. Size matters
   little there. Copying the whole background back with `PCOPY` takes a frame,
