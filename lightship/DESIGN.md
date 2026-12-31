@@ -73,12 +73,20 @@ Then the ship's speed is added to `Y`, as sailing ahead looks the same as everyt
 Because the sky turns, you see a moth from every side, all the time. Half of its turning is your own: hold a key, and every moth on the screen goes round together, smoothly. With 8 ways
 each picture has to do for 45 degrees, and a moth would stand still and then jump while the stars behind it glide. With 32 a step is 11 degrees, and it looks like turning.
 
-Couldn't fewer be drawn, and the rest made by mirroring and turning? With hardware sprites, yes. They can be mirrored and turned a quarter, so 5 pictures would give all 32 ways.
-There are three reasons why it isn't done here:
+Couldn't fewer be drawn, and the rest made by turning and mirroring? With hardware sprites, yes, and it was the other good way to do it. Draw the 8 ways from up to nearly
+right, and quarter turns make the other 24. Mirror them as well, and 5 pictures are enough. What it comes to, with 64 sprite pictures to spend:
 
-* **The statement that draws them can't.** `ZXCOPY` copies a picture just as it is.
-* **The light.** All the moths are lit from the top left of the screen. Mirror one, and its light comes from the other side.
-* **There is room.** All the pictures, in all their ways, fit on two spare screens, 3 and 4, and are only copied from there. More pictures cost memory, not time.
+| A moth 32 points wide is 4 sprites | Sprite pictures |
+|---|---|
+| 8 ways, turned | 32 for each place of its wings |
+| 5 ways, turned and mirrored | 20 for each place of its wings |
+| The grey moth, with two places, and the dusk moth, with one, 5 ways each | 60, and then come the ship, the boats and the queen |
+
+So it doesn't fit at this size. With moths 16 points wide it would, easily: 5 pictures in place of 20. That would be a game of smaller, quicker moths, and
+nothing to wipe out. Two more things spoke for copies:
+
+* **The light.** All the moths are lit from the top left of the screen. Turn or mirror a picture, and its light comes from another side.
+* **There is room.** `ZXCOPY` can't turn or mirror, so all 32 ways must be drawn, but they fit on the spare screens 3 and 4. More pictures cost memory, not time.
 
 32 was a choice made at the start, not the result of trying 8 and 16 first. With 16 there would be room for another kind of moth. To see the
 difference, put `Q=INT(Q/4)*4` before `P=Q` in line 3070 for 8 ways, or `INT(Q/2)*2` for 16.
