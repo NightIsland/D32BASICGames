@@ -19,7 +19,7 @@ and tested them on a real Next. Every listing is commented, and each game has a 
 | Brock, a digging game with a level editor | [digger](digger/DESIGN.md) | played on a KS3 Next |
 | Hollow Moon, a scrolling shooter | [shooter](shooter/DESIGN.md) | played on a Next |
 | Tansy, a small adventure | [adventure](adventure/DESIGN.md) | played on a Next. Twelve rooms and one story. Its art has [its own terms](adventure/CREDITS.md) |
-| Lantern, a lightship among moths, where the whole sky turns | [lightship](lightship/DESIGN.md) | finished in the jnext emulator, not yet played on a Next |
+| Lantern, a lightship among moths, where the whole sky turns | [lightship](lightship/DESIGN.md) | played on a KS3 Next |
 
 The [plan](docs/plan.md) has the games to come.
 

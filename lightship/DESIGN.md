@@ -147,7 +147,7 @@ A pilot in jnext, D32BASIC 2.1. Pictures a second, 25 at most:
 | 4 | 21 | 15 |
 | 5, with the queen | 19 | 16 |
 
-In a test where five moths, flares and dust never stop, it is 14 on core 3.03. It hasn't been measured on a real Next.
+In a test where five moths, flares and dust never stop, it is 14 on core 3.03. Ian has played it on a KS3. Its speed has not been measured on one.
 
 The pilot flies to the boats and shoots what happens to be in front. It gets through the first four watches with its light still on. In the test of the fifth its light can't go out.
 
