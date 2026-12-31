@@ -79,6 +79,10 @@ What that means (the figures below were measured before 2.1, which leaves more r
   Go by `TIMER`, and if it is too early for a step, take none.
 * If a loop can overrun, move things by the frames that went by: `S=T:GOSUB 8400:S=T-S`, where 8400 waits for the next frame and puts it in `T`. Then
   [Quiver's](../arrows/DESIGN.md) arrows fly as fast with sixteen in the air as with one.
+* Or let the pictures come more slowly when much is going on, and multiply every step by the time the last one took.
+  [Lantern](../lightship/DESIGN.md#a-busy-sky) does, and needs nothing special for older cores.
+* If only what can be hit is drawn on the picture, and all else is sprites and tiles, one `PPOINT` under a shot says if it
+  [hit something](../lightship/DESIGN.md#what-did-the-flare-hit).
 * Aim for 25 pictures a second, two frames each. `TIMER` keeps the time:
   `100 IF TIMER<T THEN 100 ELSE T=TIMER+2`. Put `TIMER=0:T=2` at the start of each
   level: it goes back to 0 after 65535, about 22 minutes, and the line would wait for ever.
