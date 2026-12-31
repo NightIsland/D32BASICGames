@@ -19,5 +19,7 @@ The games, in order. Each is built in turn from a short brief.
    It is called Brock. [Design](../digger/DESIGN.md)
 8. **Isometric adventure.** Twelve painted rooms, a few people and one quest, with a hidden map that
    marks where you can walk and what you can walk behind. It is [Tansy](../adventure/DESIGN.md).
+9. **Turning sky.** In the manner of the starship games in which your ship stays in the middle and everything else turns round
+   it, under its own name and with its own story, art and rules. It is [Lantern](../lightship/DESIGN.md).
 
 Every game adds to [what D32BASIC needs](wanted.md).

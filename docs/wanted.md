@@ -1,6 +1,6 @@
 # What D32BASIC needs
 
-What eight games found missing in D32BASIC, most useful first. It is the list to build the "Game Creator" edition from.
+What nine games found missing in D32BASIC, most useful first. It is the list to build the "Game Creator" edition from.
 
 Checked on 29 December 2026 against D32BASIC 2.1. What can be tried in a line or two was tried in jnext. The rest comes from the games
 and the documentation. Times are for core 3.03, which is a KS3's speed. 2.1 has much of the first list: see [what is done](#done-since-20).
@@ -21,7 +21,7 @@ Found something else? Add it here: what is missing, which game, and what you did
 | [5](#5-groups-of-sprites-and-more-pictures) | Groups of sprites, and more pictures | Wren, Tansy, Brock |
 | [6](#6-the-mouse) | A mouse pointer that moves by itself, and clicks that aren't lost | Quiver, Trinket |
 | [7](#7-files) | Listing the files, and reading many lines | Brock, Tansy |
-| [8](#8-speed) | Many things in one statement, and arrays of whole numbers | Quiver, Trinket, Brock, Cinder |
+| [8](#8-speed) | Many things in one statement, and arrays of whole numbers | Lantern, Quiver, Trinket, Brock, Cinder |
 
 There are also [small things](#small-things), each worth a line or two in several games.
 
@@ -94,6 +94,8 @@ Three more voices would be right. Two things would go well with them. They are c
 2.1 made the `ZX` statements two to five times as fast, so these matter much less than they did:
 
 * **Many sprites from arrays,** in one statement: "sprites 1 to n are at `X()`, `Y()`, with pictures `P()`". Brock would use it for twenty falling boulders.
+* **Turning and moving many points at once:** for points 1 to n in `X()` and `Y()`, `X=X+A*Y+P` and then `Y=Y-A*X+Q`. In Lantern the whole sky turns, so each star, shot and
+  moth does those two sums in every picture. 20 points take .85 of a frame, and 1.22 if each also moves a sprite. With the statement above, a whole sky would be two statements.
 * **A list of copies** from arrays, for Trinket's vanishing trinkets and Tansy's figures.
 * **Arrays of whole numbers,** quicker to reach. `X(A)=X(A)+Y` is still a third as quick as `X=X+Y`: 111 a frame against 333. Quiver moves its arrows, and Trinket looks for rows of three, in arrays.
 * **`ZXHIT` for a range:** does sprite s touch any of sprites a to b, and which? A frame has room for 34 `ZXHIT`s, and each gives only the lowest sprite it touches.
